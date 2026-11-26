@@ -8,7 +8,7 @@ date: 2026-09-28
 status: "production"
 image: "/images/projects/case.jpg"
 metrics:
-  - value: "692"
+  - value: "875"
     label: "tests passed (local run)"
   - value: "15"
     label: "frozen architectural invariants"
@@ -47,7 +47,7 @@ CASE addresses this by introducing a structured orchestration layer that sits be
 
 - **Raw LLM output cannot be trusted**: Schema violations, semantic inconsistencies, and domain rule breaches must be caught before any decision is persisted
 - **Provider lock-in**: Tying the system to a single LLM provider creates fragility and limits cost optimization
-- **Domain agnosticism**: The core pipeline must work for urban infrastructure, logistics, seismic risk, and real estate without `if domain ==` checks
+- **Domain agnosticism**: The core pipeline must work for urban infrastructure, logistics, seismic risk, real estate, customer support, or supply chain disruption without `if domain ==` checks
 - **Human oversight**: Risk increases human involvement, not decreases. Low confidence or high urgency must route to humans automatically
 - **Auditability**: Every decision must be traceable — who proposed it, what validation passed, what risk was assessed, what action was taken
 
@@ -108,7 +108,7 @@ PromptBuilder → LLMProvider (any) → ReliabilityPipeline
 
 The most significant architectural decision was the reliability pipeline. Raw LLM output is structured JSON, but structural correctness does not mean semantic correctness. A proposal can be valid JSON with the wrong domain, impossible urgency, or evidence that contradicts the report text. The four-stage pipeline catches these issues systematically.
 
-The domain policy system was designed to be extensible. Adding a new domain (Real Estate was added in V3) requires implementing `DomainPolicy` and `AutomationPolicy`, registering in `composition.py`, and writing tests. Zero changes to core logic.
+The domain policy system was designed to be extensible. Adding a new domain (Real Estate in V3; Customer Support and Supply Chain Disruption as later domain packs) requires implementing `DomainPolicy` and `AutomationPolicy`, registering in `composition.py`, and writing tests. Zero changes to core logic.
 
 Provider neutrality was tested by running the same large test suite against Mock, Groq, and Ollama providers. The pipeline produces identical governance behavior regardless of which provider generates the proposal.
 
@@ -120,7 +120,7 @@ The reliability pipeline uses synchronous validation. An async pipeline could pa
 
 ### Reliability
 
-- **692 tests passed, 7 skipped** in the documented local run (`pytest tests/ -q --ignore=tests/unit/test_streamlit_client.py`). The repository README also shows a full-suite badge of 813 passed; there are **no GitHub Actions runs** for this repo — treat results as local/README-documented, not CI-verified.
+- **875 tests passed, 0 failed** in the documented local run (`pytest tests/ -q --ignore=tests/unit/test_streamlit_client.py`), with `ruff` and `mypy` green. There are **no GitHub Actions runs** for this repo — treat results as local/documented, not CI-verified.
 - **Circuit breaker pattern** on all external providers — if a provider fails 5 times, it is temporarily disabled
 - **Rate limiting** on the API layer — per-IP sliding window with configurable limits
 - **Constant-time token comparison** for authentication — no timing attacks via query strings
@@ -128,11 +128,11 @@ The reliability pipeline uses synchronous validation. An async pipeline could pa
 
 ## Results
 
-- **692 tests passed, 7 skipped** in the documented local run (README also reports 813 passed on the full suite). Not verified on GitHub Actions.
-- **5 domains registered**: Urban Operations, Logistics, Infrastructure, Seismic Risk, Real Estate
+- **875 tests passed, 0 failed** in the documented local run. Not verified on GitHub Actions.
+- **7 domains registered**: Urban Operations, Logistics, Infrastructure, Seismic Risk, Real Estate, Customer Support, Supply Chain Disruption
 - **4 LLM providers**: Mock (deterministic), Groq (cloud), Ollama (local), Cloud (OpenAI-compatible)
-- **15 API endpoints** including seismic data, health checks, rate limiting
-- **12 Streamlit views** with bilingual support (EN/ES)
+- **Modular FastAPI surface** with triage, evaluation (`case.evaluate`), HITL, audit, seismic, comparison, and provider endpoints
+- **Streamlit UI** with bilingual support (EN/ES) for operations and HITL review
 - **15 frozen architectural invariants** documented in AGENTS.md and reinforced by boundary/security tests (enforcement is structural, not a separate “0% unvalidated output” KPI)
 - **Zero provider-specific imports** in core logic — true provider neutrality
 
