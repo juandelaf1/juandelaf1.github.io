@@ -373,9 +373,9 @@ import { SITE } from '../../config/site';
           Asistente fiscal conversacional RAG para autónomos españoles. Responde preguntas fiscales exclusivamente a partir de 7 documentos oficiales (2.847 páginas) con citas exactas y abstención honesta. Evaluado con un benchmark de 40 preguntas y LLM-as-judge en MLflow.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">584</span> <span class="metric-label">tests pasando</span></span>
-          <span class="project-metric"><span class="metric-value">$0.002</span> <span class="metric-label">coste/query</span></span>
-          <span class="project-metric"><span class="metric-value">Producción</span> <span class="metric-label">desplegado en Railway</span></span>
+          <span class="project-metric"><span class="metric-value">7 docs</span> <span class="metric-label">fuentes oficiales (2.847 páginas)</span></span>
+          <span class="project-metric"><span class="metric-value">40 preguntas</span> <span class="metric-label">benchmark con LLM-as-judge</span></span>
+          <span class="project-metric"><span class="metric-value">RAG con citas</span> <span class="metric-label">abstención honesta</span></span>
         </div>
       </div>
 
@@ -388,22 +388,22 @@ import { SITE } from '../../config/site';
           Plataforma climática integrando AEMET OpenData con ingesta programada, API REST y dashboard de monitorización. Circuit breaker en APIs externas. Particionado de series temporales para rendimiento de consultas.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">180</span> <span class="metric-label">tests automatizados</span></span>
-          <span class="project-metric"><span class="metric-value">15 min</span> <span class="metric-label">ciclo de ingesta</span></span>
+          <span class="project-metric"><span class="metric-value">180</span> <span class="metric-label">tests automatizados en CI</span></span>
+          <span class="project-metric"><span class="metric-value">120 min</span> <span class="metric-label">ciclo de ingesta por defecto</span></span>
         </div>
       </div>
 
       <div class="project-item">
         <div class="project-header">
-          <span class="project-name">RASPAL — Scraper de Mercados</span>
-          <span class="project-tech">Python · Patchright · PyPI · Docker</span>
+          <span class="project-name">RASPAL — Web Scraping con IA Local</span>
+          <span class="project-tech">Python · Playwright · Scrapling · Ollama · Docker</span>
         </div>
         <p class="project-desc">
-          Sistema de web scraping para inteligencia de precios de mercados. Publicado como paquete PyPI. Salida JSON validada contra esquema. CI con tests en Python 3.11 y 3.12.
+          Herramienta de scraping con extracción estructurada mediante LLM local. Tres motores (estático, JS, stealth) detrás de una interfaz unificada. Sin API keys ni datos saliendo de la máquina.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">82</span> <span class="metric-label">tests definidos</span></span>
-          <span class="project-metric"><span class="metric-value">PyPI</span> <span class="metric-label">trusted publishing</span></span>
+          <span class="project-metric"><span class="metric-value">3 motores</span> <span class="metric-label">estático, JS y stealth</span></span>
+          <span class="project-metric"><span class="metric-value">LLM local</span> <span class="metric-label">Ollama + extracción estructurada</span></span>
         </div>
       </div>
     </section>
