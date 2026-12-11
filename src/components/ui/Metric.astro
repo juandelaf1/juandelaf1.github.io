@@ -19,27 +19,33 @@ export interface Props {
   }
   .value {
     font-family: var(--font-sans);
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 1.5rem;
+    font-weight: 700;
     color: var(--metric);
     line-height: 1.1;
   }
   .label {
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--text-secondary);
     line-height: 1.3;
   }
   @media (max-width: 768px) {
     .value {
-      font-size: 1.5rem;
+      font-size: 1.25rem;
     }
+  }
+  :global(.compact).metric {
+    text-align: right;
+    align-items: flex-end;
   }
   :global(.compact) .value {
     font-size: 1.25rem;
     font-weight: 700;
+    text-align: right;
   }
   :global(.compact) .label {
     font-size: 0.75rem;
+    text-align: right;
   }
 </style>
