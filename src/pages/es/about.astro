@@ -14,6 +14,16 @@ const t = getUI('es');
   path="/es/about"
   currentPath="/es/about"
 >
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.author,
+    url: SITE.url,
+    jobTitle: 'Data & AI Engineer',
+    email: 'juandelafuentelarrocca@gmail.com',
+    sameAs: [SITE.links.github, SITE.links.linkedin],
+    knowsAbout: ['Data Engineering','Analytics Engineering','Applied AI','Python','SQL','FastAPI','RAG'],
+  })} />
   <Container>
     <article style="padding: 64px 0 96px; max-width: 640px;">
       <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 48px;">{t.about.title}</h1>
