@@ -8,6 +8,7 @@ import { getLocaleFromUrl } from '../../i18n/utils';
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const t = getUI(locale);
 const projectsUrl = locale === 'es' ? '/es/projects' : '/projects';
+const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv/juan-de-la-fuente-larroucca-en.pdf';
 ---
 
 <section class="hero">
@@ -25,9 +26,13 @@ const projectsUrl = locale === 'es' ? '/es/projects' : '/projects';
     <p class="differentiator">
       {t.hero.differentiator}
     </p>
+    <ul class="domain-tags" aria-label="Domains">
+      {t.hero.tags.map((tag) => <li class="domain-tag">{tag}</li>)}
+    </ul>
     <div class="actions">
       <Button href={projectsUrl} variant="primary">{t.hero.ctaProjects}</Button>
-      <Button href="/cv/juan-de-la-fuente-larroucca.pdf" variant="ghost" external>{t.hero.ctaResume}</Button>
+      <Button href={locale === 'es' ? '/es/resume' : '/resume'} variant="ghost">{t.hero.ctaViewCV}</Button>
+      <Button href={cvHref} variant="ghost" external>{t.hero.ctaResume}</Button>
       <Button href={SITE.links.github} variant="ghost" external>{t.hero.ctaGithub}</Button>
     </div>
   </div>
@@ -71,8 +76,25 @@ const projectsUrl = locale === 'es' ? '/es/projects' : '/projects';
     font-size: 0.9375rem;
     color: var(--text-secondary);
     line-height: 1.6;
-    margin-bottom: 36px;
+    margin-bottom: 20px;
     max-width: 560px;
+  }
+  .domain-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 36px;
+  }
+  .domain-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    line-height: 1.4;
   }
   .actions {
     display: flex;

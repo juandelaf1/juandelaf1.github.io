@@ -5,7 +5,9 @@ import Hero from '../components/home/Hero.astro';
 import SelectedWork from '../components/home/SelectedWork.astro';
 import { SITE } from '../config/site';
 import { getCollection } from 'astro:content';
+import { getUI } from '../i18n/ui';
 
+const t = getUI('en');
 const projects = await getCollection('projects');
 const featured = projects.filter((p) => p.data.featured && p.id.startsWith('en/'));
 const personSchema = {
@@ -13,15 +15,17 @@ const personSchema = {
   '@type': 'Person',
   name: SITE.author,
   url: SITE.url,
-  jobTitle: 'Analytics Engineer',
+  jobTitle: 'Data & AI Engineer',
   sameAs: [SITE.links.github, SITE.links.linkedin],
   knowsAbout: [
-    'Analytics Engineering',
     'Data Engineering',
+    'AI Applications',
+    'LLM Integration',
+    'RAG',
+    'Backend APIs',
+    'Python',
+    'SQL',
     'Data Products',
-    'Data Architecture',
-    'ETL Pipelines',
-    'Business Intelligence',
   ],
 };
 const websiteSchema = {
@@ -49,66 +53,65 @@ const websiteSchema = {
     <SelectedWork projects={featured} />
 
     <section class="evidence" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading" class="evidence-heading">Engineering evidence</h2>
+      <h2 id="evidence-heading" class="evidence-heading">{t.home.evidenceHeading}</h2>
       <div class="evidence-grid">
         <div class="evidence-item">
           <span class="evidence-value">180</span>
-          <span class="evidence-label">SkyCast automated tests (documented in project repository)</span>
+          <span class="evidence-label">{t.home.evidence.tests}</span>
         </div>
         <div class="evidence-item">
           <span class="evidence-value">CI</span>
-          <span class="evidence-label">Workflows on SkyCast and GeoRisk_Finder — lint, tests, containers</span>
+          <span class="evidence-label">{t.home.evidence.ci}</span>
         </div>
         <div class="evidence-item">
           <span class="evidence-value">PyPI</span>
-          <span class="evidence-label">RASPAL published as raspa (0.6.1, trusted publishing)</span>
+          <span class="evidence-label">{t.home.evidence.pypi}</span>
         </div>
         <div class="evidence-item">
           <span class="evidence-value">Docker</span>
-          <span class="evidence-label">Reproducible environments for API, dashboard, and pipeline workloads</span>
+          <span class="evidence-label">{t.home.evidence.docker}</span>
         </div>
       </div>
     </section>
 
     <section class="approach" aria-labelledby="approach-heading">
-      <h2 id="approach-heading" class="approach-heading">How I work</h2>
+      <h2 id="approach-heading" class="approach-heading">{t.home.approachHeading}</h2>
       <div class="steps">
         <div class="step">
           <span class="step-num">01</span>
-          <h3 class="step-title">Understand</h3>
-          <p class="step-desc">Map the business context and the decision that needs better information.</p>
+          <h3 class="step-title">{t.home.steps.understand.title}</h3>
+          <p class="step-desc">{t.home.steps.understand.desc}</p>
         </div>
         <div class="step">
           <span class="step-num">02</span>
-          <h3 class="step-title">Model</h3>
-          <p class="step-desc">Design ingestion, transformation, storage, and access patterns before production code.</p>
+          <h3 class="step-title">{t.home.steps.model.title}</h3>
+          <p class="step-desc">{t.home.steps.model.desc}</p>
         </div>
         <div class="step">
           <span class="step-num">03</span>
-          <h3 class="step-title">Build</h3>
-          <p class="step-desc">Ship pipelines, APIs, and interfaces with tests at every layer and validation at every boundary.</p>
+          <h3 class="step-title">{t.home.steps.build.title}</h3>
+          <p class="step-desc">{t.home.steps.build.desc}</p>
         </div>
         <div class="step">
           <span class="step-num">04</span>
-          <h3 class="step-title">Measure</h3>
-          <p class="step-desc">Validate output against the original business problem — not just that it runs.</p>
+          <h3 class="step-title">{t.home.steps.measure.title}</h3>
+          <p class="step-desc">{t.home.steps.measure.desc}</p>
         </div>
       </div>
       <p class="background-note">
-        I ran a business before I built data systems. Managing inventory, costs, logistics, and margins taught me that data is only valuable when it helps someone make a better decision.
-        <a href="/about"> More about my background →</a>
+        {t.home.backgroundNote}
+        <a href="/about"> {t.home.backgroundLink}</a>
       </p>
     </section>
 
     <section class="cta">
-      <h2 class="cta-heading">Interested in building reliable data systems close to business decisions?</h2>
-      <p class="cta-text">
-        I'm open to Analytics Engineer opportunities where engineering quality and business context matter.
-      </p>
+      <h2 class="cta-heading">{t.home.ctaHeading}</h2>
+      <p class="cta-text">{t.home.ctaText}</p>
+      <p class="cta-email"><a href={SITE.links.email}>{SITE.links.emailPlain}</a></p>
       <div class="cta-actions">
-        <a href={SITE.links.email} class="cta-primary">Contact me</a>
-        <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="cta-secondary">LinkedIn</a>
-        <a href="/cv/juan-de-la-fuente-larroucca.pdf" target="_blank" rel="noopener noreferrer" class="cta-secondary">Resume (PDF)</a>
+        <a href={SITE.links.email} class="cta-primary">{t.home.ctaContact}</a>
+        <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="cta-secondary">{t.home.ctaLinkedin}</a>
+        <a href="/cv/juan-de-la-fuente-larroucca-en.pdf" target="_blank" rel="noopener noreferrer" class="cta-secondary">{t.hero.ctaResume}</a>
       </div>
     </section>
   </Container>

@@ -10,18 +10,20 @@ export const UI = {
       resume: 'Resume (PDF)',
     },
     footer: {
-      role: 'Analytics Engineer',
-      tagline: 'Building reliable data systems close to business decisions.',
+      role: 'Data & AI Engineer',
+      tagline: 'Building intelligent data products close to real business problems.',
       resume: 'Resume (PDF)',
     },
     hero: {
-      position: 'Analytics Engineer · Data Products',
+      position: 'Data & AI Engineer',
       tagline:
-        'I build reliable data systems that turn messy, real-world data into decisions teams can trust.',
+        'I build reliable software and intelligent data products that turn messy, real-world data into practical solutions and decisions teams can trust.',
       differentiator:
-        'Pipelines, APIs, models, and data products — designed from the business problem out, with tests, validation, and clear trade-offs. Business background informs every build.',
+        'Pipelines, APIs, data models, AI applications, and decision systems — designed from the business problem out, with testing, validation, evaluation, and clear trade-offs.',
+      tags: ['Data Engineering', 'Analytics Engineering', 'Applied AI', 'Backend & APIs'],
       ctaProjects: 'Explore projects',
-      ctaResume: 'Resume (PDF)',
+      ctaViewCV: 'View CV',
+      ctaResume: 'Download CV (PDF)',
       ctaGithub: 'GitHub',
     },
     home: {
@@ -30,36 +32,36 @@ export const UI = {
       evidenceHeading: 'Engineering evidence',
       evidence: {
         tests: 'SkyCast automated tests (documented in project repository)',
-        ci: 'Workflows on SkyCast and GeoRisk_Finder — lint, tests, containers',
-        pypi: 'RASPAL published as raspa (0.6.1, trusted publishing)',
-        docker: 'Reproducible environments for API, dashboard, and pipeline workloads',
+        ci: 'CI workflows on SkyCast and GeoRisk_Finder — lint, tests, containers',
+        pypi: 'RASPAL published on PyPI as raspa (0.6.1, trusted publishing)',
+        docker: 'Reproducible environments for APIs, pipelines, and data products',
       },
       approachHeading: 'How I work',
       steps: {
         understand: {
           title: 'Understand',
-          desc: 'Map the business context and the decision that needs better information.',
+          desc: 'Map the business problem, the data reality, and the decision the system should support.',
         },
         model: {
           title: 'Model',
-          desc: 'Design ingestion, transformation, storage, and access patterns before production code.',
+          desc: 'Design data contracts, storage, interfaces, and validation rules before production code.',
         },
         build: {
           title: 'Build',
-          desc: 'Ship pipelines, APIs, and interfaces with tests at every layer and validation at every boundary.',
+          desc: 'Ship pipelines, APIs, and AI-enabled features with tests, observability, and clear boundaries.',
         },
         measure: {
           title: 'Measure',
-          desc: 'Validate output against the original business problem — not just that it runs.',
+          desc: 'Evaluate outputs against the original problem — quality, reliability, and practical usefulness.',
         },
       },
       backgroundNote:
-        'I ran a business before I built data systems. Managing inventory, costs, logistics, and margins taught me that data is only valuable when it helps someone make a better decision.',
+        'I ran a business before I built data systems. Managing inventory, costs, logistics, and margins taught me that data and software are only valuable when they help someone make a better decision.',
       backgroundLink: 'More about my background →',
       ctaHeading:
-        'Interested in building reliable data systems close to business decisions?',
+        'Interested in building reliable software and intelligent data products?',
       ctaText:
-        "I'm open to Analytics Engineer opportunities where engineering quality and business context matter.",
+        "I'm open to Data & AI Engineer opportunities where engineering quality, data rigor, and business context matter.",
       ctaContact: 'Contact me',
       ctaLinkedin: 'LinkedIn',
     },
@@ -69,6 +71,8 @@ export const UI = {
         'Case studies with architecture, trade-offs, and verified results. Each link opens a full write-up or the public repository.',
       caseStudies: 'Case studies',
       featured: 'Featured',
+      aiEngineering: 'AI & Engineering',
+      otherProjects: 'Other projects',
       caseStudyLink: 'Case study →',
       repository: 'Repository',
       note:
@@ -131,18 +135,20 @@ export const UI = {
       resume: 'CV (PDF)',
     },
     footer: {
-      role: 'Ingeniero de Analítica',
-      tagline: 'Construyendo sistemas de datos fiables cerca de las decisiones de negocio.',
+      role: 'Data & AI Engineer',
+      tagline: 'Construyendo productos de datos inteligentes cerca de problemas reales de negocio.',
       resume: 'CV (PDF)',
     },
     hero: {
-      position: 'Ingeniero de Analítica · Productos de Datos',
+      position: 'Data & AI Engineer',
       tagline:
-        'Construyo sistemas de datos fiables que convierten datos reales y complejos en decisiones en las que los equipos pueden confiar.',
+        'Construyo software fiable y productos de datos inteligentes que convierten datos reales y desordenados en soluciones prácticas y decisiones en las que los equipos pueden confiar.',
       differentiator:
-        'Pipelines, APIs, modelos y productos de datos — diseñados desde el problema de negocio, con tests, validación y trade-offs claros. Mi experiencia de negocio guía cada sistema.',
+        'Pipelines, APIs, modelos de datos, aplicaciones de IA y sistemas de decisión — diseñados desde el problema de negocio, con testing, validación, evaluación y trade-offs claros.',
+      tags: ['Data Engineering', 'Analytics Engineering', 'Applied AI', 'Backend & APIs'],
       ctaProjects: 'Explorar proyectos',
-      ctaResume: 'CV (PDF)',
+      ctaViewCV: 'Ver CV',
+      ctaResume: 'Descargar CV (PDF)',
       ctaGithub: 'GitHub',
     },
     home: {
@@ -151,34 +157,34 @@ export const UI = {
       evidenceHeading: 'Evidencia de ingeniería',
       evidence: {
         tests: 'Tests automatizados de SkyCast (documentados en el repositorio del proyecto)',
-        ci: 'Workflows en SkyCast y GeoRisk_Finder — lint, tests, contenedores',
-        pypi: 'RASPAL publicado como raspa (0.6.1, trusted publishing)',
-        docker: 'Entornos reproducibles para API, dashboard y pipelines',
+        ci: 'Workflows CI en SkyCast y GeoRisk_Finder — lint, tests, contenedores',
+        pypi: 'RASPAL publicado en PyPI como raspa (0.6.1, trusted publishing)',
+        docker: 'Entornos reproducibles para APIs, pipelines y productos de datos',
       },
       approachHeading: 'Cómo trabajo',
       steps: {
         understand: {
           title: 'Entender',
-          desc: 'Mapear el contexto de negocio y la decisión que necesita mejor información.',
+          desc: 'Mapear el problema de negocio, la realidad de los datos y la decisión que el sistema debe apoyar.',
         },
         model: {
           title: 'Modelar',
-          desc: 'Diseñar ingestión, transformación, almacenamiento y patrones de acceso antes del código de producción.',
+          desc: 'Diseñar contratos de datos, almacenamiento, interfaces y reglas de validación antes del código de producción.',
         },
         build: {
           title: 'Construir',
-          desc: 'Entregar pipelines, APIs e interfaces con tests en cada capa y validación en cada frontera.',
+          desc: 'Entregar pipelines, APIs y funcionalidades con IA con tests, observabilidad y límites claros.',
         },
         measure: {
           title: 'Medir',
-          desc: 'Validar el resultado contra el problema de negocio original — no solo que funcione.',
+          desc: 'Evaluar los resultados frente al problema original — calidad, fiabilidad y utilidad práctica.',
         },
       },
       backgroundNote:
-        'Gestioné un negocio antes de construir sistemas de datos. Manejar inventario, costes, logística y márgenes me enseñó que los datos solo son valiosos cuando ayudan a alguien a tomar una mejor decisión.',
+        'Gestioné un negocio antes de construir sistemas de datos. Manejar inventario, costes, logística y márgenes me enseñó que los datos y el software solo son valiosos cuando ayudan a alguien a tomar una mejor decisión.',
       backgroundLink: 'Más sobre mi trayectoria →',
-      ctaHeading: '¿Interesado en construir sistemas de datos fiables cerca de las decisiones de negocio?',
-      ctaText: 'Estoy abierto a oportunidades como Ingeniero de Analítica donde la calidad de ingeniería y el contexto de negocio importan.',
+      ctaHeading: '¿Interesado en construir software fiable y productos de datos inteligentes?',
+      ctaText: 'Estoy abierto a oportunidades como Data & AI Engineer donde importan la calidad de ingeniería, el rigor con los datos y el contexto de negocio.',
       ctaContact: 'Contactar',
       ctaLinkedin: 'LinkedIn',
     },
@@ -188,6 +194,8 @@ export const UI = {
         'Casos de estudio con arquitectura, trade-offs y resultados verificados. Cada enlace abre un análisis completo o el repositorio público.',
       caseStudies: 'Casos de estudio',
       featured: 'Destacado',
+      aiEngineering: 'IA e Ingeniería',
+      otherProjects: 'Otros proyectos',
       caseStudyLink: 'Caso de estudio →',
       repository: 'Repositorio',
       note:
