@@ -11,7 +11,7 @@ export const UI = {
     },
     footer: {
       role: 'Data & AI Engineer',
-      tagline: 'Building intelligent data products close to real business problems.',
+      tagline: 'Building reliable data and AI solutions close to real business problems.',
       resume: 'Resume (PDF)',
     },
     hero: {
@@ -136,7 +136,7 @@ export const UI = {
     },
     footer: {
       role: 'Data & AI Engineer',
-      tagline: 'Construyendo productos de datos inteligentes cerca de problemas reales de negocio.',
+      tagline: 'Construyendo soluciones de datos e IA fiables cerca de problemas reales de negocio.',
       resume: 'CV (PDF)',
     },
     hero: {
