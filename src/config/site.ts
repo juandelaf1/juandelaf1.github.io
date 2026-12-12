@@ -9,7 +9,7 @@ export const SITE = {
   links: {
     github: 'https://github.com/juandelaf1',
     linkedin: 'https://linkedin.com/in/juandelafuentelarrocca',
-    email: 'mailto:juandelafuentelarrocca@gmail.com?subject=Professional%20enquiry',
+    email: 'https://mail.google.com/mail/?view=cm&fs=1&to=juandelafuentelarrocca@gmail.com&su=Professional%20enquiry',
     emailPlain: 'juandelafuentelarrocca@gmail.com',
   },
 } as const;
