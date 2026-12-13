@@ -1,0 +1,83 @@
+﻿---
+title: "DataScope: Inteligencia Salarial (Analytics Engineering + Data Analytics)"
+description: "Proyecto end-to-end de inteligencia salarial: ETL, feature engineering, marts en DuckDB/dbt, control de calidad y demo pública/módulo API listo para consumo."
+featured: true
+order: 2
+category: "Decision"
+date: 2026-12-13
+status: "development"
+image: "https://raw.githubusercontent.com/juandelaf1/DataScope/main/data_scope_banner.png"
+metrics:
+  - value: "5.479"
+    label: "registros curados (dataset global unificado)"
+  - value: "6"
+    label: "marts analíticos/dbt (salario, PPP, features)"
+  - value: "96"
+    label: "tests automatizados pasando (pytest)"
+  - value: "v1"
+    label: "módulo API/contrato read-only (B2B-ready)"
+tech:
+  - name: "Python"
+  - name: "Pandas"
+  - name: "DuckDB"
+  - name: "dbt"
+  - name: "SQL"
+  - name: "Plotly"
+  - name: "Folium"
+  - name: "Streamlit"
+  - name: "FastAPI"
+  - name: "Pytest"
+  - name: "Docker"
+links:
+  github: "https://github.com/juandelaf1/DataScope"
+  demo: "https://juandelaf1.github.io/DataScope/"
+  docs: "https://www.kaggle.com/datasets/juandelaf/datascope-salary-analytics"
+---
+
+## Contexto
+
+DataScope es un proyecto de inteligencia salarial creado para demostrar habilidades de **Data Analytics + Analytics Engineering** de punta a punta. Convierte fuentes salariales dispersas en datasets curados, marts analíticos y un módulo consumible (read-only) que puede servir a otros productos (por ejemplo, Skillmatch).
+
+La demo pública es segura: usa salidas agregadas/derivadas y excluye registros scrapeados en bruto de terceros.
+
+## Retos
+
+- **Fuentes inconsistentes.** Diferentes esquemas, monedas, periodos y nombres de roles.
+- **Calidad y confianza.** Limpieza reproducible, validación y procedencia/confianza claras.
+- **Analítica útil.** Responder preguntas reales de benchmark salarial (rol, seniority, país, PPP).
+- **Entrega segura.** Los datos raw sensibles quedan en cuarentena; solo se exponen salidas aprobadas/agregadas.
+
+## Solución
+
+### Pipeline (E2E)
+
+- **Ingesta/ETL:** loaders en Python para fuentes globales y España, con separación staging/cuarentena.
+- **Feature engineering:** normalización de roles (1.037 títulos → roles), extracción de seniority, moneda/anualización, ajuste PPP, PPP uplift %, salary index vs mediana rol/país, tasa de outliers (IQR) y nivel de confianza por `n`.
+- **Modelado:** marts en DuckDB SQL y modelos/tests en dbt (`staging` + marts de rol/país/seniority/market sizing/features).
+- **Serving:** dashboard en Streamlit, API FastAPI v1 read-only y contratos de datos versionados.
+- **Calidad/gobernanza:** 96 tests pytest pasando, validaciones y guardia de import para cuarentena.
+
+### Demo pública (sin instalación)
+
+- **Dashboard estático (GitHub Pages):** gráficos interactivos Plotly (rangos P25-mediana-P75, slope de seniority, heatmap, box) + mapa Folium.
+- **Dataset en Kaggle:** release agregada segura con descriptores de columnas.
+- **Notebook oficial:** análisis inicial sobre el dataset publicado.
+
+## Resultados
+
+- **5.479 registros curados** en el dataset global; **3.041** registros de España.
+- **6 marts** incluyendo mart con features para benchmark salarial.
+- **96 tests automatizados** pasando; tests dbt en campos clave.
+- **Contrato/API v1** para consumo read-only con procedencia/freshness.
+
+## Notas de implementación
+
+- **Stack:** Python, Pandas, DuckDB, dbt, SQL, Plotly, Folium, Streamlit, FastAPI, Pytest, Docker.
+- **Decisiones:** salidas públicas agregadas, cuarentena por defecto para datos externos raw y contratos explícitos.
+- **Límites:** proyecto de portfolio/data product; no es asesoría legal ni redistribuye datos scrapeados raw de terceros.
+
+## Próximos hitos
+
+- Añadir intervalos de confianza y tests estadísticos (remoto vs presencial, tendencia temporal).
+- Publicar demo Streamlit alojada y automatizar checks de dbt/CI en releases.
+- Añadir modelo explicable de banda salarial con importancia de features.

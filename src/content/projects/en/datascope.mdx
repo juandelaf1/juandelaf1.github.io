@@ -1,0 +1,83 @@
+﻿---
+title: "DataScope: Salary Intelligence (Analytics Engineering + Data Analytics)"
+description: "End-to-end salary intelligence project: ETL pipelines, feature engineering, DuckDB/dbt marts, data quality gates, and a public demo dashboard/API-ready module."
+featured: true
+order: 2
+category: "Decision"
+date: 2026-12-13
+status: "development"
+image: "https://raw.githubusercontent.com/juandelaf1/DataScope/main/data_scope_banner.png"
+metrics:
+  - value: "5,479"
+    label: "curated records (global unified dataset)"
+  - value: "6"
+    label: "analytics/dbt marts (salary, PPP, features)"
+  - value: "96"
+    label: "automated tests passing (pytest)"
+  - value: "v1"
+    label: "read-only API/contract module (B2B-ready)"
+tech:
+  - name: "Python"
+  - name: "Pandas"
+  - name: "DuckDB"
+  - name: "dbt"
+  - name: "SQL"
+  - name: "Plotly"
+  - name: "Folium"
+  - name: "Streamlit"
+  - name: "FastAPI"
+  - name: "Pytest"
+  - name: "Docker"
+links:
+  github: "https://github.com/juandelaf1/DataScope"
+  demo: "https://juandelaf1.github.io/DataScope/"
+  docs: "https://www.kaggle.com/datasets/juandelaf/datascope-salary-analytics"
+---
+
+## Context
+
+DataScope is a salary intelligence project built to demonstrate **Data Analytics + Analytics Engineering** end-to-end. It turns fragmented salary sources into curated datasets, analytical marts, and a consumable module that can serve other products (e.g., Skillmatch) in read-only mode.
+
+The public demo is intentionally safe: it uses aggregated/derived outputs and excludes raw scraped third-party job postings.
+
+## Challenges
+
+- **Inconsistent sources.** Salary data comes with different schemas, currencies, periods, and role naming.
+- **Data quality and trust.** Needed reproducible cleaning, validation, and clear provenance/confidence.
+- **Useful analytics, not just charts.** The output had to answer salary benchmarking questions (role, seniority, country, PPP).
+- **Safe delivery.** Raw scraped data must remain quarantined; only approved/aggregated outputs are exposed.
+
+## Solution
+
+### Pipeline (E2E)
+
+- **Ingest/ETL:** Python loaders for global and Spain sources, with staging/quarantine separation.
+- **Feature engineering:** role normalization (1,037 raw titles -> normalized roles), seniority extraction, currency/annualization, PPP adjustment, PPP uplift %, salary index vs role/country median, IQR outlier rate, confidence by sample size (`n`).
+- **Modeling:** DuckDB SQL marts and dbt models/tests (`staging` + marts for role/country/seniority/market sizing/features).
+- **Serving:** Streamlit dashboard, FastAPI v1 read-only endpoints, and versioned data contracts.
+- **Quality/governance:** pytest suite (96 passing), schema/validation checks, and import guard for quarantined data.
+
+### Public Demo (No Install)
+
+- **Static dashboard (GitHub Pages):** interactive Plotly charts (P25-median-P75 ranges, seniority slope, heatmap, box distribution) + Folium map.
+- **Kaggle dataset:** aggregated safe release with column descriptors.
+- **Official notebook:** starter analysis on the published dataset.
+
+## Results
+
+- **5,479 curated records** in the global unified dataset; **3,041** Spain records.
+- **6 marts** including a feature-engineered mart for salary benchmarking.
+- **96 automated tests** passing; dbt tests for key mart fields.
+- **v1 module contract/API** for read-only consumption with provenance/freshness fields.
+
+## Implementation Notes
+
+- **Stack:** Python, Pandas, DuckDB, dbt, SQL, Plotly, Folium, Streamlit, FastAPI, Pytest, Docker.
+- **Design choices:** aggregated public outputs, quarantine-by-default for raw external data, and explicit data contracts.
+- **Boundaries:** this is a portfolio/data-product project; it is not legal advice and does not redistribute raw third-party scraped records.
+
+## Next Milestones
+
+- Add confidence intervals and statistical tests (remote vs onsite, YoY trend where available).
+- Publish a fully public hosted Streamlit demo and automate dbt/CI release checks.
+- Add explainable salary-band model with feature importance (transparent, not black-box).
