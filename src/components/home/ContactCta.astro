@@ -1,0 +1,103 @@
+---
+import { SITE } from '../../config/site';
+import { getUI } from '../../i18n/ui';
+import { getLocaleFromUrl } from '../../i18n/utils';
+
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const t = getUI(locale);
+const resumeHref = locale === 'es' ? '/es/resume' : '/resume';
+---
+
+<section class="cta" aria-labelledby="cta-heading">
+  <p class="kicker">{t.home.ctaKicker}</p>
+  <h2 id="cta-heading" class="cta-heading">{t.home.ctaHeading}</h2>
+  <p class="cta-text">{t.home.ctaText}</p>
+  <div class="cta-actions">
+    <a href={SITE.links.email} target="_blank" rel="noopener noreferrer" class="cta-primary">{t.home.ctaContact}</a>
+    <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="cta-secondary">{t.home.ctaLinkedin}</a>
+    <a href={SITE.links.github} target="_blank" rel="noopener noreferrer" class="cta-secondary">{t.hero.ctaGithub}</a>
+    <a href={resumeHref} class="cta-secondary">{t.hero.ctaViewCV}</a>
+  </div>
+</section>
+
+<style>
+  .cta {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    padding: 48px 32px;
+    text-align: center;
+    margin-bottom: 72px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .cta-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-text {
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    font-size: 0.9375rem;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 28px;
+    border-radius: 8px;
+    background: var(--accent-solid);
+    color: white;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: background var(--transition);
+  }
+  .cta-primary:hover {
+    background: var(--accent-solid-hover);
+    color: white;
+  }
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: border-color var(--transition), color var(--transition);
+  }
+  .cta-secondary:hover {
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
+  @media (max-width: 640px) {
+    .cta {
+      padding: 36px 20px;
+      margin-bottom: 56px;
+    }
+    .cta-heading {
+      font-size: 1.25rem;
+    }
+  }
+</style>

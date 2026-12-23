@@ -1,0 +1,106 @@
+---
+import { getUI } from '../../i18n/ui';
+import { getLocaleFromUrl } from '../../i18n/utils';
+
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const t = getUI(locale);
+---
+
+<section class="evidence" aria-labelledby="evidence-heading">
+  <header class="section-head">
+    <p class="kicker">{t.home.evidenceKicker}</p>
+    <h2 id="evidence-heading">{t.home.evidenceHeading}</h2>
+    <p class="lede">{t.home.evidenceLede}</p>
+  </header>
+  <div class="grid">
+    {t.home.evidence.map((item) => (
+      <div class="item">
+        <span class="value">{item.value}</span>
+        <span class="label">{item.label}</span>
+        <span class="detail">{item.detail}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .evidence {
+    padding: 16px 0 72px;
+    border-top: 1px solid var(--border);
+  }
+  .section-head {
+    padding-top: 48px;
+    margin-bottom: 32px;
+    max-width: 640px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    margin-bottom: 10px;
+  }
+  .lede {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px;
+    background: var(--bg-primary);
+    min-width: 0;
+  }
+  .value {
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .detail {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 768px) {
+    .evidence {
+      padding-bottom: 56px;
+    }
+    .section-head {
+      padding-top: 40px;
+    }
+  }
+  @media (max-width: 480px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .item {
+      padding: 20px;
+    }
+  }
+</style>

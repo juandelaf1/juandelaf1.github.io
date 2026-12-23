@@ -7,12 +7,15 @@ import { getLocaleFromUrl } from '../../i18n/utils';
 
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const t = getUI(locale);
-const projectsUrl = locale === 'es' ? '/es/projects' : '/projects';
-const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv/juan-de-la-fuente-larroucca-en.pdf';
+const resumeHref = locale === 'es' ? '/es/resume' : '/resume';
 ---
 
 <section class="hero">
   <div class="content">
+    <p class="eyebrow">
+      <span class="eyebrow-dot" aria-hidden="true"></span>
+      {t.hero.eyebrow}
+    </p>
     <div class="name-row">
       <Monogram size={48} />
       <div>
@@ -20,29 +23,56 @@ const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv
         <p class="position">{t.hero.position}</p>
       </div>
     </div>
-    <p class="tagline">
-      {t.hero.tagline}
-    </p>
-    <p class="differentiator">
-      {t.hero.differentiator}
-    </p>
-    <ul class="domain-tags" aria-label="Domains">
+    <p class="tagline">{t.hero.tagline}</p>
+    <p class="differentiator">{t.hero.differentiator}</p>
+    <ul class="domain-tags" aria-label={locale === 'es' ? 'Dominios' : 'Domains'}>
       {t.hero.tags.map((tag) => <li class="domain-tag">{tag}</li>)}
     </ul>
     <div class="actions">
-      <Button href={projectsUrl} variant="primary">{t.hero.ctaProjects}</Button>
-      <Button href={locale === 'es' ? '/es/resume' : '/resume'} variant="ghost">{t.hero.ctaViewCV}</Button>
-      <Button href={SITE.links.github} variant="ghost" external>{t.hero.ctaGithub}</Button>
+      <Button href="#work" variant="primary">{t.hero.ctaWork}</Button>
+      <Button href={SITE.links.email} variant="ghost" external>{t.hero.ctaContact}</Button>
+      <Button href={resumeHref} variant="ghost">{t.hero.ctaViewCV}</Button>
     </div>
   </div>
+
+  <aside class="profile" aria-label={t.hero.profileTitle}>
+    <p class="profile-title">{t.hero.profileTitle}</p>
+    <dl class="profile-list">
+      {t.hero.profile.map((row) => (
+        <div class="profile-row">
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </aside>
 </section>
 
 <style>
   .hero {
-    padding: 112px 0 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.85fr);
+    gap: 64px;
+    align-items: start;
+    padding: 88px 0 72px;
   }
-  .content {
-    max-width: 720px;
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+  .eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
   }
   .name-row {
     display: flex;
@@ -69,14 +99,14 @@ const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv
     color: var(--text-primary);
     line-height: 1.55;
     margin-bottom: 16px;
-    max-width: 600px;
+    max-width: 620px;
   }
   .differentiator {
     font-size: 0.9375rem;
     color: var(--text-secondary);
     line-height: 1.6;
     margin-bottom: 20px;
-    max-width: 560px;
+    max-width: 580px;
   }
   .domain-tags {
     display: flex;
@@ -100,10 +130,56 @@ const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv
     flex-wrap: wrap;
     gap: 12px;
   }
-  @media (max-width: 768px) {
+  .profile {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    padding: 24px 28px;
+  }
+  .profile-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .profile-list {
+    margin: 0;
+  }
+  .profile-row {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  .profile-row:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+  .profile-row:last-child {
+    padding-bottom: 0;
+  }
+  .profile-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .profile-row dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  @media (max-width: 900px) {
     .hero {
-      padding: 72px 0 48px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      padding: 64px 0 48px;
     }
+  }
+  @media (max-width: 768px) {
     .name-row {
       gap: 12px;
     }
@@ -112,6 +188,9 @@ const cvHref = locale === 'es' ? '/cv/juan-de-la-fuente-larroucca-es.pdf' : '/cv
     }
     .tagline {
       font-size: 1.0625rem;
+    }
+    .profile {
+      padding: 20px 24px;
     }
   }
 </style>

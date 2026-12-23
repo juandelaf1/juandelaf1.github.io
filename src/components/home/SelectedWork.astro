@@ -28,10 +28,12 @@ const flowMap: Record<string, string[]> = {
 };
 ---
 
-<section class="selected-work" aria-labelledby="selected-heading">
-  <div class="section-head">
+<section class="selected-work" id="work" aria-labelledby="selected-heading">
+  <header class="section-head">
+    <p class="kicker">{t.home.selectedWorkKicker}</p>
     <h2 id="selected-heading" class="heading">{t.home.selectedWork}</h2>
-  </div>
+    <p class="lede">{t.home.selectedWorkLede}</p>
+  </header>
   <div class="grid">
     {sorted.map((project) => {
       const slug = slugOf(project.id);
@@ -68,6 +70,7 @@ const flowMap: Record<string, string[]> = {
                 ))}
               </div>
             )}
+            <span class="case-link">{t.projects.caseStudyLink}</span>
           </div>
         </a>
       );
@@ -77,20 +80,32 @@ const flowMap: Record<string, string[]> = {
 
 <style>
   .selected-work {
-    padding: 0 0 80px;
+    padding: 16px 0 72px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 68px;
   }
   .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
+    padding-top: 48px;
+    margin-bottom: 32px;
+    max-width: 640px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 10px;
   }
   .heading {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.5rem;
+    font-weight: 700;
     color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .lede {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
   }
   .grid {
     display: grid;
@@ -228,7 +243,18 @@ const flowMap: Record<string, string[]> = {
     margin-top: auto;
     padding-top: 8px;
   }
+  .case-link {
+    font-size: 0.8125rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
   @media (max-width: 768px) {
+    .selected-work {
+      padding-bottom: 56px;
+    }
+    .section-head {
+      padding-top: 40px;
+    }
     .grid {
       grid-template-columns: minmax(0, 1fr);
     }

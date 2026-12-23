@@ -1,0 +1,143 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getUI } from '../../i18n/ui';
+import { getLocaleFromUrl } from '../../i18n/utils';
+
+export interface Props {
+  entries: CollectionEntry<'approach'>[];
+}
+
+const { entries } = Astro.props;
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const t = getUI(locale);
+const base = locale === 'es' ? '/es' : '';
+const sorted = [...entries].sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const preview = sorted
+  .map((entry, index) => ({
+    entry,
+    number: String(index + 1).padStart(2, '0'),
+    slug: entry.id.replace(/^(en|es)\//, ''),
+    index,
+  }))
+  .filter((item) => item.index === 0 || item.index === 2 || item.index === 4);
+---
+
+<section class="approach-preview" aria-labelledby="approach-preview-heading">
+  <header class="section-head">
+    <p class="kicker">{t.home.approachKicker}</p>
+    <h2 id="approach-preview-heading">{t.home.approachHeading}</h2>
+    <p class="lede">{t.home.approachLede}</p>
+  </header>
+  <div class="grid">
+    {preview.map(({ entry, number, slug }) => (
+      <a href={`${base}/approach/${slug}`} class="card">
+        <span class="num">{number}</span>
+        <h3 class="card-title">{entry.data.title}</h3>
+        <p class="card-desc">{entry.data.description}</p>
+        <span class="card-link">{t.home.approachLink} &rarr;</span>
+      </a>
+    ))}
+  </div>
+  <p class="more">
+    <a href={`${base}/approach`}>{t.home.approachAll} &rarr;</a>
+  </p>
+</section>
+
+<style>
+  .approach-preview {
+    padding: 16px 0 72px;
+    border-top: 1px solid var(--border);
+  }
+  .section-head {
+    padding-top: 48px;
+    margin-bottom: 32px;
+    max-width: 640px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    margin-bottom: 10px;
+  }
+  .lede {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 26px 26px;
+    background: var(--bg-primary);
+    text-decoration: none;
+    transition: background var(--transition);
+    min-width: 0;
+  }
+  .card:hover {
+    background: var(--bg-secondary);
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 0;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .card-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 4px;
+  }
+  .card-link {
+    font-size: 0.8125rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: auto;
+  }
+  .more {
+    margin-top: 20px;
+  }
+  .more a {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 768px) {
+    .approach-preview {
+      padding-bottom: 56px;
+    }
+    .section-head {
+      padding-top: 40px;
+    }
+    .card {
+      padding: 20px 22px 22px;
+    }
+  }
+</style>

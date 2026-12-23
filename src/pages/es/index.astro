@@ -3,6 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
 import Hero from '../../components/home/Hero.astro';
 import SelectedWork from '../../components/home/SelectedWork.astro';
+import Capabilities from '../../components/home/Capabilities.astro';
+import EvidenceBand from '../../components/home/EvidenceBand.astro';
+import ApproachPreview from '../../components/home/ApproachPreview.astro';
+import ContactCta from '../../components/home/ContactCta.astro';
 import { SITE } from '../../config/site';
 import { getCollection } from 'astro:content';
 import { getUI } from '../../i18n/ui';
@@ -13,6 +17,7 @@ const featured = projects
   .filter((p) => p.data.featured && p.id.startsWith('es/'))
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
   .slice(0, 4);
+const approach = await getCollection('approach', (entry) => entry.id.startsWith('es/'));
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -53,141 +58,10 @@ const websiteSchema = {
 
   <Container>
     <Hero />
-
     <SelectedWork projects={featured} />
-
-    <section class="evidence" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading" class="evidence-heading">{t.home.evidenceHeading}</h2>
-      <div class="evidence-grid">
-        <div class="evidence-item">
-          <span class="evidence-value">En vivo</span>
-          <span class="evidence-label">{t.home.evidence.live}</span>
-        </div>
-        <div class="evidence-item">
-          <span class="evidence-value">1.500+</span>
-          <span class="evidence-label">{t.home.evidence.tests}</span>
-        </div>
-        <div class="evidence-item">
-          <span class="evidence-value">PyPI</span>
-          <span class="evidence-label">{t.home.evidence.pypi}</span>
-        </div>
-        <div class="evidence-item">
-          <span class="evidence-value">CI</span>
-          <span class="evidence-label">{t.home.evidence.ci}</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta">
-      <h2 class="cta-heading">{t.home.ctaHeading}</h2>
-      <p class="cta-text">{t.home.ctaText}</p>
-      <div class="cta-actions">
-        <a href={SITE.links.email} target="_blank" rel="noopener noreferrer" class="cta-primary">{t.home.ctaContact}</a>
-        <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" class="cta-secondary">{t.home.ctaLinkedin}</a>
-        <a href="/es/resume" class="cta-secondary">{t.hero.ctaViewCV}</a>
-      </div>
-    </section>
+    <Capabilities />
+    <EvidenceBand />
+    <ApproachPreview entries={approach} />
+    <ContactCta />
   </Container>
 </BaseLayout>
-
-<style>
-  .evidence {
-    padding: 48px 0;
-    border-top: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .evidence-heading {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 28px;
-  }
-  .evidence-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-  }
-  .evidence-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .evidence-value {
-    font-family: var(--font-mono);
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .evidence-label {
-    font-size: 0.8125rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-  }
-
-  .cta {
-    padding: 64px 0;
-    border-top: 1px solid var(--border);
-    text-align: center;
-  }
-  .cta-heading {
-    font-size: 1.375rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .cta-text {
-    color: var(--text-secondary);
-    margin-bottom: 28px;
-    font-size: 0.9375rem;
-  }
-  .cta-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .cta-primary {
-    display: inline-flex;
-    align-items: center;
-    padding: 12px 28px;
-    border-radius: 8px;
-    background: var(--accent-solid);
-    color: white;
-    text-decoration: none;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    transition: background var(--transition);
-  }
-  .cta-primary:hover {
-    background: var(--accent-solid-hover);
-    color: white;
-  }
-  .cta-secondary {
-    display: inline-flex;
-    align-items: center;
-    padding: 12px 28px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    transition: border-color var(--transition), color var(--transition);
-  }
-  .cta-secondary:hover {
-    border-color: var(--text-secondary);
-    color: var(--text-primary);
-  }
-
-  @media (max-width: 900px) {
-    .evidence-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 480px) {
-    .evidence-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
