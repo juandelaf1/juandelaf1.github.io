@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
+import Button from '../../components/ui/Button.astro';
 import GitHubActivity from '../../components/shared/GitHubActivity.astro';
 import { SITE } from '../../config/site';
 import { getUI } from '../../i18n/ui';
 
 const t = getUI('es');
+const cvHref = '/cv/juan-de-la-fuente-larroucca-es.pdf';
 ---
 
 <BaseLayout
@@ -22,63 +24,109 @@ const t = getUI('es');
     jobTitle: 'Data & AI Engineer',
     email: 'juandelafuentelarrocca@gmail.com',
     sameAs: [SITE.links.github, SITE.links.linkedin],
-    knowsAbout: ['Data Engineering','Analytics Engineering','Applied AI','Python','SQL','FastAPI','RAG'],
+    knowsAbout: ['Ingeniería de Datos','Ingeniería Analítica','IA Aplicada','Python','SQL','FastAPI','RAG'],
   })} />
   <Container>
-    <article style="padding: 64px 0 96px; max-width: 640px;">
-      <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 48px;">{t.about.title}</h1>
+    <article class="about">
+      <h1>{t.about.title}</h1>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">01</span>
-          {t.about.sections.beforeData}
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">01</span> {t.about.sections.beforeData}</h2>
+        <p>
           Pasé años gestionando un negocio antes de escribir mi primer pipeline de datos. Planificación de inventario, análisis de costes, previsión de ventas, optimización de márgenes, coordinación logística y decisiones de clientes implicaban trabajar con información incompleta y tomar la mejor decisión posible con lo disponible.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+        <p>
           Esa experiencia me enseñó algo que ningún bootcamp cubre: los datos y el software solo son valiosos cuando ayudan a alguien a tomar una mejor decisión. Todo lo demás es infraestructura buscando un propósito.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           Cuando empecé a construir pipelines, APIs y aplicaciones con IA, ya sabía qué forma debía tener el resultado: sistemas que aporten claridad y en los que se pueda confiar en un uso real.
         </p>
       </section>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">02</span>
-          {t.about.sections.today}
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">02</span> {t.about.sections.today}</h2>
+        <p>
           Construyo productos de datos inteligentes en la intersección de ingeniería de datos, ingeniería de software e IA aplicada. Mi trabajo incluye pipelines de datos, APIs, modelos de datos y aplicaciones que integran LLMs, embeddings o RAG cuando el problema lo necesita de verdad.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+        <p>
           Me importan las partes que hacen que un sistema sea útil más allá de una demo: validación, testing, observabilidad, documentación y trade-offs claros. Prefiero soluciones fiables con límites explícitos antes que promesas llamativas.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           Cada proyecto parte del problema de negocio: qué decisión debe mejorar, qué datos hay disponibles, qué nivel de calidad se necesita y dónde la automatización o la IA aportan valor real.
         </p>
       </section>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">03</span>
-          {t.about.sections.lookingFor}
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">03</span> {t.about.sections.lookingFor}</h2>
+        <p>
           Equipos que construyan productos de datos o aplicaciones con IA donde la calidad de ingeniería importa. Entornos que traten pipelines, APIs y flujos de IA como sistemas de producción, con atención a la calidad de datos, la evaluación y la mantenibilidad.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           Soy más efectivo donde puedo trabajar en la frontera entre contexto de negocio e implementación técnica: entender el problema, dar forma a los datos y al diseño del sistema, y entregar una solución que la gente pueda usar y en la que pueda confiar.
         </p>
       </section>
 
-      <div style="display: flex; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border); margin-bottom: 48px;">
-        <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; font-size: 0.875rem; font-weight: 500;">LinkedIn</a>
-        <a href={SITE.links.github} target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; font-weight: 500;">GitHub</a>
+      <div class="actions">
+        <Button href={SITE.links.linkedin} variant="primary" external>LinkedIn</Button>
+        <Button href={SITE.links.github} variant="ghost" external>GitHub</Button>
+        <Button href={SITE.links.email} variant="ghost" external>{t.about.email}</Button>
+        <Button href={cvHref} variant="ghost" external>{t.about.cv}</Button>
       </div>
 
       <GitHubActivity />
     </article>
   </Container>
 </BaseLayout>
+
+<style>
+  .about {
+    padding: 64px 0 96px;
+    max-width: 680px;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 48px;
+  }
+  .block {
+    margin-bottom: 48px;
+  }
+  .block h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+  .block p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .block p:last-child {
+    margin-bottom: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  @media (max-width: 768px) {
+    .about {
+      padding: 48px 0 72px;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 36px;
+    }
+  }
+</style>

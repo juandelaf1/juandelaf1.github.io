@@ -1,22 +1,102 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
 import { SITE } from '../config/site';
 ---
 
 <BaseLayout
-  title={`Page not found — ${SITE.author}`}
-  description="The page you are looking for does not exist."
+  title={`Page not found / Página no encontrada — ${SITE.author}`}
+  description="The page you are looking for does not exist. La página que buscas no existe."
+  path="/404"
+  currentPath="/404"
+  noindex
 >
   <Container>
-    <section style="padding: 128px 0; text-align: center;">
-      <h1 style="font-size: 6rem; font-weight: 800; color: var(--text-secondary); margin-bottom: 16px; font-family: var(--font-mono);">404</h1>
-      <p style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 40px; max-width: 480px; margin-left: auto; margin-right: auto;">
-        The page you are looking for does not exist.
-      </p>
-      <a href="/" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: background var(--transition);">
-        &larr; Back to home
-      </a>
+    <section class="not-found">
+      <p class="code">404</p>
+      <div class="grid">
+        <div class="lang-block" lang="en">
+          <h1>Page not found</h1>
+          <p>The page you are looking for does not exist or has moved.</p>
+          <div class="actions">
+            <Button href="/" variant="primary">Back to home</Button>
+            <Button href="/projects" variant="ghost">Projects</Button>
+            <Button href="/engineering" variant="ghost">Engineering</Button>
+          </div>
+        </div>
+        <div class="lang-block" lang="es">
+          <h2>Página no encontrada</h2>
+          <p>La página que buscas no existe o ha cambiado de sitio.</p>
+          <div class="actions">
+            <Button href="/es" variant="primary">Volver al inicio</Button>
+            <Button href="/es/projects" variant="ghost">Proyectos</Button>
+            <Button href="/es/engineering" variant="ghost">Ingeniería</Button>
+          </div>
+        </div>
+      </div>
     </section>
   </Container>
 </BaseLayout>
+
+<style>
+  .not-found {
+    padding: 96px 0 112px;
+    text-align: center;
+  }
+  .code {
+    font-family: var(--font-mono);
+    font-size: clamp(4rem, 14vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 40px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: left;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .lang-block {
+    background: var(--bg-primary);
+    padding: 28px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lang-block h1,
+  .lang-block h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .lang-block p {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 700px) {
+    .not-found {
+      padding: 64px 0 80px;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lang-block {
+      padding: 24px;
+    }
+  }
+</style>

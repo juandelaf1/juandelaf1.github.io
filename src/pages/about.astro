@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
 import GitHubActivity from '../components/shared/GitHubActivity.astro';
 import { SITE } from '../config/site';
+
+const cvHref = '/cv/juan-de-la-fuente-larroucca-en.pdf';
 ---
 
 <BaseLayout
@@ -22,60 +25,106 @@ import { SITE } from '../config/site';
     knowsAbout: ['Data Engineering','Analytics Engineering','Applied AI','Python','SQL','FastAPI','RAG'],
   })} />
   <Container>
-    <article style="padding: 64px 0 96px; max-width: 640px;">
-      <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 48px;">About</h1>
+    <article class="about">
+      <h1>About</h1>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">01</span>
-          Before data engineering
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">01</span> Before data engineering</h2>
+        <p>
           I spent years running a business before writing my first data pipeline. Inventory planning, cost analysis, sales forecasting, margin optimization, logistics coordination, and customer decisions meant working with incomplete information and making the best call with what was available.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+        <p>
           That experience taught me something that no bootcamp covers: data and software are only valuable when they help someone make a better decision. Everything else is infrastructure looking for a purpose.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           When I started building pipelines, APIs, and AI-enabled applications, I already knew what the output should look like: systems that deliver clarity and can be trusted in real use.
         </p>
       </section>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">02</span>
-          Today
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">02</span> Today</h2>
+        <p>
           I build intelligent data products at the intersection of data engineering, software engineering, and applied AI. My work includes data pipelines, APIs, data models, and applications that integrate LLMs, embeddings, or RAG when the problem actually needs them.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+        <p>
           I care about the parts that make systems usable beyond a demo: validation, testing, observability, documentation, and clear trade-offs. I prefer reliable solutions with explicit limits over impressive claims.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           Every project starts from the business problem: what decision needs to improve, what data is available, what quality bar is required, and where automation or AI adds real value.
         </p>
       </section>
 
-      <section style="margin-bottom: 48px;">
-        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
-          <span style="font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent);">03</span>
-          What I'm looking for
-        </h2>
-        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+      <section class="block">
+        <h2><span class="num">03</span> What I'm looking for</h2>
+        <p>
           Teams building data products or AI-enabled applications where engineering quality matters. Environments that treat pipelines, APIs, and AI workflows as production systems, with attention to data quality, evaluation, and maintainability.
         </p>
-        <p style="color: var(--text-secondary); line-height: 1.7;">
+        <p>
           I am most effective where I can work across the boundary between business context and technical implementation: understanding the problem, shaping the data and system design, and shipping a solution that people can use and trust.
         </p>
       </section>
 
-      <div style="display: flex; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border); margin-bottom: 48px;">
-        <a href={SITE.links.linkedin} target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; font-size: 0.875rem; font-weight: 500;">LinkedIn</a>
-        <a href={SITE.links.github} target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; font-weight: 500;">GitHub</a>
+      <div class="actions">
+        <Button href={SITE.links.linkedin} variant="primary" external>LinkedIn</Button>
+        <Button href={SITE.links.github} variant="ghost" external>GitHub</Button>
+        <Button href={SITE.links.email} variant="ghost" external>Email</Button>
+        <Button href={cvHref} variant="ghost" external>Download CV (PDF)</Button>
       </div>
 
       <GitHubActivity />
     </article>
   </Container>
 </BaseLayout>
+
+<style>
+  .about {
+    padding: 64px 0 96px;
+    max-width: 680px;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 48px;
+  }
+  .block {
+    margin-bottom: 48px;
+  }
+  .block h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+  .block p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .block p:last-child {
+    margin-bottom: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  @media (max-width: 768px) {
+    .about {
+      padding: 48px 0 72px;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 36px;
+    }
+  }
+</style>

@@ -5,13 +5,23 @@ import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
   const notes = await getCollection('engineering', (entry) => entry.id.startsWith('en/'));
   return notes.map((note) => ({
-    params: { slug: note.id.replace(/^en\//, "") },
+    params: { slug: note.id.replace(/^en\//, '') },
     props: { note },
   }));
 }
 
 const { note } = Astro.props;
 const { Content } = await render(note);
+const all = await getCollection('engineering', (entry) => entry.id.startsWith('en/'));
+const sorted = [...all].sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const index = sorted.findIndex((item) => item.id === note.id);
+const toNav = (item: (typeof sorted)[number]) => ({
+  slug: item.id.replace(/^en\//, ''),
+  title: item.data.title,
+});
+const prev = index > 0 ? toNav(sorted[index - 1]) : undefined;
+const next = index >= 0 && index < sorted.length - 1 ? toNav(sorted[index + 1]) : undefined;
+const slug = note.id.replace(/^en\//, '');
 ---
 
 <EngineeringLayout
@@ -19,8 +29,10 @@ const { Content } = await render(note);
   description={note.data.description}
   date={note.data.date}
   tags={note.data.tags}
-  path={`/engineering/${note.id.replace(/^en\//, '')}`}
-  currentPath={`/engineering/${note.id.replace(/^en\//, '')}`}
+  path={`/engineering/${slug}`}
+  currentPath={`/engineering/${slug}`}
+  {prev}
+  {next}
 >
   <Content />
 </EngineeringLayout>

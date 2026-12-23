@@ -39,7 +39,7 @@ const groups = [
 
       {groups.map((group) => (
         <div class="group">
-          <h2 class="group-heading">{group.title}</h2>
+          <h2 class="group-heading">{group.title} <span class="group-count">{group.items.length}</span></h2>
           <div class="list">
             {group.items.map((project) => (
               <article class="item">
@@ -83,7 +83,7 @@ const groups = [
       ))}
 
       <p class="note">
-        Ver también <a href="/es/experiments">{t.projects.noteExperiments}</a> para trabajo exploratorio, <a href="/es/building">{t.projects.noteBuilding}</a> para productos en desarrollo, y <a href="/es/engineering">{t.projects.noteEngineering}</a> para patrones de producción.
+        {t.projects.note.intro} <a href="/es/experiments">{t.projects.note.experiments}</a> {t.projects.note.afterExperiments} <a href="/es/building">{t.projects.note.building}</a> {t.projects.note.afterBuilding} <a href="/es/engineering">{t.projects.note.engineering}</a> {t.projects.note.afterEngineering}
       </p>
     </section>
   </Container>
@@ -107,6 +107,11 @@ const groups = [
   }
   .group {
     margin-bottom: 48px;
+  }
+  .group-count {
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 4px;
   }
   .group-heading {
     font-size: 0.8125rem;

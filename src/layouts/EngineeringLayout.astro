@@ -5,6 +5,11 @@ import { SITE } from '../config/site';
 import { getLocaleFromUrl } from '../i18n/utils';
 import { getUI } from '../i18n/ui';
 
+export interface NavItem {
+  slug: string;
+  title: string;
+}
+
 export interface Props {
   title: string;
   description: string;
@@ -12,24 +17,29 @@ export interface Props {
   tags: string[];
   path?: string;
   currentPath?: string;
+  prev?: NavItem;
+  next?: NavItem;
 }
 
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
-const label = locale === 'es' ? 'Ingeniería' : 'Engineering';
-const backHref = locale === 'es' ? '/es/engineering' : '/engineering';
+const t = getUI(locale);
+const base = locale === 'es' ? '/es' : '';
+const backHref = `${base}/engineering`;
 const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
 ---
 
 <BaseLayout
-  title={`${Astro.props.title} - ${label} - ${SITE.author}`}
+  title={`${Astro.props.title} - ${t.engineering.back} - ${SITE.author}`}
   description={Astro.props.description}
   path={Astro.props.path}
   currentPath={Astro.props.currentPath}
+  type="article"
+  publishedTime={Astro.props.date.toISOString()}
 >
   <Container>
     <article class="engineering">
       <header class="header">
-        <a href={backHref} class="back">&larr; {label}</a>
+        <a href={backHref} class="back">&larr; {t.engineering.back}</a>
         <time datetime={Astro.props.date.toISOString()} class="date">
           {new Intl.DateTimeFormat(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' }).format(Astro.props.date)}
         </time>
@@ -44,6 +54,23 @@ const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
       <div class="body">
         <slot />
       </div>
+
+      {(Astro.props.prev || Astro.props.next) && (
+        <nav class="note-nav" aria-label={t.engineering.back}>
+          {Astro.props.prev ? (
+            <a href={`${base}/engineering/${Astro.props.prev.slug}`} class="note-nav-link prev">
+              <span class="nav-label">&larr; {t.engineering.previous}</span>
+              <span class="nav-title">{Astro.props.prev.title}</span>
+            </a>
+          ) : <span></span>}
+          {Astro.props.next ? (
+            <a href={`${base}/engineering/${Astro.props.next.slug}`} class="note-nav-link next">
+              <span class="nav-label">{t.engineering.next} &rarr;</span>
+              <span class="nav-title">{Astro.props.next.title}</span>
+            </a>
+          ) : <span></span>}
+        </nav>
+      )}
     </article>
   </Container>
 </BaseLayout>
@@ -100,23 +127,26 @@ const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
   .body :global(h2) {
     margin-top: 48px;
     margin-bottom: 16px;
+    scroll-margin-top: 96px;
   }
   .body :global(h3) {
     margin-top: 32px;
     margin-bottom: 12px;
+    scroll-margin-top: 96px;
   }
   .body :global(p) {
     margin-bottom: 16px;
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    margin-bottom: 16px;
+    padding-left: 20px;
   }
   .body :global(pre) {
     margin: 24px 0;
   }
   .body :global(code) {
     font-size: 0.8125rem;
-  }
-  .body :global(ul) {
-    margin-bottom: 16px;
-    padding-left: 20px;
   }
   .body :global(li) {
     margin-bottom: 8px;
@@ -127,9 +157,64 @@ const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
     margin: 24px 0;
     color: var(--text-secondary);
   }
+  .body :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .note-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .note-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color var(--transition), background var(--transition);
+    min-width: 0;
+  }
+  .note-nav-link:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-secondary);
+  }
+  .note-nav-link.next {
+    text-align: right;
+  }
+  .nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .nav-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .note-nav-link:hover .nav-title {
+    color: var(--accent);
+  }
   @media (max-width: 768px) {
+    .engineering {
+      padding: 36px 0 72px;
+    }
     .title {
       font-size: 1.5rem;
+    }
+    .note-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .note-nav-link.next {
+      text-align: left;
     }
   }
 </style>

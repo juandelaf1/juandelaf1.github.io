@@ -9,7 +9,7 @@ const t = getUI('es');
 
 const all = await getCollection('approach');
 const principles = all.filter((entry) => entry.id.startsWith('es/'));
-const sorted = [...principles].sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const sorted = [...principles].sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || a.id.localeCompare(b.id));
 
 function stripLocale(id: string): string {
   return id.replace(/^es\//, '');

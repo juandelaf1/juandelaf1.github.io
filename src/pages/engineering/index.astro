@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
 import NoteList from '../../components/engineering/NoteList.astro';
 import { SITE } from '../../config/site';
+import { getUI } from '../../i18n/ui';
 import { getCollection } from 'astro:content';
 
+const t = getUI('en');
 const notes = await getCollection('engineering', (entry) => entry.id.startsWith('en/'));
 ---
 
@@ -15,12 +18,15 @@ const notes = await getCollection('engineering', (entry) => entry.id.startsWith(
   currentPath="/engineering"
 >
   <Container>
-    <section style="padding: 48px 0 96px;">
-      <h1 style="font-size:2rem;font-weight:800;margin-bottom:8px;">Engineering</h1>
-      <p style="color:var(--text-secondary);margin-bottom:48px;max-width:560px;">
-        Technical notes on building data products. Architecture decisions, production patterns, and lessons from shipping data systems.
-      </p>
+    <section class="index">
+      <PageHeader title={t.engineering.back} lede={t.engineering.lede} />
       <NoteList notes={notes} />
     </section>
   </Container>
 </BaseLayout>
+
+<style>
+  .index {
+    padding: 48px 0 96px;
+  }
+</style>

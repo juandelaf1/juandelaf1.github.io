@@ -7,10 +7,21 @@ export interface Props {
   image?: string;
   path?: string;
   type?: 'website' | 'article';
+  publishedTime?: string;
+  noindex?: boolean;
 }
 
-const { title, description, image, path = '', type = 'website' } = Astro.props;
-const canonical = new URL(path, 'https://juandelaf1.github.io').href;
+const {
+  title,
+  description,
+  image,
+  path = '',
+  type = 'website',
+  publishedTime,
+  noindex = false,
+} = Astro.props;
+const SITE_URL = 'https://juandelaf1.github.io';
+const canonical = new URL(path, SITE_URL).href;
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 
 // Generate alternate URL for hreflang
@@ -20,40 +31,78 @@ if (locale === 'es') {
 } else {
   altPath = path === '/' ? '/es' : `/es${path}`;
 }
-const alternate = new URL(altPath, 'https://juandelaf1.github.io').href;
+const alternate = new URL(altPath, SITE_URL).href;
+
+const isDefaultImage = !image;
+const imageUrl = new URL(image ?? '/og-image.png', SITE_URL).href;
+
+const structuredData =
+  type === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: title,
+        description,
+        image: imageUrl,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        ...(publishedTime && { datePublished: publishedTime, dateModified: publishedTime }),
+        author: {
+          '@type': 'Person',
+          name: 'Juan de la Fuente Larrocca',
+          url: SITE_URL,
+        },
+        publisher: {
+          '@type': 'Person',
+          name: 'Juan de la Fuente Larrocca',
+          url: SITE_URL,
+        },
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: canonical,
+        author: {
+          '@type': 'Person',
+          name: 'Juan de la Fuente Larrocca',
+          url: SITE_URL,
+        },
+      };
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
 <link rel="canonical" href={canonical} />
 
-<!-- hreflang for bilingual SEO -->
-<link rel="alternate" hreflang="en" href={locale === 'es' ? alternate : canonical} />
-<link rel="alternate" hreflang="es" href={locale === 'es' ? canonical : alternate} />
-<link rel="alternate" hreflang="x-default" href={locale === 'es' ? alternate : canonical} />
+{!noindex && (
+  <>
+    <!-- hreflang for bilingual SEO -->
+    <link rel="alternate" hreflang="en" href={locale === 'es' ? alternate : canonical} />
+    <link rel="alternate" hreflang="es" href={locale === 'es' ? canonical : alternate} />
+    <link rel="alternate" hreflang="x-default" href={locale === 'es' ? alternate : canonical} />
+  </>
+)}
 
+<meta property="og:site_name" content="Juan de la Fuente — Data & AI Engineer" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:type" content={type} />
 <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
 <meta property="og:locale:alternate" content={locale === 'es' ? 'en_US' : 'es_ES'} />
-{image && <meta property="og:image" content={new URL(image, 'https://juandelaf1.github.io').href} />}
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={title} />
+{isDefaultImage && <meta property="og:image:width" content="1200" />}
+{isDefaultImage && <meta property="og:image:height" content="630" />}
+{type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-{image && <meta name="twitter:image" content={new URL(image, 'https://juandelaf1.github.io').href} />}
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={title} />
 
-<script type="application/ld+json" set:html={JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': type === 'article' ? 'Article' : 'WebPage',
-  name: title,
-  description,
-  url: canonical,
-  author: {
-    '@type': 'Person',
-    name: 'Juan de la Fuente Larrocca',
-    url: 'https://github.com/juandelaf1',
-  },
-})} />
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />

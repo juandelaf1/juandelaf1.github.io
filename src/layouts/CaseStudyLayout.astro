@@ -25,6 +25,11 @@ export interface Demo {
   images?: DemoImage[];
 }
 
+export interface ProjectNavItem {
+  slug: string;
+  title: string;
+}
+
 export interface Props {
   title: string;
   description: string;
@@ -35,9 +40,11 @@ export interface Props {
   image?: string;
   demo?: Demo;
   headings?: Heading[];
+  prev?: ProjectNavItem;
+  next?: ProjectNavItem;
 }
 
-const { title, description, category, date, tech, links, image, demo, headings = [] } = Astro.props;
+const { title, description, category, date, tech, links, image, demo, headings = [], prev, next } = Astro.props;
 const techList = tech.map((t) => t.name);
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const t = getUI(locale);
@@ -47,21 +54,26 @@ const tocItems: Heading[] = showDemo
   ? [{ id: 'demo', text: t.caseStudy.toc.demo }, ...headings]
   : headings;
 const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
+const base = locale === 'es' ? '/es' : '';
+const categoryLabel = (t.projects.categories as Record<string, string>)[category] ?? category;
+const heroAlt = `${title} — ${locale === 'es' ? 'arquitectura / panel' : 'architecture / dashboard'}`;
 ---
 
 <BaseLayout
   title={`${title} — ${SITE.author}`}
   {description}
   image={image}
-  path={locale === 'es' ? `/es/projects/${Astro.params.slug}` : `/projects/${Astro.params.slug}`}
-  currentPath={locale === 'es' ? `/es/projects/${Astro.params.slug}` : `/projects/${Astro.params.slug}`}
+  path={`${base}/projects/${Astro.params.slug}`}
+  currentPath={`${base}/projects/${Astro.params.slug}`}
+  type="article"
+  publishedTime={date.toISOString()}
 >
   <Container>
     <article class="case-study">
       <header class="header">
         <a href={locale === 'es' ? '/es/projects' : '/projects'} class="back">&larr; {t.caseStudy.backToProjects}</a>
         <div class="meta">
-          <Tag text={category} />
+          <Tag text={categoryLabel} />
           <time datetime={date.toISOString()} class="date">
             {new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-US', { year: 'numeric', month: 'long' }).format(date)}
           </time>
@@ -70,7 +82,7 @@ const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
         <p class="description">{description}</p>
         {image && (
           <figure class="hero-image">
-            <img src={image} alt={`${title} — architecture / dashboard`} loading="lazy" />
+            <img src={image} alt={heroAlt} loading="lazy" decoding="async" />
           </figure>
         )}
         <div class="actions">
@@ -118,7 +130,7 @@ const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
                   {demoImages.map((img) => (
                     <figure class="demo-figure">
                       <a href={img.src} target="_blank" rel="noopener noreferrer">
-                        <img src={img.src} alt={img.alt} loading="lazy" />
+                        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
                       </a>
                       {img.caption && <figcaption>{img.caption}</figcaption>}
                     </figure>
@@ -134,6 +146,23 @@ const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
             </section>
           )}
           <slot />
+
+          {(prev || next) && (
+            <nav class="project-nav" aria-label={t.caseStudy.projectNavLabel}>
+              {prev ? (
+                <a href={`${base}/projects/${prev.slug}`} class="project-nav-link prev">
+                  <span class="nav-label">&larr; {t.caseStudy.previousProject}</span>
+                  <span class="nav-title">{prev.title}</span>
+                </a>
+              ) : <span></span>}
+              {next ? (
+                <a href={`${base}/projects/${next.slug}`} class="project-nav-link next">
+                  <span class="nav-label">{t.caseStudy.nextProject} &rarr;</span>
+                  <span class="nav-title">{next.title}</span>
+                </a>
+              ) : <span></span>}
+            </nav>
+          )}
         </div>
       </div>
     </article>
@@ -428,6 +457,48 @@ const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
     font-size: 0.8125rem;
     line-height: 1.6;
   }
+  .project-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .project-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none !important;
+    transition: border-color var(--transition), background var(--transition);
+    min-width: 0;
+  }
+  .project-nav-link:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-secondary);
+  }
+  .project-nav-link.next {
+    text-align: right;
+  }
+  .project-nav .nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .project-nav .nav-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .project-nav-link:hover .nav-title {
+    color: var(--accent);
+  }
   @media (max-width: 768px) {
     .title {
       font-size: 1.75rem;
@@ -441,6 +512,12 @@ const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
     }
     .demo-gallery {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .project-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .project-nav-link.next {
+      text-align: left;
     }
   }
 </style>

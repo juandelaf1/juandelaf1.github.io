@@ -11,9 +11,21 @@ export interface Props {
   image?: string;
   path?: string;
   currentPath?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  noindex?: boolean;
 }
 
-const { title, description, image, path, currentPath } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  path,
+  currentPath,
+  type = 'website',
+  publishedTime,
+  noindex = false,
+} = Astro.props;
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const htmlLang = locale === 'es' ? 'es' : 'en';
 const skipText = locale === 'es' ? 'Saltar al contenido' : 'Skip to content';
@@ -26,10 +38,11 @@ const skipText = locale === 'es' ? 'Saltar al contenido' : 'Skip to content';
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <meta name="author" content="Juan de la Fuente Larrocca" />
-    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0D1B2A" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <SEO {title} {description} {image} {path} />
+    <link rel="alternate" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
+    <SEO {title} {description} {image} {path} {type} {publishedTime} {noindex} />
   </head>
   <body>
     <a href="#main" class="skip-link">{skipText}</a>

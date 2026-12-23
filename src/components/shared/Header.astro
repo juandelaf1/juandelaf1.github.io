@@ -10,7 +10,8 @@ export interface Props {
 const { currentPath = '/' } = Astro.props;
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const t = getUI(locale);
-const altUrl = getAlternateHref(currentPath, locale);
+const altUrl = currentPath === '/404' ? '/es' : getAlternateHref(currentPath, locale);
+const altLang = locale === 'es' ? 'en' : 'es';
 
 const NAV = [
   { label: t.nav.projects, href: locale === 'es' ? '/es/projects' : '/projects' },
@@ -25,8 +26,8 @@ function isActive(href: string): boolean {
 ---
 
 <header class="header">
-  <nav class="nav" aria-label="Main">
-    <a href={locale === 'es' ? '/es' : '/'} class="logo-link" aria-label="Juan de la Fuente — Home">
+  <nav class="nav" aria-label={t.nav.mainLabel}>
+    <a href={locale === 'es' ? '/es' : '/'} class="logo-link" aria-label={t.nav.homeLabel}>
       <Logo size={36} showText={true} />
     </a>
     <div class="links">
@@ -39,7 +40,13 @@ function isActive(href: string): boolean {
           {item.label}
         </a>
       ))}
-      <a href={altUrl} class="lang-switch" aria-label={t.language.label}>
+      <a
+        href={altUrl}
+        class="lang-switch"
+        aria-label={t.language.label}
+        lang={altLang}
+        hreflang={altLang}
+      >
         {t.language.switch}
       </a>
     </div>

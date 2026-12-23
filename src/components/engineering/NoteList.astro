@@ -1,24 +1,37 @@
 ---
 import Tag from '../ui/Tag.astro';
-import { formatDate } from '../../lib/utils';
+import { getLocaleFromUrl } from '../../i18n/utils';
 import type { CollectionEntry } from 'astro:content';
 
 export interface Props {
   notes: CollectionEntry<'engineering'>[];
 }
+
+const { notes } = Astro.props;
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const base = locale === 'es' ? '/es' : '';
+const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
+
+function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat(dateLocale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
+}
 ---
 
 <div class="note-list">
-  {Astro.props.notes
+  {[...notes]
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .map((note) => (
-      <a href={`/engineering/${note.id.replace(/^(en|es)\//, '')}`} class="note-card">
+      <a href={`${base}/engineering/${note.id.replace(/^(en|es)\//, '')}`} class="note-card">
         <div class="meta">
           <time datetime={note.data.date.toISOString()} class="date">
             {formatDate(note.data.date)}
           </time>
         </div>
-        <h3 class="title">{note.data.title}</h3>
+        <h2 class="title">{note.data.title}</h2>
         <p class="description">{note.data.description}</p>
         <div class="tags">
           {note.data.tags.map((tag) => (
@@ -33,7 +46,8 @@ export interface Props {
   .note-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
+    background: var(--border);
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
@@ -62,6 +76,9 @@ export interface Props {
     margin-bottom: 8px;
     color: var(--text-primary);
   }
+  .note-card:hover .title {
+    color: var(--accent);
+  }
   .description {
     font-size: 0.875rem;
     color: var(--text-secondary);
@@ -72,5 +89,10 @@ export interface Props {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  @media (max-width: 768px) {
+    .note-card {
+      padding: 20px 22px;
+    }
   }
 </style>

@@ -1,0 +1,46 @@
+---
+export interface Props {
+  title: string;
+  lede?: string;
+  note?: string;
+}
+
+const { title, lede, note } = Astro.props;
+---
+
+<header class="page-header">
+  <h1>{title}</h1>
+  {lede && <p class="lede">{lede}</p>}
+  {note && <p class="note">{note}</p>}
+</header>
+
+<style>
+  .page-header {
+    margin-bottom: 48px;
+    max-width: 640px;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .lede {
+    color: var(--text-secondary);
+    max-width: 600px;
+  }
+  .note {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin-top: 10px;
+    max-width: 560px;
+  }
+  @media (max-width: 768px) {
+    .page-header {
+      margin-bottom: 36px;
+    }
+    h1 {
+      font-size: 1.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { SITE } from '../config/site';
+import { getLocaleFromUrl } from '../i18n/utils';
+import { getUI } from '../i18n/ui';
+
+export interface NavItem {
+  slug: string;
+  title: string;
+}
+
+export interface RelatedProject {
+  slug: string;
+  title: string;
+  description: string;
+  category?: 'Climate' | 'Logistics' | 'AI/ML' | 'Analytics' | 'Decision' | 'Integration';
+}
+
+export interface Props {
+  entry: CollectionEntry<'approach'>;
+  related: RelatedProject[];
+  prev?: NavItem;
+  next?: NavItem;
+}
+
+const { entry, related, prev, next } = Astro.props;
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const t = getUI(locale);
+const base = locale === 'es' ? '/es' : '';
+const slug = entry.id.replace(/^(en|es)\//, '');
+const path = `${base}/approach/${slug}`;
+---
+
+<BaseLayout
+  title={`${entry.data.title} - ${SITE.author}`}
+  description={entry.data.description}
+  path={path}
+  currentPath={path}
+  type="article"
+  publishedTime={entry.data.date.toISOString()}
+>
+  <Container>
+    <article class="principle-article">
+      <header class="article-header">
+        <a href={`${base}/approach`} class="back">&larr; {t.approach.back}</a>
+        <p class="principle-label">{t.approach.principle}</p>
+        <h1>{entry.data.title}</h1>
+        <p class="principle-statement">{entry.data.principle}</p>
+      </header>
+      <div class="article-body">
+        <slot />
+      </div>
+
+      {related.length > 0 && (
+        <section class="related" aria-labelledby="related-heading">
+          <h2 id="related-heading">{t.approach.relatedProjects}</h2>
+          <div class="related-grid">
+            {related.map((project) => (
+              <a href={`${base}/projects/${project.slug}`} class="related-card">
+                {project.category && <span class="related-cat">{t.projects.categories[project.category]}</span>}
+                <span class="related-title">{project.title}</span>
+                <span class="related-desc">{project.description}</span>
+                <span class="related-link">{t.projects.caseStudyLink}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(prev || next) && (
+        <nav class="principle-nav" aria-label={t.approach.title}>
+          {prev ? (
+            <a href={`${base}/approach/${prev.slug}`} class="principle-nav-link prev">
+              <span class="nav-label">&larr; {t.approach.previous}</span>
+              <span class="nav-title">{prev.title}</span>
+            </a>
+          ) : <span></span>}
+          {next ? (
+            <a href={`${base}/approach/${next.slug}`} class="principle-nav-link next">
+              <span class="nav-label">{t.approach.next} &rarr;</span>
+              <span class="nav-title">{next.title}</span>
+            </a>
+          ) : <span></span>}
+        </nav>
+      )}
+    </article>
+  </Container>
+</BaseLayout>
+
+<style>
+  .principle-article {
+    padding: 48px 0 96px;
+    max-width: 720px;
+  }
+  .article-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .back {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .principle-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .article-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .principle-statement {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+  .article-body :global(h2) {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 40px 0 16px;
+    scroll-margin-top: 96px;
+  }
+  .article-body :global(h3) {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    scroll-margin-top: 96px;
+  }
+  .article-body :global(p) {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .article-body :global(ol),
+  .article-body :global(ul) {
+    margin-bottom: 16px;
+    padding-left: 24px;
+  }
+  .article-body :global(li) {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .article-body :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .article-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .article-body :global(pre) {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .article-body :global(pre code) {
+    background: none;
+    padding: 0;
+    border: none;
+  }
+  .related {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .related h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    text-decoration: none;
+    transition: border-color var(--transition);
+    min-width: 0;
+  }
+  .related-card:hover {
+    border-color: var(--border-strong);
+  }
+  .related-cat {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--accent);
+  }
+  .related-title {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+  .related-desc {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .related-link {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .principle-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .principle-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color var(--transition), background var(--transition);
+    min-width: 0;
+  }
+  .principle-nav-link:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-secondary);
+  }
+  .principle-nav-link.next {
+    text-align: right;
+  }
+  .nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .nav-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .principle-nav-link:hover .nav-title {
+    color: var(--accent);
+  }
+  @media (max-width: 768px) {
+    .principle-article {
+      padding: 36px 0 72px;
+    }
+    .article-header h1 {
+      font-size: 1.5rem;
+    }
+    .principle-nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .principle-nav-link.next {
+      text-align: left;
+    }
+  }
+</style>

@@ -37,6 +37,18 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const headings = extractHeadings(project.body);
+
+const all = await getCollection('projects', (entry) => entry.id.startsWith('en/'));
+const sorted = [...all].sort(
+  (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99) || a.id.localeCompare(b.id)
+);
+const index = sorted.findIndex((item) => item.id === project.id);
+const toNav = (item: (typeof sorted)[number]) => ({
+  slug: item.id.replace(/^en\//, ''),
+  title: item.data.title,
+});
+const prev = index > 0 ? toNav(sorted[index - 1]) : undefined;
+const next = index >= 0 && index < sorted.length - 1 ? toNav(sorted[index + 1]) : undefined;
 ---
 
 <CaseStudyLayout
@@ -49,6 +61,8 @@ const headings = extractHeadings(project.body);
   image={project.data.image}
   demo={project.data.demo}
   headings={headings}
+  {prev}
+  {next}
 >
   <Content />
 </CaseStudyLayout>

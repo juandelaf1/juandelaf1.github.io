@@ -6,7 +6,7 @@ order: 10
 category: "Climate"
 date: 2026-10-01
 status: "development"
-image: "/images/projects/anexo-risk.png"
+image: "/images/projects/anexo-risk.jpg"
 metrics:
   - value: "Evolución 2.x"
     label: "fork del MVP académico Nexo (UPV, 2024–2025), atribución MIT preservada"
@@ -34,7 +34,7 @@ demo:
   command: "cd backend && python -m venv .venv && pip install -r requirements.txt\npython -m uvicorn main:app --reload\n# o: docker compose up --build  (backend :8080 · frontend PWA :3000)"
   note: "Sin despliegue alojado. El repositorio es una evolución fork del MVP académico del equipo Nexo; la ejecución local necesita `.env` con JWT_SECRET_KEY y API keys opcionales. Los límites conocidos son explícitos: SQLite es para desarrollo/demos, las URLs WMS de EFFIS no validan disponibilidad del servicio, Protección Civil es un stub y el target ML se genera con reglas deterministas, no con observaciones reales validadas."
   images:
-    - src: "/images/projects/anexo-risk.png"
+    - src: "/images/projects/anexo-risk.jpg"
       alt: "Logo de Anexo Risk"
       caption: "Anexo Risk: apoyo geoespacial a la decisión para centros de coordinación de emergencias."
 ---

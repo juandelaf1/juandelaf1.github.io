@@ -1,0 +1,180 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import { SITE } from '../config/site';
+import { getLocaleFromUrl } from '../i18n/utils';
+import { getUI } from '../i18n/ui';
+
+export interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  status: 'exploratory' | 'completed' | 'archived';
+  tech: string[];
+  path: string;
+  currentPath: string;
+}
+
+const { title, description, date, status, tech, path, currentPath } = Astro.props;
+const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
+const t = getUI(locale);
+const base = locale === 'es' ? '/es' : '';
+const dateLocale = locale === 'es' ? 'es-ES' : 'en-US';
+---
+
+<BaseLayout
+  title={`${title} — ${SITE.author}`}
+  description={description}
+  path={path}
+  currentPath={currentPath}
+  type="article"
+  publishedTime={date.toISOString()}
+>
+  <Container>
+    <article class="experiment-article">
+      <header class="article-header">
+        <a href={`${base}/experiments`} class="back">&larr; {t.experiments.back}</a>
+        <div class="meta">
+          <time datetime={date.toISOString()}>
+            {new Intl.DateTimeFormat(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' }).format(date)}
+          </time>
+          <span class="status">{t.projects.experimentStatus[status]}</span>
+        </div>
+        <h1>{title}</h1>
+        <p class="lede">{description}</p>
+        <div class="tags">
+          {tech.map((item) => (
+            <span class="tag">{item}</span>
+          ))}
+        </div>
+      </header>
+      <div class="article-body">
+        <slot />
+      </div>
+    </article>
+  </Container>
+</BaseLayout>
+
+<style>
+  .experiment-article {
+    padding: 48px 0 96px;
+    max-width: 720px;
+  }
+  .back {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .article-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .status {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .article-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+  }
+  .article-body :global(h2) {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 40px 0 16px;
+    scroll-margin-top: 96px;
+  }
+  .article-body :global(h3) {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    scroll-margin-top: 96px;
+  }
+  .article-body :global(p) {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .article-body :global(ol),
+  .article-body :global(ul) {
+    margin-bottom: 16px;
+    padding-left: 24px;
+  }
+  .article-body :global(li) {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .article-body :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .article-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .article-body :global(pre) {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .article-body :global(pre code) {
+    background: none;
+    padding: 0;
+    border: none;
+  }
+  @media (max-width: 768px) {
+    .experiment-article {
+      padding: 36px 0 72px;
+    }
+    .article-header h1 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
