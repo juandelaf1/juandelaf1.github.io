@@ -21,7 +21,7 @@ export const UI = {
     },
     hero: {
       position: 'Data & AI Engineer',
-      eyebrow: 'Madrid, Spain · Remote-friendly · Open to opportunities',
+      eyebrow: 'Data products, end to end',
       tagline:
         'I build reliable software and intelligent data products that turn messy, real-world data into practical solutions and decisions teams can trust.',
       differentiator:
@@ -34,10 +34,8 @@ export const UI = {
       ctaGithub: 'GitHub',
       profileTitle: 'Profile',
       profile: [
-        { label: 'Based in', value: 'Madrid, Spain · Remote' },
         { label: 'Focus', value: 'Data products end to end: ingestion, pipelines, APIs and interfaces' },
         { label: 'Stack', value: 'Python · SQL · FastAPI · DuckDB · dbt · Docker · TypeScript' },
-        { label: 'Building', value: 'DataScope and Golden Forecast' },
       ],
     },
     home: {
@@ -123,7 +121,7 @@ export const UI = {
       ctaKicker: 'Contact',
       ctaHeading: "Let's build reliable data and AI products.",
       ctaText:
-        'Open to Data & AI Engineer roles and collaborations where engineering quality, data rigor and business context matter.',
+        'Have a data or AI problem worth solving? Send a message with the context and constraints.',
       ctaContact: 'Email me',
       ctaLinkedin: 'LinkedIn',
     },
@@ -269,7 +267,7 @@ export const UI = {
     },
     hero: {
       position: 'Data & AI Engineer',
-      eyebrow: 'Madrid, España · Disponible en remoto · Abierto a oportunidades',
+      eyebrow: 'Productos de datos, de extremo a extremo',
       tagline:
         'Construyo software fiable y productos de datos inteligentes que convierten datos reales y desordenados en soluciones prácticas y decisiones en las que los equipos pueden confiar.',
       differentiator:
@@ -282,10 +280,8 @@ export const UI = {
       ctaGithub: 'GitHub',
       profileTitle: 'Perfil',
       profile: [
-        { label: 'Ubicación', value: 'Madrid, España · Remoto' },
         { label: 'Enfoque', value: 'Productos de datos de extremo a extremo: ingesta, pipelines, APIs e interfaces' },
         { label: 'Stack', value: 'Python · SQL · FastAPI · DuckDB · dbt · Docker · TypeScript' },
-        { label: 'En construcción', value: 'DataScope y Golden Forecast' },
       ],
     },
     home: {
@@ -371,7 +367,7 @@ export const UI = {
       ctaKicker: 'Contacto',
       ctaHeading: 'Construyamos productos de datos e IA fiables.',
       ctaText:
-        'Abierto a oportunidades como Data & AI Engineer y colaboraciones donde importan la calidad de ingeniería, el rigor con los datos y el contexto de negocio.',
+        '¿Tienes un problema de datos o IA que merezca la pena resolver? Escríbeme con el contexto y las restricciones.',
       ctaContact: 'Escríbeme',
       ctaLinkedin: 'LinkedIn',
     },

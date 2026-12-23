@@ -1,0 +1,235 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Metric from '../ui/Metric.astro';
+import { getUI } from '../../i18n/ui';
+
+export interface Props {
+  project: CollectionEntry<'projects'>;
+  locale: 'en' | 'es';
+}
+
+const { project, locale } = Astro.props;
+const t = getUI(locale);
+const base = locale === 'es' ? '/es' : '';
+const href = `${base}/projects/${project.id.replace(/^(en|es)\//, '')}`;
+const thumbAlt = `${project.data.title} — ${locale === 'es' ? 'banner del proyecto' : 'project banner'}`;
+---
+
+<article class="item">
+  <a class="item-thumb" href={href} aria-label={locale === 'es' ? `Ver ${project.data.title}` : `View ${project.data.title}`}>
+    {project.data.image && (
+      <img src={project.data.image} alt={thumbAlt} loading="lazy" decoding="async" />
+    )}
+  </a>
+  <div class="item-main">
+    <div class="item-meta">
+      <span class="category">{project.data.category && t.projects.categories[project.data.category]}</span>
+      <span class="status">{t.projects.status[project.data.status]}</span>
+      {project.data.featured && <span class="badge">{t.projects.featured}</span>}
+      {project.data.links.demo && (
+        <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer" class="live-pill">{t.projects.liveDemo}</a>
+      )}
+    </div>
+    <h3 class="item-title">
+      <a href={href}>{project.data.title}</a>
+    </h3>
+    <p class="item-desc">{project.data.description}</p>
+    <div class="tech-row">
+      {project.data.tech.slice(0, 5).map((tag) => (
+        <span class="tech">{tag.name}</span>
+      ))}
+    </div>
+  </div>
+  <div class="item-side">
+    {project.data.metrics.slice(0, 2).map((m) => (
+      <Metric value={m.value} label={m.label} class="compact" />
+    ))}
+    <div class="item-links">
+      <a href={href}>{t.projects.caseStudyLink}</a>
+      {project.data.links.demo && (
+        <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer">{t.projects.liveDemo} &rarr;</a>
+      )}
+      {project.data.links.github && (
+        <a href={project.data.links.github} target="_blank" rel="noopener noreferrer">{t.projects.repository}</a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .item {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr) 188px;
+    gap: 26px;
+    padding: 24px 28px;
+    background: var(--bg-primary);
+    align-items: start;
+  }
+  .item-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    overflow: hidden;
+    line-height: 0;
+    transition: border-color var(--transition);
+  }
+  .item-thumb:hover {
+    border-color: var(--border-strong);
+  }
+  .item-thumb img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  .item-main {
+    min-width: 0;
+  }
+  .item-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .category {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .live-pill {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .live-pill:hover {
+    color: var(--accent-hover);
+  }
+  .item-title {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .item-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .item-title a:hover {
+    color: var(--accent);
+  }
+  .item-desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .tech-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tech {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .item-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    width: 188px;
+    min-width: 0;
+    justify-self: end;
+  }
+  .item-links {
+    display: flex;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .item-links a {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .item-links a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+  @media (max-width: 1020px) {
+    .item {
+      grid-template-columns: 196px minmax(0, 1fr);
+      gap: 18px 24px;
+      padding: 24px;
+    }
+    .item-side {
+      grid-column: 2;
+      width: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      justify-self: stretch;
+      gap: 14px 28px;
+    }
+    .item-side :global(.compact.metric) {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .item-side :global(.compact .value),
+    .item-side :global(.compact .label) {
+      text-align: left;
+    }
+    .item-links {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 700px) {
+    .item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 20px;
+    }
+    .item-side {
+      grid-column: auto;
+      justify-content: flex-start;
+    }
+  }
+</style>

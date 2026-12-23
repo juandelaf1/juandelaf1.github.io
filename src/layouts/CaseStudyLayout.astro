@@ -82,7 +82,7 @@ const heroAlt = `${title} — ${locale === 'es' ? 'arquitectura / panel' : 'arch
         <p class="description">{description}</p>
         {image && (
           <figure class="hero-image">
-            <img src={image} alt={heroAlt} loading="lazy" decoding="async" />
+            <img src={image} alt={heroAlt} loading="eager" fetchpriority="high" decoding="async" />
           </figure>
         )}
         <div class="actions">

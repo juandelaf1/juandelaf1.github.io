@@ -5,14 +5,21 @@ export interface Props {
 }
 
 const { nodes, class: className } = Astro.props;
-const nodeW = 80;
 const nodeH = 26;
 const gap = 12;
 const arrowW = 10;
 const padX = 8;
 const padY = 6;
 
-const totalW = padX * 2 + nodes.length * nodeW + (nodes.length - 1) * (gap + arrowW);
+// Size each node to its label so text never collides with the box edges.
+const nodeWidths = nodes.map((node) => Math.max(56, Math.ceil(node.length * 5 + 16)));
+const nodeXs: number[] = [];
+let cursorX = padX;
+for (const width of nodeWidths) {
+  nodeXs.push(cursorX);
+  cursorX += width + gap + arrowW;
+}
+const totalW = cursorX - (gap + arrowW) + padX;
 const totalH = padY * 2 + nodeH;
 ---
 
@@ -23,13 +30,14 @@ const totalH = padY * 2 + nodeH;
   aria-hidden="true"
 >
   {nodes.map((node, i) => {
-    const x = padX + i * (nodeW + gap + arrowW);
+    const x = nodeXs[i];
+    const w = nodeWidths[i];
     return (
       <g>
-        <rect x={x} y={padY} width={nodeW} height={nodeH} rx="4" fill="#162844" stroke="#243b55" stroke-width="1" />
-        <text x={x + nodeW / 2} y={padY + nodeH / 2} fill="#9fb3c8" font-family="JetBrains Mono, monospace" font-size="8" font-weight="500" text-anchor="middle" dominant-baseline="central">{node}</text>
+        <rect x={x} y={padY} width={w} height={nodeH} rx="4" fill="#162844" stroke="#243b55" stroke-width="1" />
+        <text x={x + w / 2} y={padY + nodeH / 2} fill="#9fb3c8" font-family="JetBrains Mono, monospace" font-size="8" font-weight="500" text-anchor="middle" dominant-baseline="central">{node}</text>
         {i < nodes.length - 1 && (
-          <g transform={`translate(${x + nodeW}, ${padY + nodeH / 2})`}>
+          <g transform={`translate(${x + w}, ${padY + nodeH / 2})`}>
             <line x1="0" y1="0" x2={gap + arrowW} y2="0" stroke="#3d5a80" stroke-width="1" />
             <polygon points={`${gap + arrowW - 4},-3 ${gap + arrowW},0 ${gap + arrowW - 4},3`} fill="#3d5a80" />
           </g>

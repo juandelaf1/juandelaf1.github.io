@@ -110,8 +110,12 @@ function isActive(href: string): boolean {
     color: var(--accent-solid);
   }
   @media (max-width: 640px) {
+    .logo-link :global(.logo-svg) {
+      width: 36px;
+      height: 36px;
+    }
     .links {
-      gap: 14px;
+      gap: 12px;
     }
     .link {
       font-size: 0.8125rem;

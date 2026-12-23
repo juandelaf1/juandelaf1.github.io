@@ -8,59 +8,211 @@ export interface Props {
   stages: Stage[][];
 }
 
-const { stages } = Astro.props;
-const boxW = 140;
-const boxH = 52;
-const gap = 40;
-const arrLen = 20;
+const { stages: rawStages } = Astro.props;
+
+const MAX_COLS = 5;
+const boxW = 168;
+const arrLen = 18;
+const gap = 24;
 const padX = 16;
-const padY = 20;
-const rowGap = 24;
+const padY = 18;
+const rowGap = 22;
+const innerPadX = 8;
+const innerPadY = 12;
+const labelSize = 13;
+const subSize = 10;
+const labelLineH = 16;
+const subLineH = 13;
+const subGap = 5;
+const maxTextW = boxW - innerPadX * 2;
 
-function rowHeight(rows: Stage[]): number {
-  const hasSub = rows.some((r) => r.sub);
-  return hasSub ? boxH + 18 : boxH;
+// Split overly long rows so diagrams stay readable instead of shrinking.
+const stages: Stage[][] = [];
+for (const row of rawStages) {
+  if (row.length <= MAX_COLS) {
+    stages.push(row);
+  } else {
+    for (let i = 0; i < row.length; i += MAX_COLS) {
+      stages.push(row.slice(i, i + MAX_COLS));
+    }
+  }
 }
 
-const rowHs = stages.map(rowHeight);
-const totalH = rowHs.reduce((a, b) => a + b, 0) + padY * 2 + rowGap * (stages.length - 1);
-
-const colCount = Math.max(...stages.map((r) => r.length));
-const totalW = padX * 2 + colCount * boxW + (colCount - 1) * (gap + arrLen);
-
-function cx(ci: number): number {
-  return padX + ci * (boxW + gap + arrLen) + boxW / 2;
+function charWidth(ch: string, size: number, mono: boolean): number {
+  if (mono) return size * 0.6;
+  if (ch === ' ') return size * 0.3;
+  if (/[A-ZÁÉÍÓÚÑÜ]/.test(ch)) return size * 0.68;
+  if (/[a-záéíóúñü]/.test(ch)) return size * 0.55;
+  if (/[0-9]/.test(ch)) return size * 0.6;
+  if (/[.,:;!|'`]/.test(ch)) return size * 0.28;
+  if (/[·+\-–—/()]/.test(ch)) return size * 0.38;
+  return size * 0.56;
 }
-function cy(rowIdx: number): number {
+
+function measure(text: string, size: number, mono: boolean): number {
+  let width = 0;
+  for (const ch of text) width += charWidth(ch, size, mono);
+  return width;
+}
+
+function wrapText(text: string, maxW: number, size: number, mono: boolean): string[] {
+  const fits = (value: string) => measure(value, size, mono) <= maxW;
+  const lines: string[] = [];
+  let line = '';
+
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (fits(candidate)) {
+      line = candidate;
+      continue;
+    }
+    if (line) {
+      lines.push(line);
+      line = '';
+    }
+    if (fits(word)) {
+      line = word;
+      continue;
+    }
+    let chunk = '';
+    for (const ch of word) {
+      if (fits(chunk + ch)) {
+        chunk += ch;
+      } else {
+        if (chunk) lines.push(chunk);
+        chunk = ch;
+      }
+    }
+    line = chunk;
+  }
+
+  if (line) lines.push(line);
+  return lines.length > 0 ? lines : [''];
+}
+
+const layoutRows = stages.map((row, ri) =>
+  row.map((stage, ci) => {
+    const labelLines = wrapText(stage.label, maxTextW, labelSize, false);
+    const subLines = stage.sub ? wrapText(stage.sub, maxTextW, subSize, true) : [];
+    const contentH =
+      labelLines.length * labelLineH +
+      (subLines.length > 0 ? subGap + subLines.length * subLineH : 0);
+    return {
+      ...stage,
+      row: ri,
+      col: ci,
+      labelLines,
+      subLines,
+      contentH,
+      height: Math.max(48, contentH + innerPadY * 2),
+    };
+  })
+);
+
+const rowHs = layoutRows.map((row) => Math.max(...row.map((stage) => stage.height)));
+const colCount = Math.max(...layoutRows.map((row) => row.length));
+const totalW = padX * 2 + colCount * boxW + Math.max(0, colCount - 1) * (gap + arrLen);
+const totalH =
+  rowHs.reduce((a, b) => a + b, 0) +
+  padY * 2 +
+  rowGap * Math.max(0, layoutRows.length - 1);
+
+function rowTop(rowIndex: number): number {
   let y = padY;
-  for (let i = 0; i < rowIdx; i++) y += rowHs[i] + rowGap;
-  return y + rowHs[rowIdx] / 2;
+  for (let i = 0; i < rowIndex; i++) y += rowHs[i] + rowGap;
+  return y;
 }
 ---
 
-<svg viewBox={`0 0 ${totalW} ${totalH}`} xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
-  {stages.map((row, ri) => (
-    row.map((stage, ci) => {
-      const x = padX + ci * (boxW + gap + arrLen);
-      const y = (() => {
-        let yy = padY;
-        for (let i = 0; i < ri; i++) yy += rowHs[i] + rowGap;
-        return yy;
-      })();
-      const h = rowHs[ri];
+<div class="archflow-scroll">
+<svg
+  viewBox={`0 0 ${totalW} ${totalH}`}
+  width={totalW}
+  height={totalH}
+  xmlns="http://www.w3.org/2000/svg"
+  style={`display: block; width: 100%; max-width: 100%; height: auto;`}
+>
+  {layoutRows.map((row, ri) => {
+    const y = rowTop(ri);
+    const h = rowHs[ri];
+    return row.map((stage) => {
+      const x = padX + stage.col * (boxW + gap + arrLen);
+      const cx = x + boxW / 2;
+      const contentTop = y + (h - stage.contentH) / 2;
+      let cursor = contentTop;
+      const labelYs = stage.labelLines.map(() => {
+        const cy = cursor + labelLineH / 2;
+        cursor += labelLineH;
+        return cy;
+      });
+      if (stage.subLines.length > 0) cursor += subGap;
+      const subYs = stage.subLines.map(() => {
+        const cy = cursor + subLineH / 2;
+        cursor += subLineH;
+        return cy;
+      });
+
       return (
         <g>
           <rect x={x} y={y} width={boxW} height={h} rx="8" fill="#162844" stroke="#3d5a80" stroke-width="1.5" />
-          <text x={x + boxW / 2} y={y + h / 2} fill="#e8eef5" font-family="Inter, sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">{stage.label}</text>
-          {stage.sub && <text x={x + boxW / 2} y={y + h - 8} fill="#9fb3c8" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">{stage.sub}</text>}
-          {ci < row.length - 1 && (
+          {stage.labelLines.map((lineText, i) => (
+            <text
+              x={cx}
+              y={labelYs[i]}
+              fill="#e8eef5"
+              font-family="Inter, sans-serif"
+              font-size={labelSize}
+              font-weight="600"
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {lineText}
+            </text>
+          ))}
+          {stage.subLines.map((lineText, i) => (
+            <text
+              x={cx}
+              y={subYs[i]}
+              fill="#9fb3c8"
+              font-family="JetBrains Mono, monospace"
+              font-size={subSize}
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {lineText}
+            </text>
+          ))}
+          {stage.col < row.length - 1 && (
             <g transform={`translate(${x + boxW}, ${y + h / 2})`}>
               <line x1="0" y1="0" x2={gap + arrLen} y2="0" stroke="#3d5a80" stroke-width="1.5" />
-              <polygon points={`${gap + arrLen - 6},-5 ${gap + arrLen + 2},0 ${gap + arrLen - 6},5`} fill="#3d5a80" />
+              <polygon
+                points={`${gap + arrLen - 6},-4 ${gap + arrLen + 1},0 ${gap + arrLen - 6},4`}
+                fill="#3d5a80"
+              />
             </g>
           )}
         </g>
       );
-    })
-  ))}
+    });
+  })}
 </svg>
+</div>
+
+<style>
+  .archflow-scroll {
+    margin: 24px 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .archflow-scroll svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 760px) {
+    .archflow-scroll svg {
+      min-width: 720px;
+    }
+  }
+</style>
