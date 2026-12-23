@@ -4,70 +4,88 @@ import Container from '../../components/ui/Container.astro';
 import Metric from '../../components/ui/Metric.astro';
 import { SITE } from '../../config/site';
 import { getCollection } from 'astro:content';
+import { getUI } from '../../i18n/ui';
 
+const t = getUI('en');
 const all = await getCollection('projects', (entry) => entry.id.startsWith('en/'));
-const sorted = [...all].sort((a, b) => {
-  const fa = a.data.featured ? 0 : 1;
-  const fb = b.data.featured ? 0 : 1;
-  if (fa !== fb) return fa - fb;
-  return (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0);
-});
+const byOrder = (a: any, b: any) => (a.data.order ?? 99) - (b.data.order ?? 99);
+const featured = all.filter((p) => p.data.featured).sort(byOrder);
+const aiEngineering = all
+  .filter((p) => !p.data.featured && p.data.category === 'AI/ML')
+  .sort(byOrder);
+const dataSystems = all
+  .filter((p) => !p.data.featured && p.data.category !== 'AI/ML')
+  .sort(byOrder);
+
+const groups = [
+  { title: t.projects.caseStudies, items: featured },
+  { title: t.projects.aiEngineering, items: aiEngineering },
+  { title: t.projects.dataSystems, items: dataSystems },
+].filter((g) => g.items.length > 0);
 ---
 
 <BaseLayout
   title={`Projects — ${SITE.author}`}
-  description="Case studies and projects: climate intelligence, logistics analytics, data extraction, and AI decision systems."
+  description="Case studies and projects: analytics engineering, data products, and applied AI systems."
   path="/projects"
   currentPath="/projects"
 >
   <Container>
     <section class="projects-index">
       <header class="page-header">
-        <h1>Projects</h1>
+        <h1>{t.projects.title}</h1>
         <p class="lede">
-          Case studies with architecture, trade-offs, and verified results. Each link opens a full write-up or the public repository.
+          {t.projects.lede}
         </p>
       </header>
 
-      <div class="group">
-        <h2 class="group-heading">Case studies</h2>
-        <div class="list">
-          {sorted.map((project) => (
-            <article class="item">
-              <div class="item-main">
-                <div class="item-meta">
-                  <span class="category">{project.data.category}</span>
-                  <span class="status">{project.data.status}</span>
-                  {project.data.featured && <span class="badge">Featured</span>}
+      {groups.map((group) => (
+        <div class="group">
+          <h2 class="group-heading">{group.title}</h2>
+          <div class="list">
+            {group.items.map((project) => (
+              <article class="item">
+                <div class="item-main">
+                  <div class="item-meta">
+                    <span class="category">{project.data.category && t.projects.categories[project.data.category]}</span>
+                    <span class="status">{t.projects.status[project.data.status]}</span>
+                    {project.data.featured && <span class="badge">{t.projects.featured}</span>}
+                    {project.data.links.demo && (
+                      <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer" class="live-pill">{t.projects.liveDemo}</a>
+                    )}
+                  </div>
+                  <h3 class="item-title">
+                    <a href={`/projects/${project.id.replace(/^en\//, '')}`}>{project.data.title}</a>
+                  </h3>
+                  <p class="item-desc">{project.data.description}</p>
+                  <div class="tech-row">
+                    {project.data.tech.slice(0, 5).map((t) => (
+                      <span class="tech">{t.name}</span>
+                    ))}
+                  </div>
                 </div>
-                <h3 class="item-title">
-                  <a href={`/projects/${project.id.replace(/^en\//, '')}`}>{project.data.title}</a>
-                </h3>
-                <p class="item-desc">{project.data.description}</p>
-                <div class="tech-row">
-                  {project.data.tech.slice(0, 5).map((t) => (
-                    <span class="tech">{t.name}</span>
+                <div class="item-side">
+                  {project.data.metrics.slice(0, 2).map((m) => (
+                    <Metric value={m.value} label={m.label} class="compact" />
                   ))}
+                  <div class="item-links">
+                    <a href={`/projects/${project.id.replace(/^en\//, '')}`}>{t.projects.caseStudyLink}</a>
+                    {project.data.links.demo && (
+                      <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer">{t.projects.liveDemo} &rarr;</a>
+                    )}
+                    {project.data.links.github && (
+                      <a href={project.data.links.github} target="_blank" rel="noopener noreferrer">{t.projects.repository}</a>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div class="item-side">
-                {project.data.metrics.slice(0, 2).map((m) => (
-                  <Metric value={m.value} label={m.label} class="compact" />
-                ))}
-                <div class="item-links">
-                  <a href={`/projects/${project.id.replace(/^en\//, '')}`}>Case study &rarr;</a>
-                  {project.data.links.github && (
-                    <a href={project.data.links.github} target="_blank" rel="noopener noreferrer">Repository</a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
+      ))}
 
       <p class="note">
-        Also see <a href="/experiments">experiments</a> for exploratory work, <a href="/building">building</a> for in-progress products, and <a href="/engineering">engineering notes</a> for production patterns.
+        Also see <a href="/experiments">{t.projects.noteExperiments}</a> for exploratory work, <a href="/building">{t.projects.noteBuilding}</a> for in-progress products, and <a href="/engineering">{t.projects.noteEngineering}</a> for production patterns.
       </p>
     </section>
   </Container>
@@ -144,6 +162,20 @@ const sorted = [...all].sort((a, b) => {
     padding: 2px 8px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+  .live-pill {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .live-pill:hover {
+    color: var(--accent-hover);
   }
   .item-title {
     font-size: 1.1875rem;

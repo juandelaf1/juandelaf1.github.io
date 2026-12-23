@@ -1,24 +1,107 @@
 ---
 title: "Devera_DS"
-description: "Platform that automates Life Cycle Assessment (LCA) of products using AI and technologies like FastAPI and LangChain to provide environmental impact m"
+description: "Team platform automating product Life Cycle Assessment with AI: guided onboarding, CO₂ footprint, sustainability seals and FastAPI."
 featured: false
-order: 101
-category: "AI/ML"
+order: 19
+category: "Climate"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/devera-ds.png"
 metrics:
-  - value: "0"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "5 collaborators"
+    label: "cross-functional team project (Devera / Data Science)"
+  - value: "ISO 14040 · 14067"
+    label: "reference standards for the LCA and carbon-footprint model"
+  - value: "3 input formats"
+    label: "PDF, Word and Excel product documentation processed by loaders"
+  - value: "1 API contract"
+    label: "`POST /analizar` analyzes a product and returns its CO₂ impact"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "LangChain"
+  - name: "Gemini 2.0"
+  - name: "FAISS"
+  - name: "HuggingFace Embeddings"
+  - name: "PostgreSQL"
 links:
   github: "https://github.com/juandelaf1/Devera_DS"
+demo:
+  commandLabel: "API contract example"
+  command: "curl -X POST \"<api-base>/analizar\" -d '{\"id_products\": 123, \"url_docs\": \"https://documento.pdf\"}'"
+  note: "Team project with no public deployment linked. The repository snapshot contains the product documentation and technical design; the flow below is the documented product demo path (onboarding → dashboard → product detail with CO₂ footprint, seals and QR) and the FastAPI analysis contract."
+  images:
+    - src: "/images/projects/devera-ds.png"
+      alt: "Devera product impact dashboard project banner"
+      caption: "Devera: measuring, comparing and communicating product environmental impact."
 ---
 
-## Devera_DS
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Platform that automates Life Cycle Assessment (LCA) of products using AI and technologies like FastAPI and LangChain to provide environmental impact m
+## Context
 
-Source repository: https://github.com/juandelaf1/Devera_DS
+Brands of any size need to measure, compare and communicate the environmental impact of their products, but full Life Cycle Assessment (LCA) studies are expensive, slow and hard to translate into decisions. Devera was built as a team project to automate product LCA with AI and an intuitive web platform: share product information, analyze it, and turn environmental data into actionable information.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Product inputs", sub: "PDF · Excel · Word · web" },
+    { label: "Loaders + embeddings", sub: "PyPDF · Docx · Excel · HF + FAISS" },
+    { label: "LangChain + Gemini 2.0", sub: "environmental analysis" },
+    { label: "FastAPI", sub: "POST /analizar → CO₂" },
+    { label: "Dashboard", sub: "CO₂ footprint · seals · QR" },
+  ],
+]} />
+
+## Challenges
+
+- **Complex domain standards.** The carbon-footprint model must follow ISO 14040 and ISO 14067 and use standard conversion factors for energy, materials and transport.
+- **Unstructured product documentation.** Suppliers provide data in PDF, Word, Excel and web pages; extraction must handle these formats reliably.
+- **Guided onboarding.** Non-technical users need an assistant that helps gather product information instead of a blank form.
+- **Traceable output.** Results must be comparable and communicable: dashboards, charts, exports, sustainability seals and embeddable QR codes.
+- **Team coordination.** Five collaborators needed clear boundaries between the assistant, document pipeline, API and web dashboard.
+
+## Solution
+
+- **Guided onboarding:** an assistant collects product data, supports web scraping to list products and accepts PDF, Excel and Word uploads.
+- **Document processing:** `PyPDFLoader`, `Docx2txtLoader` and `UnstructuredExcelLoader` prepare documents for semantic retrieval.
+- **AI analysis:** **Gemini 2.0** orchestrated with **LangChain** analyzes the product information and estimates CO₂ impact using the ISO-aligned model.
+- **Semantic retrieval:** **FAISS** with **HuggingFaceEmbeddings** supports document vectorization and lookup.
+- **Backend:** **FastAPI** exposes `POST /analizar`, which receives a product ID and document URL and returns the associated CO₂; **PostgreSQL** stores and updates environmental impact results.
+- **Product experience:** interactive dashboard with search, comparison charts and CSV/Excel export; product detail view with modular analysis, CO₂ footprint and automatic sustainability seals with QR codes.
+
+## Implementation
+
+The repository README documents the three-step user flow — smart onboarding, interactive dashboard and complete product detail — together with the technical implementation of the carbon-footprint calculation and the API contract. The public snapshot for this portfolio entry is the project documentation and brand visual; no verified test count, live URL or source code metrics are published, so none are claimed here.
+
+### Trade-offs and limits
+
+- **AI-assisted LCA, not certified certification.** The platform estimates impact using standard factors and AI analysis; it does not replace a certified LCA audit.
+- **Document-based knowledge.** Results depend on the quality of supplier documentation; missing or wrong product data produces misleading footprints, so validation in the product detail is essential.
+- **Documentation-only public snapshot.** Without executable code and tests in the published snapshot, the case study is limited to the architecture and product design that the team documented.
+
+### Reliability
+
+- The documented flow separates ingestion, vectorization, AI analysis, API persistence and presentation so each stage can be validated and evolved independently.
+- PostgreSQL persistence supports storing and updating environmental impact results after analysis.
+- API example is kept explicit (`id_products`, `url_docs`) as the contract between client and analysis service.
+
+## Results
+
+- **Team project:** 5 collaborators (Eric Castro, Juan de la Fuente, Karla Rojas, Rafa Cercós and Cristian Vásquez).
+- **Documented product scope:** onboarding with scraping and PDF/Excel/Word upload, interactive dashboard with comparison and exports, product detail with CO₂ footprint, sustainability seals and QR generation.
+- **Technical design:** ISO 14040/14067-aligned calculation, Gemini 2.0 + LangChain, FAISS + HuggingFace embeddings, PostgreSQL and FastAPI `POST /analizar`.
+- **Honest status:** public repository snapshot is documentation-only; no hosted demo or production traffic is claimed.
+
+## Lessons Learned
+
+- **Domain framing matters.** Anchoring the AI output in ISO 14040/14067 and standard factors kept the product credible for sustainability teams.
+- **Multimodal documents are the hard part.** Supporting PDF, Word and Excel forced a clean loader abstraction before semantic retrieval.
+- **Outputs need to be communicable.** Seals, QR codes and exports turned raw CO₂ estimates into something brands could actually share with customers.
+- **Team projects need interface contracts.** The API contract and clearly separated pipeline stages let five people work in parallel.
+
+## Future Work
+
+- Publish the application code, tests and a hosted demo environment with sample products.
+- Add uncertainty ranges and factor-source citations to every CO₂ estimate.
+- Expand comparison analytics across categories and supplier benchmarks.
+- Add audit logs and versioned methodology records for environmental claims.

@@ -3,6 +3,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Container from '../../../components/ui/Container.astro';
 import { SITE } from '../../../config/site';
 import { getCollection } from 'astro:content';
+import { getUI } from '../../../i18n/ui';
+
+const t = getUI('es');
 
 const experiments = await getCollection('experiments', (entry) => entry.id.startsWith('es/'));
 const sorted = [...experiments].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -30,7 +33,7 @@ const sorted = [...experiments].sort((a, b) => b.data.date.getTime() - a.data.da
               <time datetime={exp.data.date.toISOString()}>
                 {exp.data.date.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
               </time>
-              <span class="status">{exp.data.status}</span>
+              <span class="status">{t.projects.experimentStatus[exp.data.status]}</span>
             </div>
             <h2 class="item-title">
               <a href={`/es/experiments/${exp.id.replace(/^es\//, '')}`}>{exp.data.title}</a>

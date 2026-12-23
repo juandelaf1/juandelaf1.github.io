@@ -3,6 +3,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Container from '../../../components/ui/Container.astro';
 import { SITE } from '../../../config/site';
 import { getCollection, render } from 'astro:content';
+import { getUI } from '../../../i18n/ui';
+
+const t = getUI('es');
 
 export async function getStaticPaths() {
   const experiments = await getCollection('experiments', (entry) => entry.id.startsWith('es/'));
@@ -29,7 +32,7 @@ const { Content } = await render(exp);
           <time datetime={exp.data.date.toISOString()}>
             {exp.data.date.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
           </time>
-          <span class="status">{exp.data.status}</span>
+          <span class="status">{t.projects.experimentStatus[exp.data.status]}</span>
         </div>
         <h1>{exp.data.title}</h1>
         <p class="lede">{exp.data.description}</p>

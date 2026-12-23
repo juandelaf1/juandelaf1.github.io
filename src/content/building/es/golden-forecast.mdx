@@ -1,22 +1,21 @@
 ---
 title: "Golden Forecast"
-description: "Pipeline de ML y dashboard interactivo para la predicción del precio del oro. Modelos de clasificación con LR, RF y XGBoost."
-status: "testing"
+description: "Dashboard ML en equipo para el precio del oro: 35 features, 12 modelos de clasificación, backtest temporal y app Dash en vivo en Render."
+status: "live"
 milestones:
-  - title: "Data collection from historical gold prices and macroeconomic indicators"
+  - title: "Recopilar precios históricos del oro e indicadores macroeconómicos"
     completed: true
-  - title: "Feature engineering and exploratory data analysis"
+  - title: "Ingeniería de características y análisis exploratorio"
     completed: true
-  - title: "Model training with Logistic Regression, Random Forest, and XGBoost"
+  - title: "Entrenar modelos de clasificación (Regresión Logística, Random Forest, XGBoost)"
     completed: true
-  - title: "Interactive dashboard with Plotly Dash"
+  - title: "Dashboard interactivo Plotly Dash"
     completed: true
-  - title: "Docker containerization and deployment to Render"
-    completed: false
-  - title: "CI/CD pipeline with automated retraining"
-    completed: false
-nextMilestone: "Docker deployment with CI/CD pipeline"
+  - title: "Contenerización Docker y despliegue en Render"
+    completed: true
+  - title: "CI con GitHub Actions"
+    completed: true
+nextMilestone: "Añadir tests automatizados de generación de características y reproducibilidad de evaluación en CI"
 started: 2026-06-01
-estimatedCompletion: 2026-08-01
 repo: "https://github.com/juandelaf1/Golden-Forecast"
 ---

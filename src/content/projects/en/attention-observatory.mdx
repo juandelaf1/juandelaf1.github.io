@@ -1,15 +1,15 @@
-﻿---
+---
 title: "Modeling Digital Attention as a Finite Ecological Resource"
-description: "Empirical study of attention concentration across 6 platforms: power law, Gini 0.983, 4,136 actors, 8,136 posts. Reproducible ELT pipeline with NLP."
+description: "Empirical study of attention concentration across 6 platforms: power law, Gini 0.974–0.983, 4,136 actors and a reproducible ELT pipeline."
 featured: false
-order: 9
+order: 11
 category: "Analytics"
 date: 2026-06-05
 status: "development"
 image: "/images/projects/attention-observatory-banner.png"
 metrics:
-  - value: "0.983"
-    label: "Gini coefficient (attention concentration)"
+  - value: "0.974"
+    label: "Gini coefficient excluding 3,000 HuggingFace actors (0.983 full population)"
   - value: "alpha = 2.19"
     label: "power law exponent (global fit)"
   - value: "4,136"
@@ -25,7 +25,12 @@ tech:
   - name: "SciPy"
 links:
   github: "https://github.com/juandelaf1/attention-observatory"
+demo:
+  command: "streamlit run app.py"
+  note: "No hosted deployment: run the Streamlit dashboard locally on the reproducible pipeline outputs (Parquet layers). The dashboard has 6 tabs with platform filters, a HuggingFace toggle and follower range. All figures come from one snapshot (5 June 2026); no raw platform data is redistributed here."
 ---
+
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
@@ -50,7 +55,17 @@ The project is an empirical study, not a product. It ships a reproducible ELT pi
 
 The system is a three-layer ELT pipeline with a statistical analysis layer and a dashboard on top.
 
-![Lorenz curve: cumulative attention concentration, Gini 0.983](/images/projects/attention-observatory-lorenz.png)
+<ArchitectureFlow stages={[
+  [
+    { label: "Bronze", sub: "6 APIs → Parquet" },
+    { label: "Silver", sub: "Polars · unified schema" },
+    { label: "Gold", sub: "ER · PPI · sentiment · AFI" },
+    { label: "Statistics", sub: "Gini · power law · Spearman" },
+    { label: "Dashboard", sub: "Streamlit 6 tabs" },
+  ],
+]} />
+
+![Lorenz curve: cumulative attention concentration, Gini 0.974 without HuggingFace / 0.983 full](/images/projects/attention-observatory-lorenz.png)
 
 **Bronze (raw).** Ingest from 6 sources into partitioned Parquet files, no transformation: HackerNews API, Wikipedia API, HuggingFace Datasets, Bluesky AT Protocol, Mastodon API, GitHub API. Each connector is isolated and rate-limited.
 
@@ -76,6 +91,16 @@ The system is a three-layer ELT pipeline with a statistical analysis layer and a
 ### Pipeline flow
 
 Raw sources -> Bronze Parquet -> Silver (Polars) -> Gold (feature vectors) -> statistical analysis -> Streamlit dashboard (4 views: System Overview, Attention Inequality, State Space Exploration, Actor Explorer).
+
+## Implementation
+
+The pipeline is written in Python with Polars for transformation, Parquet for storage, and transformers for NLP. Statistical fitting uses SciPy and the `powerlaw` package. The dashboard is Streamlit with 4 views. Every transformation is traceable to a spec document (the manifestos), and hypotheses are mapped to metrics and code files.
+
+Key implementation decisions:
+- **Diagonal schema unification** across platforms so heterogeneous sources can be combined without forcing a common shape.
+- **HuggingFace flagged, not dropped** (`is_huggingface`), so volume-heavy, signal-free actors can be filtered in analysis without losing provenance.
+- **AFI rebuilt** with an expanded keyword set after the initial version returned 99.7% zeros. New non-HuggingFace mean: 0.173, 29% of actors with AFI > 0.
+- **NLP runs inside the pipeline**, not as a separate step, so sentiment is part of the reproducible gold layer.
 
 ## Results
 
@@ -131,7 +156,7 @@ All platforms with engagement data show Gini > 0.85. Concentration is not an art
 
 ![Gini coefficient by platform](/images/projects/attention-observatory-gini.png)
 
-## Sensitivity and comparability
+### Sensitivity and comparability
 
 A short summary of what the numbers do and do not support, to avoid over-reading a single snapshot:
 
@@ -148,16 +173,6 @@ A short summary of what the numbers do and do not support, to avoid over-reading
 | Attention in science mirrors social media | Pending | OpenAlex not yet in the main run |
 
 Limitations that apply to every number above: single snapshot (5 Jun 2026); engagement is not comparable across platforms by construction; HuggingFace contributes 72.5% of actors with zero signal; sentiment is a binary classifier with polarized output; AFI is a keyword proxy; super-hub detection depends on a follower floor.
-
-## Implementation
-
-The pipeline is written in Python with Polars for transformation, Parquet for storage, and transformers for NLP. Statistical fitting uses SciPy and the `powerlaw` package. The dashboard is Streamlit with 4 views. Every transformation is traceable to a spec document (the manifestos), and hypotheses are mapped to metrics and code files.
-
-Key implementation decisions:
-- **Diagonal schema unification** across platforms so heterogeneous sources can be combined without forcing a common shape.
-- **HuggingFace flagged, not dropped** (`is_huggingface`), so volume-heavy, signal-free actors can be filtered in analysis without losing provenance.
-- **AFI rebuilt** with an expanded keyword set after the initial version returned 99.7% zeros. New non-HuggingFace mean: 0.173, 29% of actors with AFI > 0.
-- **NLP runs inside the pipeline**, not as a separate step, so sentiment is part of the reproducible gold layer.
 
 ## Lessons Learned
 
@@ -186,4 +201,3 @@ Key implementation decisions:
 **Pending (not yet in the pipeline):** OpenAlex scientific layer, Reddit, Telegram, longitudinal runs.
 
 This page is a research case study, not a finished product. The pipeline runs and the dashboard works, but the analysis is an ongoing investigation. Numbers are from one snapshot and should be read as evidence of method and direction, not as final conclusions.
----

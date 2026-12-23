@@ -362,40 +362,40 @@ import { SITE } from '../../config/site';
           <span class="project-tech">Python · LangChain · Groq · ChromaDB · Chainlit</span>
         </div>
         <p class="project-desc">
-          Asistente fiscal conversacional RAG para autónomos españoles. Responde preguntas fiscales exclusivamente a partir de 7 documentos oficiales (2.847 páginas) con citas exactas y abstención honesta. Evaluado con un benchmark de 40 preguntas y LLM-as-judge en MLflow.
+          Asistente fiscal conversacional RAG para autónomos españoles. Responde preguntas exclusivamente a partir de un corpus indexado de 7 documentos oficiales (2.847 páginas) con citas de página y abstención honesta. Evaluado con un benchmark de recuperación de 40 preguntas y LLM-as-judge en MLflow; se ejecuta en local con Docker Compose.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">7 docs</span> <span class="metric-label">fuentes oficiales (2.847 páginas)</span></span>
-          <span class="project-metric"><span class="metric-value">40 preguntas</span> <span class="metric-label">benchmark con LLM-as-judge</span></span>
-          <span class="project-metric"><span class="metric-value">RAG con citas</span> <span class="metric-label">abstención honesta</span></span>
+          <span class="project-metric"><span class="metric-value">584</span> <span class="metric-label">tests automatizados pasando</span></span>
+          <span class="project-metric"><span class="metric-value">30/30 · 24/28</span> <span class="metric-label">hit@8 documento / página</span></span>
+          <span class="project-metric"><span class="metric-value">Docker</span> <span class="metric-label">demo local con un comando</span></span>
         </div>
       </div>
 
       <div class="project-item">
         <div class="project-header">
-          <span class="project-name">SkyCast — Inteligencia Climática</span>
-          <span class="project-tech">Python · FastAPI · PostgreSQL · Streamlit · Docker</span>
+          <span class="project-name">SkyCast — API de meteorología de rutas</span>
+          <span class="project-tech">Python · FastAPI · Pydantic · PostgreSQL · Docker</span>
         </div>
         <p class="project-desc">
-          Plataforma climática integrando AEMET OpenData con ingesta programada, API REST y dashboard de monitorización. Circuit breaker en APIs externas. Particionado de series temporales para rendimiento de consultas.
+          API versionada de route-weather y validación de observaciones para el ajuste de riesgo de rutas de EnRuta. Combina AEMET y proveedores fallback con procedencia explícita, validación Pydantic, correlation IDs y mTLS/rate limiting opcionales.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">180</span> <span class="metric-label">tests automatizados en CI</span></span>
-          <span class="project-metric"><span class="metric-value">120 min</span> <span class="metric-label">ciclo de ingesta por defecto</span></span>
+          <span class="project-metric"><span class="metric-value">23 módulos</span> <span class="metric-label">190+ funciones de test · CI Python 3.13</span></span>
+          <span class="project-metric"><span class="metric-value">2 contratos</span> <span class="metric-label">contratos OpenAPI versionados</span></span>
         </div>
       </div>
 
       <div class="project-item">
         <div class="project-header">
           <span class="project-name">RASPAL — Web Scraping con IA Local</span>
-          <span class="project-tech">Python · Playwright · Scrapling · Ollama · Docker</span>
+          <span class="project-tech">Python · Scrapling · Playwright · Ollama · Docker · PyPI</span>
         </div>
         <p class="project-desc">
-          Herramienta de scraping con extracción estructurada mediante LLM local. Tres motores (estático, JS, stealth) detrás de una interfaz unificada. Sin API keys ni datos saliendo de la máquina.
+          Herramienta de scraping con extracción estructurada mediante LLM local, tres motores de descarga y contratos de salida Pydantic v2. Publicada en PyPI como raspal 0.6.1 con sitio de documentación; sin API keys y sin que el contenido salga de la máquina.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">3 motores</span> <span class="metric-label">estático, JS y stealth</span></span>
-          <span class="project-metric"><span class="metric-value">LLM local</span> <span class="metric-label">Ollama + extracción estructurada</span></span>
+          <span class="project-metric"><span class="metric-value">81 / 82</span> <span class="metric-label">tests pasando en CI (Python 3.11 y 3.12)</span></span>
+          <span class="project-metric"><span class="metric-value">3 motores</span> <span class="metric-label">estático, Playwright y stealth</span></span>
         </div>
       </div>
     </section>
@@ -410,9 +410,9 @@ import { SITE } from '../../config/site';
         </div>
         <p class="exp-org">Independiente</p>
         <ul class="exp-details">
-          <li>Construí sistemas de datos en producción: pipelines, APIs, dashboards y modelos ML</li>
+          <li>Construí sistemas de datos e IA end-to-end: pipelines, APIs, dashboards y modelos ML</li>
           <li>Diseñé contratos de datos y capas de validación para integraciones multi-fuente</li>
-          <li>Entregué productos completos con CI/CD, testing y monitorización</li>
+          <li>Entregué proyectos con tests automatizados, CI y entornos Docker reproducibles</li>
         </ul>
       </div>
 
@@ -434,7 +434,7 @@ import { SITE } from '../../config/site';
       <h2 class="section-title">Formación</h2>
       <div class="edu-item">
         <p class="edu-degree">Autodidacta en Ingeniería de Datos y Analítica</p>
-        <p class="edu-school">Aprendizaje continuo a través de proyectos en producción, documentación y práctica aplicada</p>
+        <p class="edu-school">Aprendizaje continuo a través de proyectos reales, documentación y práctica aplicada</p>
       </div>
     </section>
 

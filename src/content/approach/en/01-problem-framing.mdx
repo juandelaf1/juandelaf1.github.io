@@ -21,9 +21,9 @@ This is not a business analyst step — it is an engineering constraint. The dec
 
 ## Evidence
 
-- **SkyCast**: The decision was "emergency managers need real-time weather to issue alerts" — not "we want a weather dashboard." This shaped the 15-minute ingestion cycle and the alert thresholds.
-- **RASPAL**: The decision was "buyers need current marketplace prices before setting a price" — not "we want scraped data." This shaped the JSON output format and the freshness guarantees.
-- **DASH Logistics**: The decision was "operations managers need to compare carrier costs before Monday dispatch" — not "we want a logistics dashboard." This shaped the weekly refresh and the cost-per-shipment metric.
+- **SkyCast**: EnRuta needed route-level hazard and cost penalties to compare routes, not raw weather data. That decision shaped two versioned contracts (`skycast-route-weather/0.1` and `skycast-validate-observation/0.1`) returning `hazard_level`, `duration_penalty_pct` and `co2_penalty_pct` with provenance.
+- **RASPAL**: The decision was "extract structured data from a page without sending content to third-party APIs or paying per-request fees." That shaped the local-LLM pipeline, Pydantic v2 output contracts and the choice of static, Playwright or stealth fetching.
+- **DashLogistics**: The decision was "operations analysts need comparable lane, cost and data-trust signals before acting." That shaped explicit `observed / derived / estimated / legacy` labels and Data Trust readiness reports instead of raw dashboard numbers.
 
 ## When to Apply
 

@@ -12,7 +12,7 @@ export interface Props {
   {Astro.props.notes
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .map((note) => (
-      <a href={`/engineering/${note.id}`} class="note-card">
+      <a href={`/engineering/${note.id.replace(/^(en|es)\//, '')}`} class="note-card">
         <div class="meta">
           <time datetime={note.data.date.toISOString()} class="date">
             {formatDate(note.data.date)}

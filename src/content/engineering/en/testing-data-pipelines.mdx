@@ -54,9 +54,9 @@ These output-layer tests are the safety net that catches integration issues — 
 
 ## What this achieves
 
-In the DashLogistics project, this three-layer approach caught a schema change from the AAA fuel API within minutes of it being deployed. The source-layer test failed, the pipeline quarantined the affected records, and the operations team was notified before any dashboard displayed incorrect data.
+In the DashLogistics project, each connector validates its dataset against an internal contract — for example the AAA fuel-price connector validates against the `fuel_prices` contract — and the Data Trust layer records provenance, readiness and freshness. Tests (112 passed, 1 deselected) and executable quality reports keep legacy rows flagged instead of silently trusting them; ruff is clean on the documented branch.
 
-The same approach enabled confident refactoring of the transformation pipeline from Pandas to Polars — the transform-layer tests validated that the output was identical after the migration.
+Layered checks also make refactors measurable: DashLogistics pairs dataset contracts with executable quality reports, and AsesorIA pairs a fixed 40-question retrieval benchmark with expected documents and pages so changes to chunking or reranking can be compared instead of judged anecdotally.
 
 ## Priority order
 

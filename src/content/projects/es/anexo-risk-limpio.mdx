@@ -1,170 +1,130 @@
 ---
 title: "Anexo Risk"
-description: "Backend de análisis de riesgo FastAPI refinado con autenticación JWT, acceso basado en roles y una base de código limpia y probada."
+description: "Plataforma de apoyo a decisión en emergencias evolución del MVP académico Nexo: geodatos, riesgo determinista, ML y PWA con mapa."
 featured: false
-order: 8
-category: "AI/ML"
+order: 10
+category: "Climate"
 date: 2026-10-01
 status: "development"
+image: "/images/projects/anexo-risk.png"
 metrics:
-  - value: "50+"
-    label: "pruebas unitarias"
-  - value: "JWT"
-    label: "autenticación"
-  - value: "SQLite"
-    label: "capa de datos zero-ORM"
+  - value: "Evolución 2.x"
+    label: "fork del MVP académico Nexo (UPV, 2024–2025), atribución MIT preservada"
+  - value: "8 fuentes geo"
+    label: "GDACS, NASA FIRMS, AEMET/Open-Meteo, USGS, IBTrACS, Smithsonian, Copernicus/EFFIS"
+  - value: "Riesgo 6 factores"
+    label: "scoring determinista ponderado con methodology_version y desglose de factores"
+  - value: "51 módulos de test"
+    label: "700+ funciones pytest; workflow CI en Python 3.11 (no se afirma el número de pasados)"
 tech:
   - name: "Python"
   - name: "FastAPI"
-  - name: "JWT"
+  - name: "Pydantic"
   - name: "SQLite"
+  - name: "Pandas"
+  - name: "GeoPandas"
+  - name: "Uber H3"
+  - name: "scikit-learn"
+  - name: "Leaflet"
+  - name: "PWA"
   - name: "Docker"
 links:
   github: "https://github.com/juandelaf1/Anexo_Risk"
+demo:
+  command: "cd backend && python -m venv .venv && pip install -r requirements.txt\npython -m uvicorn main:app --reload\n# o: docker compose up --build  (backend :8080 · frontend PWA :3000)"
+  note: "Sin despliegue alojado. El repositorio es una evolución fork del MVP académico del equipo Nexo; la ejecución local necesita `.env` con JWT_SECRET_KEY y API keys opcionales. Los límites conocidos son explícitos: SQLite es para desarrollo/demos, las URLs WMS de EFFIS no validan disponibilidad del servicio, Protección Civil es un stub y el target ML se genera con reglas deterministas, no con observaciones reales validadas."
+  images:
+    - src: "/images/projects/anexo-risk.png"
+      alt: "Logo de Anexo Risk"
+      caption: "Anexo Risk: apoyo geoespacial a la decisión para centros de coordinación de emergencias."
 ---
+
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Contexto
 
-Anexo Risk es un backend FastAPI refinado para flujos de trabajo de análisis de riesgo con autenticación JWT. La base de código fue depurada de scripts de depuración heredados, organizada en torno a una capa de datos SQLite zero-ORM y documentada para revisión de portafolio. El repositorio público es la versión canónica.
+Anexo Risk es una plataforma geoespacial de apoyo a la decisión para centros y organismos de coordinación de emergencias. Este repositorio es la **evolución 2.x** de un MVP académico desarrollado colaborativamente por el **equipo Nexo** (Dana de Valencia — Universitat Politècnica de València, 2024–2025). El historial Git completo conserva la atribución; el mantenimiento/evolución del fork es de Juan de la Fuente (2026–) bajo MIT.
 
-El proyecto evolucionó desde un prototipo de investigación hasta una API estructurada con autenticación adecuada, validación de datos y configuración de despliegue.
+El objetivo es dar a los coordinadores un lugar único donde ver alertas, población e infraestructura expuestas, necesidades, recursos y acciones priorizadas — con scoring de riesgo trazable en lugar de una caja negra.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Fuentes geo", sub: "GDACS · FIRMS · USGS · IBTrACS · AEMET · EFFIS" },
+    { label: "GeoData Engine", sub: "normalizar · indexación H3 · Haversine" },
+    { label: "Exposición + Riesgo", sub: "6 factores deterministas + methodology_version" },
+    { label: "Decision Center", sub: "contexto · scores ML · explicabilidad" },
+    { label: "PWA + API", sub: "mapa Leaflet · FastAPI · SQLite" },
+  ],
+]} />
 
 ## Desafíos
 
-- **Implementación de autenticación**: Diseñar un sistema de autenticación basado en JWT que sea a la vez seguro y amigable para el desarrollador
-- **Sanitización del código**: Eliminar archivos redundantes, scripts de depuración y artefactos temporales del historial
-- **Gestión de dependencias**: Establecer dependencias de producción optimizadas mediante `requirements.prod.txt`
-- **Configuración de Docker**: Build multi-stage con Node 20 para el frontend + Python 3.12-slim para el backend
-- **Diseño de API**: Crear endpoints intuitivos que equilibren la flexibilidad con una validación estricta de contratos
+- **Heterogeneidad de datos multiamenaza.** Alertas GDACS, detección satelital de incendios, clima, terremotos, ciclones y volcanes llegan con esquemas, cadencias e identificadores distintos.
+- **Priorización explicable.** El personal de emergencias necesita saber por qué se prioriza una zona, no solo recibir un score; cada evaluación debe exponer sus factores y versión de metodología.
+- **Cálculo de exposición.** El riesgo no es solo severidad del evento; importan la población e infraestructura expuestas cerca, y eso exige cruces geoespaciales.
+- **Mutaciones seguras y PII.** Organizaciones, recursos, necesidades y donaciones contienen datos sensibles; el fork añadió hardening incremental de auth (D1) sin romper flujos legacy.
+- **Deuda histórica.** Un prototipo académico debía evolucionar de forma incremental a plataforma documentada y testeable preservando atribución y comportamiento existente.
 
 ## Solución
 
-### Arquitectura
-
-El sistema usa un backend FastAPI con contratos de datos Pydantic v2, autenticación JWT para el acceso a la API y SQLite a través de una capa de datos zero-ORM para la persistencia. Un build multi-stage de Docker mantiene la imagen de runtime optimizada.
-
-```text
-┌────────────────────────────────────────────────────────────┐
-│                ANEXO_RISK LIMPO - ARCHITECTURE           │
-└────────────────────────────────────────────────────────────┘
-
-[MULTI-STAGE DOCKER BUILD]                       [PRODUCTION DEPLOY]
-  Node 20 (frontend)                            ┌─────────────────┐
-                                            │   FastAPI     │
-  ────────────────────          ────────────▶│   (Python)    │
-  Frontend build ───────────────────────────▶│   API Endpoints│
-                                            │   /api/auth/* │
-                                            │   /api/risk/* │
-                                            └─────────────────┘
-                                              ▲  ▲
-                                              │  │
-                                            docker compose  docker run
-                                              │  --port
-```
-
-### Endpoints clave
-
-| Endpoint | Descripción | Auth |
-|----------|-------------|------|
-| `/api/auth/jwt` | Obtener token JWT | Pública |
-| `/api/auth/refresh` | Renovar token | Pública |
-| `/api/risk/analyze` | Analizar riesgo en celda H3 | Requerido |
-| `/api/risk/profile` | Perfil de riesgo por zona | Requerido |
-| `/api/docs` | Documentación interactiva Swagger | Pública |
-
-### Flujo de autenticación JWT
-
-1. **Login**: POST a `/api/auth/jwt` con credenciales → recibir JWT firmado
-2. **Acceso**: Incluir el JWT en el header `Authorization: Bearer <token>`
-3. **Refresh**: POST a `/api/auth/refresh` con el refresh token → nuevo access token
-4. **Validación**: Todos los endpoints protegidos verifican el JWT antes de procesar
-
-### Modelo de datos
-
-- **Usuarios**: email, contraseña hasheada, created_at, last_login
-- **Celdas de riesgo**: h3_index, risk_profile (clúster K-Means), puntaje de severidad, metadatos
-- **Sesiones de análisis**: user_id, cell_id, analysis_type, results, created_at
-
-### Despliegue en producción
-
-```bash
-# Docker Compose (development + development)
-docker compose up --build
-
-# Production single service
-docker run -p 8000:8000 juandelaf1/anexo_risk_limpio
-```
-
-### Documentación de la API
-
-Swagger UI generado automáticamente en `/api/docs`. Todos los endpoints tienen especificación OpenAPI 3.0 con validación de request/response mediante modelos Pydantic v2.
+- **GeoData Engine:** integra fuentes geoespaciales reales — USGS, IBTrACS, Smithsonian/GVP, Copernicus/EFFIS, GDACS, NASA FIRMS, AEMET y fallback de Open-Meteo — con indexación H3, distancia Haversine y búsqueda de cercanía.
+- **Exposición:** calcula población e infraestructura expuestas alrededor de eventos.
+- **Risk Engine:** scoring determinista ponderado con seis factores — severidad del evento 30%, exposición calculada 25%, condiciones meteorológicas 15%, densidad de eventos cercanos 15%, necesidades abiertas en la zona 10% y tendencia temporal 5% — con `methodology_version`, `generated_at` y desglose de factores en cada resultado.
+- **Pipeline ML:** GradientBoostingClassifier con feature engineering y explicabilidad sobre el score determinista.
+- **Decision Center:** contexto unificado de situación, exposición, riesgo y operación, con `/api/decision/context` y `/api/decision/explain`.
+- **Organizaciones y recursos:** endpoints de gestión con autenticación y acceso por rol; campos extendidos de necesidades y asignación de recursos.
+- **Frontend:** JavaScript vanilla + ES Modules + Leaflet + PWA, servido por nginx en Docker Compose.
 
 ## Implementación
 
-El refactoring más significativo fue la capa de autenticación. El proyecto original no tenía autenticación; la versión limpio introduce JWT con rotación de refresh tokens. Esto implicó:
+```bash
+git clone https://github.com/juandelaf1/Anexo_Risk.git
+cd Anexo_Risk/backend
+python -m venv .venv
+pip install -r requirements.txt
+cp ../.env.example .env   # configurar API keys y JWT_SECRET_KEY
+python -m uvicorn main:app --reload
+```
 
-- Diseñar el modelo de usuario con unicidad de email y hash de contraseña
-- Crear la emisión de tokens con el par access/refresh token
-- Implementar middleware que valida el JWT en todos los endpoints protegidos
-- Agregar contratos de endpoints con modelos Pydantic para request/response
+- **Stack:** backend Python + FastAPI + Pydantic; SQLite con migraciones idempotentes; NumPy, pandas, GeoPandas, H3 y scikit-learn para análisis; frontend vanilla JS + Leaflet + PWA; Docker Compose (backend :8080, nginx frontend :3000).
+- **Superficie API:** alertas, necesidades, donaciones, incendios, clima, geodata (terremotos, ciclones, volcanes, EFFIS, exposición, riesgo), contexto/explain de decisión, organizaciones, recursos, asignaciones y módulos operativos.
+- **Tests y CI:** 51 módulos de test con 700+ funciones pytest; un workflow CI mínimo ejecuta pytest en Python 3.11. No se afirma el recuento de pasados aquí; el último estado de CI debe comprobarse en el repositorio.
+- **Procedencia:** `AUTHORS.md` y `LICENSE` mantienen la atribución original del equipo Nexo.
 
-La limpieza del código eliminó más de 8 scripts temporales, archivos de depuración y configuraciones redundantes que estaban rastreados en el historial git original. El `.gitignore` se amplió para excluir archivos `*.env`, `*.db`, `temp_*.py` y `debug_*.py`.
+### Compromisos
 
-La configuración de Docker usa un build multi-stage:
-- **Etapa 1**: Node 20 construye el frontend (si aplica)
-- **Etapa 2**: Python 3.12-slim ejecuta la aplicación FastAPI
-- Combinados mediante `docker compose` para desarrollo o `docker run` para producción
+- **Riesgo determinista primero frente a un modelo opaco.** El score ponderado de 6 factores aporta trazabilidad y una línea base explicable; la capa ML es aditiva y está claramente separada.
+- **ML entrenado con etiquetas de reglas.** El target ML actual se genera con reglas deterministas, así que el modelo aprende el scoring etiquetado y no resultados reales validados — limitación documentada, no afirmación predictiva.
+- **SQLite frente a PostgreSQL.** Migraciones idempotentes y cero operación encajan en desarrollo y demos; alta concurrencia en producción exigiría migrar la persistencia.
+- **Evolución incremental del fork frente a reescritura.** Preservar el historial Git y los flujos del curso mantuvo atribución y módulos funcionando; el coste son patrones legacy aún presentes en partes del código.
 
-El `requirements.prod.txt` contiene solo las dependencias de producción optimizadas, separadas del stack completo de ML en `requirements.txt`.
+### Fiabilidad y seguridad
 
-## Testing
-
-- Más de 50 pruebas unitarias que cubren el flujo de autenticación, validación de endpoints y procesamiento de datos
-- pytest se ejecuta en cada push de GitHub Actions
-- La cobertura de pruebas incluye casos límite para expiración de tokens, credenciales inválidas y rate limiting
-- Las pruebas de integración verifican el pipeline completo autenticación → análisis → respuesta
+- Cada evaluación de riesgo lleva `methodology_version`, `generated_at` y desglose de factores para auditabilidad.
+- Hardening incremental D1 aplicado en voluntariado: auth en listado, aprobación/rechazo por email vía confirmación + POST (sin mutación GET con token en URL), token de disponibilidad solo en cabecera, redacción de tokens en logs y respuestas públicas de donaciones PII-safe, con tests de regresión.
+- Docker Compose define healthcheck en `/api/health`.
+- El backlog restante es explícito: retención/minimización/cifrado/auditoría de accesos PII e integración real con API de Protección Civil.
 
 ## Resultados
 
-- **Autenticación JWT funcional** con flujo de access y refresh token
-- **Base de código depurada**: archivos redundantes y scripts de depuración eliminados del rastreo activo
-- **Build multi-stage de Docker** validado para despliegue en producción
-- **Dependencias de producción optimizadas** mediante `requirements.prod.txt` (vs. el stack completo de ML)
-- **Documentación de API auto-generada** con especificación Swagger/OpenAPI 3.0
-- **Más de 50 pruebas unitarias definidas** que cubren los caminos de autenticación y análisis; la ejecución más reciente de GitHub Actions en este repo está fallando — tratar el CI como actualmente no verde
-
-## Licencia
-
-MIT. Ver el repositorio para el texto completo de la licencia.
+- **Plataforma 2.x funcional:** GeoData Engine con 8 fuentes externas, cercanía H3, cálculo de exposición, motor de riesgo determinista, pipeline ML, Decision Center, organizaciones/recursos, necesidades extendidas y asignaciones.
+- **Metodología de riesgo trazable:** 6 factores ponderados con versión, timestamp y desglose en cada evaluación; endpoint de explicación para decisiones de prioridad.
+- **Superficie operativa:** frontend PWA Leaflet + backend FastAPI + Docker Compose con healthcheck.
+- **Avance de seguridad:** hardening auth/PII D1 aplicado en voluntariado con tests de regresión; el backlog completo de PII sigue documentado.
+- **Límites honestos:** SQLite no es grado producción para alta concurrencia; las URLs WMS de EFFIS se generan sin validar disponibilidad; Protección Civil es un stub vacío; el ML aprende etiquetas deterministas; no se afirman despliegue ni métricas de producción.
 
 ## Lecciones aprendidas
 
-1. **La autenticación desde cero no es trivial**. Diseñar un sistema JWT que maneje rotación de tokens, refresh y revocación requiere una consideración cuidadosa de los casos límite de seguridad. Las soluciones off-the-shelf (como Auth0) pueden simplificar esto, pero pueden no cumplir los requisitos de integración del proyecto.
-
-2. **La limpieza del historial de código mejora el valor presentacional**. Eliminar más de 8 años de scripts de depuración, análisis temporales y configuraciones redundantes de la vista "activa" hace el repositorio más navegable y profesional.
-
-3. **Archivos de requirements separados para producción** previenen el despliegue accidental de dependencias que solo son de desarrollo (bibliotecas de ML, herramientas de prueba, scripts de depuración). El `.gitignore` trabajando en conjunto con `requirements.prod.txt` proporciona defensa en profundidad.
-
-4. **Los builds multi-stage de Docker requieren un ordenamiento cuidadoso de capas**. El orden de build determina qué se preserva en la imagen final. Colocar la etapa de Python después de la etapa de Node asegura la menor huella posible para un backend exclusivamente de Python.
-
-5. **La generación de Swagger/OpenAPI es valiosa** incluso para APIs internas. Sirve como documentación viva y permite la generación automática de clientes para los consumidores de la API.
+- **La atribución es parte de la ingeniería.** Mantener el historial Git completo y AUTHORS/LICENSE al evolucionar un MVP en equipo preservó confianza y contexto académico.
+- **La determinación hace explicable el riesgo.** Un score versionado de 6 factores con desglose es más fácil de defender ante coordinadores que una probabilidad cruda de modelo.
+- **Nunca mutar en GET.** Pasar la aprobación a confirmación + POST con token en cabeceras eliminó una clase sutil de bugs de CSRF/fuga de token.
+- **Documenta los límites del ML dentro del producto.** Declarar que el modelo aprende etiquetas deterministas evitó sobreafirmar poder predictivo.
+- **El hardening de seguridad puede ser incremental y testeado.** La matriz D1 con tests de regresión hizo seguras las mejoras escalonadas.
 
 ## Trabajo futuro
 
-- Soporte para proyectos/portafolios multitenant
-- Modelos adicionales de análisis de riesgo (actuariales, probabilísticos)
-- API GraphQL como alternativa a REST
-- Integración de OpenID Connect en lugar de JWT personalizado
-- Middleware de rate limiting y prevención de abuso
-
-## Diagrama de arquitectura
-
-<ArchitectureFlow stages={[
-  [{ label: "Frontend", sub: "React/Vite" },
-   { label: "API Gateway", sub: "FastAPI" }],
-  [{ label: "Auth", sub: "JWT + Refresh" },
-   { label: "Lógica de negocio", sub: "Análisis de riesgo" }],
-  [{ label: "Datos", sub: "SQLite (zero-ORM)" },
-   { label: "Caché", sub: "Capa opcional" }],
-]} />
+- Completar el backlog PII: retención/minimización, cifrado y auditoría de accesos.
+- Integrar la API real de Protección Civil y sustituir el stub vacío.
+- Validar disponibilidad del WMS de Copernicus/EFFIS y añadir resultados ML reales más allá de etiquetas deterministas.
+- Migrar de SQLite a PostgreSQL con tests de migración y concurrencia antes de afirmar producción.
+- Añadir pruebas end-to-end del PWA frontend y verificar el estado de CI en público.

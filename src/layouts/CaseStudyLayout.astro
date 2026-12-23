@@ -7,6 +7,24 @@ import { SITE } from '../config/site';
 import { getLocaleFromUrl } from '../i18n/utils';
 import { getUI } from '../i18n/ui';
 
+export interface Heading {
+  id: string;
+  text: string;
+}
+
+export interface DemoImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface Demo {
+  command?: string;
+  commandLabel?: string;
+  note?: string;
+  images?: DemoImage[];
+}
+
 export interface Props {
   title: string;
   description: string;
@@ -15,12 +33,20 @@ export interface Props {
   tech: Array<{ name: string; icon?: string }>;
   links: { github?: string; demo?: string; docs?: string };
   image?: string;
+  demo?: Demo;
+  headings?: Heading[];
 }
 
-const { title, description, category, date, tech, links, image } = Astro.props;
+const { title, description, category, date, tech, links, image, demo, headings = [] } = Astro.props;
 const techList = tech.map((t) => t.name);
 const locale = ((Astro.currentLocale as 'en' | 'es') ?? getLocaleFromUrl(Astro.url));
 const t = getUI(locale);
+const demoImages = demo?.images ?? [];
+const showDemo = Boolean(links.demo || demo?.command || demoImages.length > 0 || demo?.note);
+const tocItems: Heading[] = showDemo
+  ? [{ id: 'demo', text: t.caseStudy.toc.demo }, ...headings]
+  : headings;
+const liveDemoLabel = locale === 'es' ? 'Abrir demo en vivo' : 'Open live demo';
 ---
 
 <BaseLayout
@@ -67,19 +93,46 @@ const t = getUI(locale);
 
       <div class="content">
         <aside class="sidebar">
-          <nav class="toc">
-            <a href="#context" class="toc-link">{t.caseStudy.toc.context}</a>
-            <a href="#challenges" class="toc-link">{t.caseStudy.toc.challenges}</a>
-            <a href="#solution" class="toc-link">{t.caseStudy.toc.solution}</a>
-            <a href="#implementation" class="toc-link">{t.caseStudy.toc.implementation}</a>
-            <a href="#trade-offs" class="toc-link">{t.caseStudy.toc.tradeOffs}</a>
-            <a href="#reliability" class="toc-link">{t.caseStudy.toc.reliability}</a>
-            <a href="#results" class="toc-link">{t.caseStudy.toc.results}</a>
-            <a href="#lessons" class="toc-link">{t.caseStudy.toc.lessons}</a>
+          <nav class="toc" aria-label={t.caseStudy.tocLabel}>
+            {tocItems.map((item) => (
+              <a href={`#${item.id}`} class="toc-link">{item.text}</a>
+            ))}
           </nav>
         </aside>
 
         <div class="body">
+          {showDemo && (
+            <section class="demo" id="demo" aria-labelledby="demo-heading">
+              <h2 id="demo-heading" class="demo-heading">{t.caseStudy.toc.demo}</h2>
+              {links.demo && (
+                <div class="demo-live">
+                  <a href={links.demo} target="_blank" rel="noopener noreferrer" class="demo-live-link">
+                    {liveDemoLabel} &rarr;
+                  </a>
+                  <span class="demo-live-url">{links.demo.replace(/^https?:\/\//, '')}</span>
+                </div>
+              )}
+              {demo?.note && <p class="demo-note">{demo.note}</p>}
+              {demoImages.length > 0 && (
+                <div class={`demo-gallery${demoImages.length === 1 ? ' single' : ''}`}>
+                  {demoImages.map((img) => (
+                    <figure class="demo-figure">
+                      <a href={img.src} target="_blank" rel="noopener noreferrer">
+                        <img src={img.src} alt={img.alt} loading="lazy" />
+                      </a>
+                      {img.caption && <figcaption>{img.caption}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {demo?.command && (
+                <div class="demo-command">
+                  <span class="demo-command-label">{demo.commandLabel ?? t.caseStudy.runLocally}</span>
+                  <pre><code>{demo.command}</code></pre>
+                </div>
+              )}
+            </section>
+          )}
           <slot />
         </div>
       </div>
@@ -282,6 +335,99 @@ const t = getUI(locale);
   .body :global(code) {
     word-break: break-word;
   }
+  .demo-heading {
+    scroll-margin-top: 96px;
+  }
+  .demo-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  .demo-live-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--accent-solid);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .demo-live-link:hover {
+    background: var(--accent-solid-hover);
+    color: white;
+  }
+  .demo-live-url {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    word-break: break-all;
+  }
+  .demo-note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+  .demo-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .demo-gallery.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo-figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .demo-figure a {
+    display: block;
+    text-decoration: none;
+  }
+  .demo-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 0;
+    background: var(--bg-tertiary);
+  }
+  .demo-figure figcaption {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .demo-command {
+    margin: 20px 0 8px;
+  }
+  .demo-command-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .demo-command pre {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
   @media (max-width: 768px) {
     .title {
       font-size: 1.75rem;
@@ -292,6 +438,9 @@ const t = getUI(locale);
     }
     .sidebar {
       display: none;
+    }
+    .demo-gallery {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

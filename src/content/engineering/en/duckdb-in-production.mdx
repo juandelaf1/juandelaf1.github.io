@@ -56,4 +56,4 @@ I use PostgreSQL for:
 
 ## Measured impact
 
-In the NetTension project, DuckDB processed 1.8M+ Eurostat indicators joined with 41,937 rows of regulatory data. Total query time for the full analytical pipeline: under 30 seconds on a laptop. Equivalent Pandas operations would have required chunking and manual memory management. Equivalent PostgreSQL would have required provisioning a database instance.
+In the NetTension project, DuckDB processes 1.8M+ Eurostat indicators joined with 41,937 rows of CNMC regulatory data and exports results through versioned SQL. That avoids provisioning a database for a one-analyst workflow; equivalent Pandas operations would require chunking and manual memory management, and a hosted warehouse would add infrastructure without adding analytical value at this scale.

@@ -1,24 +1,114 @@
 ---
-title: "Parada-Viva"
-description: "Rural Commerce Network for Conscious Travelers"
+title: "Parada Viva"
+description: "Rural commerce network concept connecting small businesses with vanlife travelers — revived backend baseline with health contracts."
 featured: false
-order: 106
-category: "Analytics"
+order: 18
+category: "Decision"
 date: 2026-11-10
 status: "development"
+image: "/images/projects/parada-viva-banner.jpg"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-10"
-    label: "last pushed (GitHub)"
+  - value: "Revived backend"
+    label: "Node.js + Express + TypeScript + Prisma baseline; not an operational MVP"
+  - value: "Health contracts"
+    label: "`/api/health`, `/api/ready`, `contract_version` and OpenAPI stub"
+  - value: "Security baseline"
+    label: "configurable CORS, security headers, optional HSTS, Zod validation, rate limiting"
+  - value: "No real data"
+    label: "no partners, frontend, auth or payments implemented yet"
 tech:
+  - name: "Node.js"
+  - name: "Express"
   - name: "TypeScript"
+  - name: "Prisma"
+  - name: "Zod"
+  - name: "SQLite"
 links:
   github: "https://github.com/juandelaf1/Parada-Viva"
+demo:
+  command: "cd backend && npm install && cp .env.example .env && npm run dev\n# GET /api/health · GET /api/ready"
+  note: "No hosted demo: this is a concept-stage repository with a revived backend baseline, no partners and no real data. The README explicitly forbids claiming deployment, operational coverage or production readiness. Screenshot is the project banner from the repository."
+  images:
+    - src: "/images/projects/parada-viva-banner.jpg"
+      alt: "Parada Viva banner — rural commerce network for conscious travelers"
+      caption: "Parada Viva: simple exchange between rural businesses and camper/vanlife travelers."
 ---
 
-## Parada-Viva
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Rural Commerce Network for Conscious Travelers
+## Context
 
-Source repository: https://github.com/juandelaf1/Parada-Viva
+Parada Viva is a collaborative network concept connecting rural shops and services with travelers (campervan/vanlife) through simple exchanges and clear commercial agreements: map discovery, check-in (e.g., QR), ratings and a lightweight reputation/subscription path. The proposed rollout starts in inland Asturias and later expands.
+
+The project is at the **concept and technical-baseline stage**. The repository contains a revived Node.js + Express + TypeScript + Prisma backend with minimal operational contracts, plus documentation; the product vision is a backlog, not implemented features. No partners, real data, operational geographic coverage, frontend, authentication or payments are claimed.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Traveler + business", sub: "future discovery flow" },
+    { label: "Express + TS API", sub: "Zod validation · CORS" },
+    { label: "Prisma data layer", sub: "SQLite dev · PostgreSQL target" },
+    { label: "Ops baseline", sub: "health · ready · contract_version" },
+    { label: "Docs", sub: "contract notes · OpenAPI stub" },
+  ],
+]} />
+
+## Challenges
+
+- **Honest concept framing.** It is easy to present a vision as a product; the repository must state what exists (backend baseline) versus what is planned (maps, check-in, ratings, payments).
+- **Product decisions before data.** Authentication and PII, privacy/zone obfuscation, the real data model, testing and deployment are open decisions that need explicit answers before collecting traveler or business data.
+- **Operational baseline without overclaiming.** Basic security headers and probes are not a substitute for secrets management, TLS, central audit or full production controls.
+- **Partner dependency.** Rural businesses and municipalities must agree to participate; without them there is no supply and no geographic coverage to claim.
+
+## Solution
+
+- **Backend baseline:** Node.js + Express + TypeScript with Prisma in `backend/`, local SQLite per config and PostgreSQL/Supabase as a target to verify before claiming it works.
+- **Operational contracts:** `/api/health`, `/api/ready`, a `contract_version` field in responses, configurable CORS, security headers with optional HSTS, Zod validation and rate limiting.
+- **Documentation:** `docs/CONTRACT_NOTES.md` and `docs/openapi-stub.yaml` describe the intended API and contract boundaries.
+- **Roadmap separated from implementation:** the README lists the vision (map discovery + QR check-in + ratings, Asturias pilot → reputation/subscription → expansion) in a backlog section marked as pending.
+
+## Implementation
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # set DATABASE_URL / CORS_ORIGINS / HSTS
+npm run dev
+# Health: GET /api/health · Ready: GET /api/ready
+```
+
+- **Stack present:** Node.js, Express, TypeScript, Prisma, Zod; SQLite in local development.
+- **Planned layers:** frontend/PWA, maps, authentication and payments are objectives/planned in parts and are not assumed implemented.
+- **Repository status note:** the README includes an explicit verified-status block stating the backend is revived, not an operational MVP.
+
+### Trade-offs
+
+- **Baseline first over a broad build.** Reviving the backend with contracts and health probes created a stable starting point without pretending the product is complete.
+- **SQLite dev over provisioning production database now.** Keeps setup simple while the data model is undecided; PostgreSQL/Supabase remains a target requiring verification.
+- **Document assumptions over silent defaults.** Requiring `.env` configuration for CORS, database and HSTS avoids accidental insecure defaults in deployment.
+
+### Reliability
+
+- Liveness and readiness endpoints plus `contract_version` make the service introspectable from day one.
+- Zod validation and rate limiting protect the minimal API surface; security headers are configurable per environment.
+- Limitations are documented: no secret management, TLS termination, central audit or full production controls.
+
+## Results
+
+- **Revived backend baseline** running locally with Node.js, Express, TypeScript and Prisma.
+- **Minimal operational contracts** (`/api/health`, `/api/ready`, `contract_version`) and OpenAPI stub documented.
+- **Clear product boundary:** backlog, limitations and pending decisions (D8: auth/PII, privacy, real data model, tests, deployment) are written down.
+- **Honest status:** no partners, real data, deployment or product-metrics claims; this is a foundation for a future pilot, not a launched network.
+
+## Lessons Learned
+
+- **Writing "what is not true" prevents drift.** A verified-status block at the top of the README stops readers (and agents) from assuming features that do not exist.
+- **Health contracts are cheap and useful.** Adding `/api/health`, `/api/ready` and `contract_version` early gives any future frontend a stable handshake.
+- **Product decisions are blockers, not details.** Privacy/zone obfuscation and PII handling must be decided before any real traveler or business data enters the system.
+- **Separate the concept from the codebase.** Keeping the Asturias rollout vision as backlog makes the current baseline reviewable on its own merits.
+
+## Future Work
+
+- Decide D8 product questions: authentication/PII, privacy and location obfuscation, real data model, testing strategy and deployment.
+- Validate the pilot with real partners in inland Asturias before any expansion claim.
+- Build the minimal traveler flow (map discovery, QR check-in, rating) behind feature boundaries.
+- Add automated tests, CI and OpenAPI validation for the backend before adding frontend features.

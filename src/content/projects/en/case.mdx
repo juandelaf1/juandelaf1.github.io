@@ -1,8 +1,8 @@
 ---
 title: "CASE"
 description: "AI decision orchestration with HITL, a 4-stage reliability pipeline, and provider-agnostic design — never trusting raw LLM output."
-featured: false
-order: 4
+featured: true
+order: 3
 category: "AI/ML"
 date: 2026-09-28
 status: "development"
@@ -10,6 +10,8 @@ image: "/images/projects/case.jpg"
 metrics:
   - value: "7 domains · 4 providers"
     label: "agnostic policies (Groq, Ollama, Cloud, Mock)"
+  - value: "868 passed · 7 skipped"
+    label: "pytest suite (documented local run), ruff & mypy green"
   - value: "HITL + audit"
     label: "3 conservative governance routes"
 tech:
@@ -20,6 +22,19 @@ tech:
   - name: "SQLite"
 links:
   github: "https://github.com/juandelaf1/CASE"
+demo:
+  command: "uvicorn case_api.api.v1.app:app --reload --host 0.0.0.0 --port 8000"
+  note: "CASE is a portfolio-grade research/engineering project with no public deployment. Run the FastAPI control surface locally (release v1.0.0) and inspect the Streamlit control room shipped in `frontend/`; the screenshots below are from the repository."
+  images:
+    - src: "/images/projects/case-overview.png"
+      alt: "CASE control room overview showing decision metrics and recent cases"
+      caption: "Control room overview: cases, evaluations and governance status."
+    - src: "/images/projects/case-decision-workspace.png"
+      alt: "CASE decision workspace with a structured proposal under validation"
+      caption: "Decision workspace: proposal, reliability pipeline outcome and policy route."
+    - src: "/images/projects/case-human-review.png"
+      alt: "CASE human-in-the-loop review screen with approve, reject, modify and escalate actions"
+      caption: "Human-in-the-loop review before a high-risk decision is persisted."
 ---
 
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
@@ -120,15 +135,15 @@ The reliability pipeline uses synchronous validation. An async pipeline could pa
 
 ### Reliability
 
-- **875 tests passed, 0 failed** in the documented local run (`pytest tests/ -q --ignore=tests/unit/test_streamlit_client.py`), with `ruff` and `mypy` green. There are **no GitHub Actions runs** for this repo — treat results as local/documented, not CI-verified.
-- **Circuit breaker pattern** on all external providers — if a provider fails 5 times, it is temporarily disabled
-- **Rate limiting** on the API layer — per-IP sliding window with configurable limits
+- **868 tests passed, 7 skipped** in the documented local run (`pytest tests/ -q`), with `ruff` (0 errors) and `mypy` (0 errors) green across 118 source files. There are **no GitHub Actions runs** for this repo — treat results as local/documented, not CI-verified.
+- **Circuit breaker pattern** applied to every configured LLM provider wrapper (`CircuitBreakerProvider`) — a provider that accumulates 5 failures (threshold, default 5) opens the circuit and blocks its calls until the recovery timeout (30 s) expires; also modeled in the isolated `production/` module (`CircuitBreaker`, `RateLimiter`, `HealthChecker`)
+- **Rate limiting** on the API layer via `RateLimitMiddleware` — per-IP sliding window (60 s window), configurable via `CASE_RATE_LIMIT`; disabled unless set (health, docs, openapi endpoints exempt)
 - **Constant-time token comparison** for authentication — no timing attacks via query strings
 - **Full audit trail** for every decision — who proposed, what validated, what risk was assessed, what action was taken
 
 ## Results
 
-- **875 tests passed, 0 failed** in the documented local run. Not verified on GitHub Actions.
+- **868 tests passed, 7 skipped** in the documented local run; release v1.0.0 (MIT). Not verified on GitHub Actions.
 - **7 domains registered**: Urban Operations, Logistics, Infrastructure, Seismic Risk, Real Estate, Customer Support, Supply Chain Disruption
 - **4 LLM providers**: Mock (deterministic), Groq (cloud), Ollama (local), Cloud (OpenAI-compatible)
 - **Modular FastAPI surface** with triage, evaluation (`case.evaluate`), HITL, audit, seismic, comparison, and provider endpoints

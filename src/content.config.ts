@@ -1,6 +1,19 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const demoImageSchema = z.object({
+  src: z.string(),
+  alt: z.string(),
+  caption: z.string().optional(),
+});
+
+const demoSchema = z.object({
+  command: z.string().optional(),
+  commandLabel: z.string().optional(),
+  note: z.string().optional(),
+  images: z.array(demoImageSchema).default([]),
+});
+
 const projectSchema = z.object({
   title: z.string(),
   description: z.string().max(150),
@@ -27,6 +40,7 @@ const projectSchema = z.object({
     docs: z.string().url().optional(),
   }),
   image: z.string().optional(),
+  demo: demoSchema.optional(),
 });
 
 const engineeringSchema = z.object({

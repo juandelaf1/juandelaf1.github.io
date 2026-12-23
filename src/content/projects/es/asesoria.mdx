@@ -1,24 +1,124 @@
 ---
 title: "AsesorIA"
-description: "AsesorIA ? public project by Juan de la Fuente."
-featured: false
-order: 102
-category: "Analytics"
+description: "Asistente fiscal RAG para autónomos: respuestas basadas en documentos oficiales con citas de página y benchmark de 40 preguntas."
+featured: true
+order: 1
+category: "AI/ML"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/asesoria.png"
 metrics:
-  - value: "0"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "584"
+    label: "tests automatizados pasando (+10 omitidos, CI en Python 3.11 y 3.13)"
+  - value: "30/30 · 24/28"
+    label: "hit@8 de documento vs. página referenciada en el benchmark de 40 preguntas"
+  - value: "7 docs · 2.847 pp"
+    label: "corpus oficial indexado (chunks de 256 tokens, top-8, umbral 0.82)"
+  - value: "Docker"
+    label: "demo local con un comando (release candidate; URL pública de Railway caída el 2026-12-22)"
 tech:
   - name: "Python"
+  - name: "Chainlit"
+  - name: "LangChain"
+  - name: "ChromaDB"
+  - name: "multilingual-e5-base"
+  - name: "Groq"
+  - name: "MLflow"
+  - name: "SQLite"
+  - name: "Docker"
+  - name: "GitHub Actions"
+  - name: "Railway"
 links:
   github: "https://github.com/juandelaf1/AsesorIA"
+demo:
+  command: "docker compose up --build"
+  note: "Ejecución local: la app arranca en http://localhost:8000 con healthcheck en /health. El despliegue público anterior en Railway devolvió 404 (Application not found) al comprobarlo el 2026-12-22, así que no se enlaza como demo en vivo; las capturas son de la UI de la release candidate. El repositorio incluye el manifiesto del corpus y el benchmark para reproducir la evaluación de recuperación en local."
+  images:
+    - src: "/images/projects/asesoria-01-bienvenida.png"
+      alt: "Pantalla de bienvenida de AsesorIA con preguntas sugeridas y aviso de privacidad"
+      caption: "Primera visita: alcance claro, preguntas sugeridas y aviso de privacidad antes de escribir."
+    - src: "/images/projects/asesoria-02-respuesta.png"
+      alt: "AsesorIA respondiendo una duda fiscal con citas de documento y página"
+      caption: "Respuesta fundamentada con documentos fuente y referencias de página."
+    - src: "/images/projects/asesoria-03-sin-informacion.png"
+      alt: "AsesorIA absteniéndose cuando el corpus indexado no tiene evidencia"
+      caption: "Abstención honesta cuando el corpus no contiene evidencia suficiente."
 ---
 
-## AsesorIA
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-AsesorIA ? public project by Juan de la Fuente.
+## Contexto
 
-Source repository: https://github.com/juandelaf1/AsesorIA
+Los autónomos en España tienen que moverse entre altas, declaraciones trimestrales de IVA e IRPF, deducciones y plazos repartidos en cientos de páginas de manuales oficiales de la AEAT, normativa RETA y resoluciones del BOE. Un chatbot genérico responde con fluidez pero sin referencias verificables, algo inaceptable para orientación fiscal.
+
+AsesorIA es un asistente de generación aumentada por recuperación (RAG) que responde únicamente a partir de un corpus indexado de documentos oficiales, cita documento y página y se abstiene cuando falta evidencia. Solo usa fuentes públicas oficiales: ningún dato real de contribuyentes.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Pregunta", sub: "lenguaje natural" },
+    { label: "Reescritura", sub: "con historial del chat" },
+    { label: "ChromaDB", sub: "top-8 · umbral 0.82" },
+    { label: "LLM Groq", sub: "gpt-oss-120b" },
+    { label: "Respuesta + fuentes", sub: "o abstención" },
+  ],
+]} />
+
+## Desafíos
+
+- **Fundamentación y trazabilidad.** Cada afirmación debe poder rastrearse hasta un documento oficial y una página. En fiscalidad la seguridad importa más que la verbosidad.
+- **Preguntas de seguimiento.** El usuario pregunta «¿y si además tengo otra actividad?»: el retriever necesita una consulta autónoma reescrita a partir del historial, sin reescribir la respuesta.
+- **Calidad de recuperación medible.** «Parece correcto» no es evidencia. El corpus necesitaba un benchmark con documentos y páginas esperadas y una forma repetible de comparar configuraciones de chunking.
+- **Cuotas y coste del LLM.** La cuota diaria de Groq es finita, así que las evaluaciones deben acotarse y registrar un estado explícito `BLOCKED` cuando se agota.
+- **Contrato frontend/backend.** La UI de Chainlit debe seguir siendo un cliente conversacional fino que no conozca Chroma, embeddings, prompts ni el LLM.
+- **Privacidad.** Sin datos fiscales personales reales, aviso de privacidad visible, limitación de tasa por sesión y script de backup validado para el SQLite de conversaciones.
+
+## Solución
+
+**Corpus e ingesta.** `scripts/index_corpus.py` procesa 7 documentos oficiales (2.847 páginas) en una colección persistente de ChromaDB. Cada ejecución se guarda en `chroma_db/corpus_runs/<id>/` con manifiesto y digest por registro. Los chunks son de 256 tokens con solapamiento de 32 y se embeben con `intfloat/multilingual-e5-base`.
+
+**Recuperación y generación.** El retriever recupera los 8 chunks con mayor similitud por encima de un umbral de 0.82. Un componente de reescritura de consulta convierte las preguntas de seguimiento en preguntas autónomas usando el historial. Groq (`openai/gpt-oss-120b`) genera la respuesta con un prompt estricto que exige citas y permite abstenerse si la evidencia no basta.
+
+**Evaluación.** El benchmark contiene 40 preguntas verificadas contra el corpus real: 28 directas, 2 dependientes del año, 2 sin respuesta, 4 casos personales y 4 fuera de alcance. La recuperación se evalúa de forma independiente a la generación con `document-hit@k` y `referenced-page-hit@k` (no se llama Recall@k porque el benchmark no anota todos los chunks relevantes). Generación, latencia, coste y puntuaciones faithfulness/relevance de LLM-as-judge se registran en MLflow.
+
+**Servicio y operación.** UI Chainlit → `ui/rag_adapter.py` (único punto de integración frontend/backend) → `src/rag/engine.py`. Las conversaciones persisten en SQLite con aviso de privacidad y un script de backup que no sobrescribe (`scripts/backup_chainlit_db.py`). El rate limiting por sesión es configurable.
+
+## Implementación
+
+```text
+PDFs oficiales → loaders → chunking 256/32 → multilingual-e5-base → ChromaDB (+ manifiesto)
+Pregunta + historial → reescritura → recuperación top-8 (≥0.82) → prompt con evidencia → Groq → respuesta + fuentes
+```
+
+- La CI ejecuta tests en Python 3.11 y 3.13, pruebas end-to-end con Playwright + axe sobre una instancia mock autónoma, build Docker y smoke de `/health`, validación de docs, y solo publica la imagen en GHCR si todas las fases pasan.
+- La imagen Docker ejecuta la app y construye la colección de producción `corpus_256_32`.
+- El repositorio es una colaboración basada en fork; mi fork `juandelaf1/AsesorIA` es la fuente canónica enlazada aquí y contiene la configuración de despliegue Docker/Railway (la URL pública de Railway está actualmente caída).
+
+### Compromisos
+
+- **Chunks 256/32 frente a ventanas mayores.** La evaluación mostró que 256/32 iguala a 480/64 en document hit@8 con menos contexto, reduciendo los tokens enviados al generador.
+- **Cliente Chroma embebido.** Un solo contenedor y ninguna superficie de ataque de servidor vectorial expuesto; el coste es no escalar horizontalmente el almacén vectorial.
+- **Abstención antes que adivinar.** Algunas preguntas dentro del dominio siguen recibiendo «información insuficiente» cuando la evidencia recuperada es débil. Es el comportamiento buscado para orientación fiscal.
+- **Evaluaciones con juez acotadas.** Las ejecuciones de LLM-as-judge en MLflow se limitan a muestras pequeñas para no agotar la cuota diaria; son señales de regresión, no una afirmación de precisión general.
+
+## Resultados
+
+- **Tests:** 584 pasando y 10 omitidos en `main`; suite end-to-end Playwright + axe en verde; build Docker y smoke de `/health` en verde.
+- **Benchmark de recuperación:** document hit@8 **30/30** y referenced-page hit@8 **24/28** con la configuración V1 (256/32, top-8, umbral 0.82). Las alternativas 384/48 y 480/64 se midieron en paralelo.
+- **Comportamiento conversacional:** los scripts validados cubren saludo, pregunta directa, resolución de seguimiento mediante reescritura, abstención ante casos personales no soportados, rechazo fuera de alcance y errores controlados.
+- **Estado de la demo:** release candidate local con Docker Compose; la URL pública anterior de Railway devolvió 404 al comprobarla el 2026-12-22.
+- **Nota de alcance:** estas cifras describen un benchmark de 40 preguntas sobre 7 documentos; no son una afirmación de precisión fiscal general.
+
+## Lecciones aprendidas
+
+- **Elegir la recuperación con evidencia, no con intuición.** La decisión de chunking salió de un benchmark comparativo; los chunks pequeños ganaron en coste sin perder recall documental.
+- **Un «no lo sé» honesto genera confianza.** En fiscalidad, abstenerse con una explicación clara es mejor que una respuesta segura y equivocada.
+- **El hit documental puede ocultar fallos de página.** 30/30 a nivel de documento frente a 24/28 a nivel de página demostró que hay que reportar ambas métricas.
+- **Los contratos mantienen la UI simple.** Enrutar todas las peticiones de la UI por un único adaptador evitó filtrar infraestructura al frontend y hizo predecibles los tests end-to-end con mock.
+- **Las cuotas forman parte del diseño.** Tratar los límites de tasa como estado explícito (`BLOCKED`) evitó huecos silenciosos en los registros de evaluación.
+
+## Trabajo futuro
+
+- Ampliar el benchmark y el corpus (nuevos manuales, regímenes regionales) y añadir una pequeña puerta de regresión de recuperación en CI.
+- Extender el seguimiento en MLflow con ejecuciones acotadas programadas y paneles de coste/latencia.
+- Añadir respuestas en streaming y navegación de fuentes más rica en la UI de Chainlit.
+- Documentar y ejecutar simulacros de restauración del backup de conversaciones SQLite.

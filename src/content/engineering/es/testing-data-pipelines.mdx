@@ -1,8 +1,8 @@
 ---
-title: "Testing data pipelines at three layers"
+title: "Probar pipelines de datos en tres capas"
 description: "Validación en la fuente, pruebas de transformación y aserciones de salida — una estrategia práctica para ETL fiable."
 date: 2026-06-01
-tags: ["Testing", "ETL", "CI/CD", "Data Quality"]
+tags: ["Testing", "ETL", "CI/CD", "Calidad de Datos"]
 ---
 
 ## Contexto
@@ -54,9 +54,9 @@ Estas pruebas de la capa de salida son la red de seguridad que detecta problemas
 
 ## Qué logra esto
 
-En el proyecto DashLogistics, este enfoque de tres capas detectó un cambio de esquema en la API de combustible de AAA en minutos después de su despliegue. La prueba de la capa de origen falló, el pipeline puso en cuarentena los registros afectados y el equipo de operaciones fue notificado antes de que ningún dashboard mostrara datos incorrectos.
+En el proyecto DashLogistics, cada conector valida su dataset contra un contrato interno — por ejemplo, el conector de precios de combustible de AAA valida contra el contrato `fuel_prices` — y la capa Data Trust registra procedencia, readiness y frescura. Los tests (112 pasando, 1 deseleccionado) y los informes de calidad ejecutables mantienen las filas legacy marcadas en lugar de confiar en ellas en silencio; ruff está limpio en la rama documentada.
 
-El mismo enfoque permitió refactorizar con confianza el pipeline de transformación de Pandas a Polars — las pruebas de la capa de transformación validaron que la salida era idéntica después de la migración.
+Las comprobaciones por capas también hacen medibles las refactorizaciones: DashLogistics combina contratos de dataset con informes de calidad ejecutables, y AsesorIA combina un benchmark fijo de 40 preguntas de recuperación con documentos y páginas esperados para que los cambios de chunking o reranking puedan compararse en lugar de juzgarse de forma anecdótica.
 
 ## Orden de prioridad
 

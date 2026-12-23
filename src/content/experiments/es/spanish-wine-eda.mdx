@@ -1,19 +1,42 @@
 ---
 title: "Spanish Wine EDA"
-description: "Análisis exploratorio de más de 10.000 vinos españoles examinando las relaciones entre precio, región, variedad y puntuación."
+description: "Análisis exploratorio de más de 10.000 vinos españoles en más de 60 regiones y 50 D.O.: relaciones entre precio, puntuación y atributos."
 date: 2025-07-15
-tech: ["Python", "Pandas", "Matplotlib", "Seaborn", "Jupyter"]
+tech: ["Python", "Pandas", "NumPy", "Matplotlib", "Seaborn", "Jupyter"]
 status: "completed"
 ---
 
 ## Resumen
 
-Análisis exploratorio del mercado del vino español utilizando un conjunto de datos de más de 10.000 vinos de más de 60 regiones. El análisis examinó las relaciones entre precio, puntuación, región y variedad de uva para identificar los puntos óptimos de relación calidad-valor.
+Análisis exploratorio del mercado del vino español usando más de 10.000 vinos de más de 60 regiones y 50 D.O. (*Denominaciones de Origen*). El objetivo era entender si el precio y la región determinan la calidad percibida, y si la relación cambia entre el segmento medio (≤ 100 €) y el premium (> 100 €).
+
+Se combinaron tres datasets: detalle de vinos (bodega, añada, puntuación, precio, región, tipo), tendencias de consumo de vino en España y estadísticas semanales de consumo de bebidas. Código y repositorio fuente: [mas_alla_de_la_etiqueta_EDA](https://github.com/juandelaf1/mas_alla_de_la_etiqueta_EDA).
 
 ## Hallazgos clave
 
-- **Variación de precios regional**: Los vinos de Ribera del Duero alcanzaron una prima del 40 % sobre vinos comparables de otras regiones
-- **Correlación precio-puntuación**: Correlación positiva débil (r = 0,34)—el precio es un mal predictor de la calidad
-- **Regiones con mejor relación calidad-precio**: Varias DO (Denominaciones de Origen) produjeron vinos con puntuaciones consistentemente altas a precios por debajo de la media
+- **La segmentación por precio importa.** Los vinos de precio medio promedian **34,64 €** con una puntuación de **4,23 / 5**, mientras los premium promedian **388,42 €** con **4,53 / 5** — unas 11× el precio por una mejora de 0,30 puntos.
+- **Precio y puntuación correlacionan de forma moderada.** La correlación precio-puntuación es **0,34** en el segmento medio y más fuerte en premium; el precio por sí solo no es un predictor fiable de calidad.
+- **La reputación y la denominación importan.** Rioja y Ribera del Duero puntúan más alto (se confirma su posicionamiento premium), y las bodegas consolidadas puntúan más alto independientemente del precio.
+- **Hay valor fuera de las regiones famosas.** Regiones menos conocidas muestran calidad competitiva a precios más bajos.
+- **Acidez y cuerpo no predicen la puntuación** en vinos de rango medio (correlación débil / no significativa).
 
-Este experimento informó las decisiones de ingeniería de características en proyectos posteriores de producción, donde las variables categóricas con muchos niveles (más de 60 regiones) requirieron estrategias de codificación cuidadosas.
+## Hipótesis contrastadas
+
+| Hipótesis | Resultado | Evidencia |
+|---|---|---|
+| A mayor precio, mayor puntuación | Confirmada | Correlación moderada (0,34 en rango medio; más fuerte en premium) |
+| Rioja / Ribera del Duero puntúan más alto | Confirmada | El análisis regional respalda el posicionamiento premium |
+| Regiones menos conocidas ofrecen valor | Confirmada | Calidad competitiva a precios más bajos |
+| Acidez / cuerpo predicen la puntuación | No significativa | Correlación débil en vinos de rango medio |
+| La reputación de la bodega impulsa las puntuaciones | Confirmada | Bodegas consolidadas puntúan más alto independientemente del precio |
+
+## Implicaciones de negocio
+
+- **Marketing:** los vinos de rango medio-alto se benefician del posicionamiento precio-calidad.
+- **Promoción regional:** las regiones menos conocidas pueden competir por valor.
+- **Valor de marca:** la reputación de la bodega es una señal clave de calidad.
+- **Precio:** el segmento premium muestra mayor elasticidad precio-puntuación.
+
+## Limitaciones
+
+Es un análisis exploratorio y correlacional sobre una instantánea histórica scrapeada; no establece causalidad ni precios de mercado actuales. Los resultados de las hipótesis describen patrones de este dataset, no un modelo de precios en producción.

@@ -1,25 +1,122 @@
 ---
-title: "Golden-Forecast"
-description: "ML pipeline + dashboard interactivo para predicci?n del precio del oro. Clasificaci?n LR/RF/XGB. Dashboard Plotly Dash, Docker/Render."
+title: "Golden Forecast"
+description: "Dashboard ML en equipo para el precio del oro: 35 features, 12 modelos de clasificación, split temporal, backtest y simulación — en vivo en Render."
 featured: false
-order: 107
-category: "Analytics"
+order: 13
+category: "AI/ML"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/golden-forecast-banner.jpg"
 metrics:
-  - value: "2"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "12 modelos"
+    label: "Regresión Logística, Random Forest y XGBoost para objetivos binario y multiclase"
+  - value: "35 features"
+    label: "indicadores técnicos + contexto macro (DXY, VIX, TNX) de Yahoo Finance"
+  - value: "F1 0,70 · 56,9% acc"
+    label: "mejor modelo binario (lr_strong_reg_binary) — ventaja modesta, cerca de moneda al aire"
+  - value: "Dashboard en vivo"
+    label: "app Dash + Plotly desplegada en Render"
 tech:
-  - name: "Jupyter Notebook"
+  - name: "Python"
+  - name: "Pandas"
+  - name: "scikit-learn"
+  - name: "XGBoost"
+  - name: "Dash"
+  - name: "Plotly"
+  - name: "Docker"
+  - name: "Render"
+  - name: "GitHub Actions"
 links:
   github: "https://github.com/juandelaf1/Golden-Forecast"
   demo: "https://golden-forecast.onrender.com"
+demo:
+  command: "python src/dashboard/app.py"
+  note: "En vivo en Render (la instancia gratuita puede arrancar en frío). El dashboard Dash muestra historial de precio con señales del modelo, RSI/MACD, correlaciones macro, backtest ML vs Buy & Hold, simulador de capital, métricas de modelos y riesgo. Es un proyecto educativo/analítico, no asesoría de inversión."
+  images:
+    - src: "/images/projects/golden-forecast-panel.jpg"
+      alt: "Panel de control de Golden Forecast en Dash con precio del oro y visión de modelos"
+      caption: "Panel de control: contexto del precio del oro, señales del modelo e indicadores clave."
+    - src: "/images/projects/golden-forecast-metricas.jpg"
+      alt: "Pestaña de métricas de Golden Forecast comparando los 12 modelos de clasificación"
+      caption: "Pestaña de métricas: importancia de variables y comparativa de los 12 modelos entrenados."
 ---
 
-## Golden-Forecast
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-ML pipeline + dashboard interactivo para predicci?n del precio del oro. Clasificaci?n LR/RF/XGB. Dashboard Plotly Dash, Docker/Render.
+## Contexto
 
-Source repository: https://github.com/juandelaf1/Golden-Forecast
+El precio del oro reacciona a tipos de interés, al dólar, a la volatilidad y al momentum técnico, y muchos dashboards minoristas mezclan gráficos llamativos con predicciones opacas. Golden Forecast es un proyecto en equipo (DataScope Solutions) que construye un **dashboard predictivo transparente** para el oro: recoge datos de mercado, genera features técnicas y macro, entrena una familia de modelos de clasificación con split cronológico y expone los resultados —incluidas sus limitaciones— en una app Dash interactiva.
+
+Roles del equipo: Product Owner Maria, Scrum Master Juan, Development Team Jose, Gema y Joel.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Yahoo Finance", sub: "GC=F · DXY · VIX · TNX" },
+    { label: "Preprocesado", sub: "limpiar + alinear series" },
+    { label: "35 features + targets", sub: "técnicas + macro" },
+    { label: "12 modelos", sub: "LR · RF · XGBoost · 80/20 temporal" },
+    { label: "Dash + Plotly", sub: "backtest · simulación · métricas" },
+  ],
+]} />
+
+## Desafíos
+
+- **Leakage en series temporales.** Un split aleatorio mezclaría precios futuros y pasados; hacía falta un split cronológico 80/20 para evaluar con honestidad.
+- **Fuentes de datos mixtas.** Precio, índice del dólar, índice de volatilidad y rendimiento del bono deben alinearse por fechas de cotización sin inventar valores ausentes.
+- **Comparación de modelos.** Dirección binaria y escenarios multiclase necesitan métricas consistentes, artefactos serializados y una tabla comparable.
+- **Comunicar incertidumbre.** Un 56,9% de accuracy direccional es una ventaja modesta; el dashboard debe mostrarlo con claridad en lugar de vender certeza.
+- **Despliegue reproducible.** Una app Dash con varias pestañas debía ejecutarse en local y en Render mediante una imagen Docker.
+
+## Solución
+
+- **Pipeline:** `extract.py → preprocessing.py → feature_engineering.py → train.py → evaluate.py`.
+- **Datos:** series de Yahoo Finance para futuros de oro (`GC=F`), US Dollar Index (`DXY`), VIX (`VIX`) y rendimiento del bono a 10 años (`TNX`).
+- **Features:** 35 características técnicas y macro, incluyendo medias móviles, RSI (14), MACD e indicadores macro normalizados.
+- **Modelos:** 12 candidatos entrenados combinando Regresión Logística (dos fuerzas de regularización), Random Forest y XGBoost con objetivos binario y multiclase.
+- **Dashboard:** Dash + Plotly con pestañas de Precio, Indicadores, Macro, Backtest, Simulación, Métricas, Valor y Riesgo, y Metodología.
+- **Artefactos:** modelos serializados, scaler, `evaluation_results.json` y metadata de entrenamiento en `models/`; notebooks en `notebooks/`.
+
+## Implementación
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements.txt
+python src/dashboard/app.py
+```
+
+- **Stack:** Python 3.12, Pandas, scikit-learn, XGBoost, Dash, Plotly, Docker, Docker Compose y Render; CI con GitHub Actions.
+- **Evaluación:** cada modelo se puntúa en el conjunto de test temporal reservado (F1, accuracy, ROC-AUC); los resultados se comparan en las pestañas de Métricas y Backtest.
+- **Backtest y simulación:** la estrategia ML se compara con Buy & Hold con matriz de confusión y curva ROC; un simulador de capital permite importe inicial y rango temporal personalizados (por defecto un mes).
+
+### Compromisos
+
+- **Split temporal frente a split aleatorio.** Reduce las métricas headline frente a un split aleatorio con leakage, pero es la única evaluación honesta para series temporales.
+- **Gana la Regresión Logística.** El mejor modelo binario es `lr_strong_reg_binary` (C=0,1) con F1 0,70 y 56,9% de accuracy; árboles más complejos no lo superaron en este dataset. Los modelos simples son más fáciles de explicar y servir.
+- **Transparencia frente a automatización de trading.** El dashboard simula capital pero no se conecta a brókers ni envía órdenes; es una herramienta analítica y educativa.
+
+### Fiabilidad
+
+- El split cronológico, los artefactos serializados y el JSON de evaluación almacenado hacen reproducibles los resultados desde el mismo snapshot de datos.
+- Las limitaciones se documentan en la pestaña de Metodología y el README en lugar de ocultarse.
+- La CI ejecuta las comprobaciones del proyecto; Docker/Render aportan una ruta de despliegue reproducible.
+
+## Resultados
+
+- **Mejor modelo binario:** `lr_strong_reg_binary` — **F1 0,70**, **accuracy 56,9%** en el test temporal; `lr_binary` 0,69 / 56,2%; `xgb_binary` 0,67 / 56,5%.
+- **Comparativa completa:** 12 modelos entre Regresión Logística, Random Forest y XGBoost con objetivos binario y multiclase, evaluados en el mismo split temporal.
+- **Demo en vivo:** dashboard Dash interactivo en Render con precio, indicadores, contexto macro, backtest, simulación, métricas y riesgo.
+- **Lectura honesta:** una accuracy cercana al 57% es una pequeña ventaja direccional sobre una moneda al aire, no una estrategia de trading garantizada; el backtest depende de los supuestos que muestra la app.
+
+## Lecciones aprendidas
+
+- **Respeta el orden temporal.** El split cronológico es la diferencia entre una evaluación creíble y una engañosa.
+- **La complejidad no garantiza rendimiento.** La Regresión Logística regularizada superó a variantes más profundas de Random Forest y XGBoost con este conjunto de features.
+- **Muestra la tasa base junto a la métrica.** Comunicar 56,9% con claridad evita que los usuarios confíen demasiado en el modelo.
+- **Los roles de equipo necesitan artefactos compartidos.** Modelos serializados y un único JSON de evaluación mantuvieron al equipo alineado entre notebooks y dashboard.
+
+## Trabajo futuro
+
+- Añadir validación walk-forward y supuestos de costes de transacción al backtest.
+- Ampliar con calendarios de publicaciones macro y datos de sentimiento, comprobando si aportan ventaja neta de costes.
+- Añadir tests automáticos de generación de features y reproducibilidad de evaluación en CI.
+- Documentar una model card con uso previsto, modos de fallo y aviso de no asesoría.

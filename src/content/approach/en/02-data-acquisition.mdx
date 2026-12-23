@@ -10,19 +10,19 @@ relatedProjects: ["sky-cast", "raspal-scraper"]
 
 Every external data source — APIs, web scrapers, file drops, message queues — will eventually fail, return malformed data, or change its schema without warning. The ingestion layer must be designed to handle this reality from day one.
 
-This means three things: validate every record at the boundary before it enters your system, implement explicit retry and circuit-breaker logic rather than hoping for the best, and preserve raw data so you can reprocess if a transformation bug is discovered later.
+This means three things: validate every record at the boundary before it enters your system, implement explicit retry and failure-handling logic rather than hoping for the best, and preserve enough provenance to explain where each record came from.
 
 ## How It Works
 
 1. **Validate at the boundary.** Every record from an external source passes through a schema validator (Pydantic, JSON Schema, or equivalent) before storage. Malformed records are rejected with structured error messages, not silently dropped.
-2. **Handle failure explicitly.** Circuit breakers stop calling an API after repeated failures. Retry logic uses exponential backoff. Dead-letter queues capture records that fail validation for later inspection.
-3. **Preserve raw data.** Store the raw payload alongside the transformed record. If a transformation bug is found, reprocessing does not require re-fetching from the source.
-4. **Monitor freshness.** Track the age of the most recent record per source. Stale data is a failure — alert on it.
+2. **Handle failure explicitly.** Retry logic uses bounded attempts and backoff. Failure paths are visible through health/readiness probes, structured errors and audit events instead of silent fallbacks.
+3. **Preserve provenance.** Store source, timestamp and transformation metadata alongside the record so any output can be traced back to its origin.
+4. **Monitor freshness and readiness.** Track the age of the most recent record per source and expose dependency readiness. Stale data is a failure — alert on it.
 
 ## Evidence
 
-- **SkyCast**: Circuit breaker pattern on the AEMET API — 5 consecutive errors stops ingestion and logs an alert. Dashboard continues serving cached data. Raw AEMET payloads stored for reprocessing.
-- **RASPAL**: Patchright browser automation with retry logic. JSON output validated against a schema before writing. Failed extractions logged with the URL and error for manual review.
+- **SkyCast**: Provider paths (AEMET and fallback) return explicit provenance instead of pretending certainty. Pydantic validation rejects malformed payloads at the API boundary with 422 responses, a global error handler covers unexpected failures, and `/api/v1/health/ready` exposes dependency readiness.
+- **RASPAL**: Three fetch engines (`scrapling`, `playwright`, `stealth`) auto-escalate when a target blocks static requests. A SQLite-backed cache and priority queue with retry logic handle batch workloads, Pydantic v2 contracts validate structured output, and robots.txt/sensitive-domain pre-flight checks run before any fetch.
 
 ## When to Apply
 

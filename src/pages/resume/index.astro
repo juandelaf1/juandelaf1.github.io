@@ -362,40 +362,40 @@ import { SITE } from '../../config/site';
           <span class="project-tech">Python · LangChain · Groq · ChromaDB · Chainlit</span>
         </div>
         <p class="project-desc">
-          Conversational RAG assistant for Spanish self-employed workers. Answers tax questions exclusively from 7 official documents (2,847 pages) with exact citations and honest abstention. Evaluated with 40-question benchmark and LLM-as-judge in MLflow.
+          Conversational RAG assistant for Spanish freelancers. Answers tax questions only from an indexed corpus of 7 official documents (2,847 pages) with page-level citations and honest abstention. Evaluated with a 40-question retrieval benchmark and LLM-as-judge in MLflow; runs locally with Docker Compose.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">584</span> <span class="metric-label">tests passing</span></span>
-          <span class="project-metric"><span class="metric-value">$0.002</span> <span class="metric-label">cost/query</span></span>
-          <span class="project-metric"><span class="metric-value">Production</span> <span class="metric-label">deployed on Railway</span></span>
+          <span class="project-metric"><span class="metric-value">584</span> <span class="metric-label">automated tests passing</span></span>
+          <span class="project-metric"><span class="metric-value">30/30 · 24/28</span> <span class="metric-label">document / page hit@8</span></span>
+          <span class="project-metric"><span class="metric-value">Docker</span> <span class="metric-label">one-command local demo</span></span>
         </div>
       </div>
 
       <div class="project-item">
         <div class="project-header">
-          <span class="project-name">SkyCast — Climate Intelligence</span>
-          <span class="project-tech">Python · FastAPI · PostgreSQL · Streamlit · Docker</span>
+          <span class="project-name">SkyCast — Route Weather API</span>
+          <span class="project-tech">Python · FastAPI · Pydantic · PostgreSQL · Docker</span>
         </div>
         <p class="project-desc">
-          Climate platform integrating AEMET OpenData with scheduled ingestion, REST API, and monitoring dashboard. Circuit breaker on external APIs. Time-series partitioning for query performance.
+          Versioned route-weather and observation-validation API built for EnRuta's route-risk adjustment. Combines AEMET and fallback providers with explicit provenance, Pydantic validation, correlation IDs and optional mTLS/rate limiting.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">180</span> <span class="metric-label">automated tests</span></span>
-          <span class="project-metric"><span class="metric-value">15 min</span> <span class="metric-label">ingestion cycle</span></span>
+          <span class="project-metric"><span class="metric-value">23 modules</span> <span class="metric-label">190+ test functions · Python 3.13 CI</span></span>
+          <span class="project-metric"><span class="metric-value">2 contracts</span> <span class="metric-label">versioned OpenAPI contracts</span></span>
         </div>
       </div>
 
       <div class="project-item">
         <div class="project-header">
-          <span class="project-name">RASPAL — Marketplace Scraper</span>
-          <span class="project-tech">Python · Patchright · PyPI · Docker</span>
+          <span class="project-name">RASPAL — Local-LLM Web Scraper</span>
+          <span class="project-tech">Python · Scrapling · Playwright · Ollama · Docker · PyPI</span>
         </div>
         <p class="project-desc">
-          Web scraping system for marketplace price intelligence. Published as PyPI package. JSON output validated against schema. CI with tests on Python 3.11 and 3.12.
+          Web scraping toolkit with local LLM extraction, three fetch engines and Pydantic v2 output contracts. Published on PyPI as raspal 0.6.1 with a documentation site; no API keys and no page content leaves the machine.
         </p>
         <div class="project-metrics">
-          <span class="project-metric"><span class="metric-value">82</span> <span class="metric-label">tests defined</span></span>
-          <span class="project-metric"><span class="metric-value">PyPI</span> <span class="metric-label">trusted publishing</span></span>
+          <span class="project-metric"><span class="metric-value">81 / 82</span> <span class="metric-label">tests passing in CI (Python 3.11 &amp; 3.12)</span></span>
+          <span class="project-metric"><span class="metric-value">3 engines</span> <span class="metric-label">static, Playwright, stealth</span></span>
         </div>
       </div>
     </section>
@@ -410,9 +410,9 @@ import { SITE } from '../../config/site';
         </div>
         <p class="exp-org">Independent</p>
         <ul class="exp-details">
-          <li>Built production data systems: pipelines, APIs, dashboards, and ML models</li>
+          <li>Built end-to-end data and AI systems: pipelines, APIs, dashboards, and ML models</li>
           <li>Designed data contracts and validation layers for multi-source integrations</li>
-          <li>Shipped end-to-end products with CI/CD, testing, and monitoring</li>
+          <li>Delivered projects with automated tests, CI, and reproducible Docker setups</li>
         </ul>
       </div>
 
@@ -434,7 +434,7 @@ import { SITE } from '../../config/site';
       <h2 class="section-title">Education</h2>
       <div class="edu-item">
         <p class="edu-degree">Self-taught in Data Engineering & Analytics</p>
-        <p class="edu-school">Continuous learning through production projects, documentation, and applied practice</p>
+        <p class="edu-school">Continuous learning through real projects, documentation, and applied practice</p>
       </div>
     </section>
 

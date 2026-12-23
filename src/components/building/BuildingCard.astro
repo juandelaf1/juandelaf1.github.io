@@ -20,7 +20,7 @@ const t = getUI(locale);
   <div class="header">
     <h3 class="title">{Astro.props.title}</h3>
     <Badge variant={Astro.props.status === 'live' ? 'success' : Astro.props.status === 'testing' ? 'warning' : 'default'}>
-      {Astro.props.status}
+      {t.building.status[Astro.props.status]}
     </Badge>
   </div>
   <p class="description">{Astro.props.description}</p>

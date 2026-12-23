@@ -1,119 +1,121 @@
 ---
 title: "DashLogistics"
-description: "Logistics analytics: multi-source ETL, 15+ KPIs, and cost-per-mile modeling on held-out data — with explicit limits on predictive claims."
-featured: true
-order: 1
+description: "Logistics intelligence: multi-source ETL, curated BI exports, a Data Trust layer and explicit observed/derived/estimated semantics."
+featured: false
+order: 5
 category: "Logistics"
 date: 2025-09-01
 status: "development"
 image: "/images/projects/dash-logistics-banner.jpg"
 metrics:
-  - value: "5 ETL sources"
-    label: "AAA, weather, census, and operations data"
-  - value: "15+ KPIs"
-    label: "operational analytics across 50 US states"
+  - value: "112 passed · 1 deselected"
+    label: "pytest suite; ruff clean (professionalization branch)"
+  - value: "4 semantic labels"
+    label: "Observado / Derivado / Estimado / Legacy on every metric"
+  - value: "3 modules"
+    label: "Market Overview · Lane & Cost Intelligence · Data Trust"
+  - value: "SQLite local"
+    label: "PostgreSQL/dbt present/partial — not production-validated"
 tech:
   - name: "Python"
   - name: "Pandas"
+  - name: "SQLAlchemy"
   - name: "Streamlit"
   - name: "Plotly"
-  - name: "PostgreSQL"
-  - name: "Docker"
+  - name: "scikit-learn"
+  - name: "SQLite"
+  - name: "Pytest"
+  - name: "Ruff"
 links:
   github: "https://github.com/juandelaf1/DashLogistics"
+demo:
+  command: "streamlit run dashboard/dashboard.py"
+  note: "No hosted deployment: run the Streamlit dashboard locally against the curated SQLite datasets. The screenshots below are from the repository. A legacy ML baseline fits the deterministic cost formula — it is explicitly not market predictive accuracy."
+  images:
+    - src: "/images/projects/dash-logistics-01-hero.png"
+      alt: "DashLogistics Streamlit dashboard overview with market and data trust indicators"
+      caption: "Analytical control center: market overview and data trust status."
+    - src: "/images/projects/dash-logistics-02-costs.png"
+      alt: "DashLogistics lane and cost intelligence view with derived operational cost estimates"
+      caption: "Lane and cost intelligence: deterministic derived estimates, labelled as such."
+    - src: "/images/projects/dash-logistics-03-modes.png"
+      alt: "DashLogistics view showing semantic labels Observed, Derived, Estimated and Legacy"
+      caption: "Semantic modes make the provenance of each metric explicit."
 ---
 
-import Architecture from '../../../components/projects/Architecture.astro';
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
+Logistics teams operating across US states see freight costs and rates move with fuel prices, weather, regional demand and lane-specific constraints. Most dashboards show what happened, while predictive claims often outrun the data available.
+
+DashLogistics is an independent **analytical intelligence platform** for transport markets, flows and costs (US focus). It is not booking, tracking, matching or dispatch software. Its purpose is to provide an honest analytical center with explicit semantics: **Observado / Derivado / Estimado / Legacy** — every metric states what kind of evidence it comes from.
+
 <ArchitectureFlow stages={[
   [
-    { label: "Multi-Source", sub: "AAA + Weather + Census" },
-    { label: "Quality Gate", sub: "Schema Validation" },
-    { label: "Feature Matrix", sub: "ETL Pipeline" },
-    { label: "XGBoost", sub: "Cost Prediction" },
-    { label: "Streamlit", sub: "15+ KPIs" },
+    { label: "Sources", sub: "public + legacy datasets" },
+    { label: "ETL + quality", sub: "provenance · readiness" },
+    { label: "SQLite", sub: "local analytical store" },
+    { label: "Curated BI + Data Trust", sub: "versioned exports · reports" },
+    { label: "Streamlit", sub: "Market · Lanes · Trust" },
   ],
 ]} />
 
-Logistics companies operating across multiple US states face a fundamental problem: costs are driven by factors that change daily—fuel prices, weather conditions, regional demand, and route-specific constraints. Most logistics analytics tools provide descriptive dashboards that show _what happened_ but not _what will happen_.
-
-The business problem: a mid-market logistics provider needs to predict route-level costs with enough accuracy to price contracts profitably, optimize fleet allocation, and identify inefficiencies before they impact margins.
-
 ## Challenges
 
-- **Data heterogeneity**: Combining population data, live fuel prices (AAA API), weather (OpenWeatherMap), and internal operational data across 50 states
-- **State-level variability**: Each state has different regulations, fuel taxes, and infrastructure quality that affect costs
-- **Prediction accuracy**: Cost predictions must be within 5% of actuals to be useful for contract pricing
-- **Multi-source ETL**: Data arrives in different formats and schedules—fuel prices update daily, weather hourly, operational data in batch
-- **Scalability**: The pipeline must process 50 states without manual intervention for each region
+- **Legacy data without provenance.** Many historical datasets contain data but are flagged `needs_provenance`; metadata cannot be invented after the fact.
+- **Overstated predictive claims.** A regression fit on a deterministic cost formula can look accurate while saying nothing about market prices.
+- **Mixed source quality and freshness.** Coverage, readiness and freshness differ per dataset and must be visible to analysts.
+- **Safe evolution of a local database.** The hardening work had to avoid destructive changes to `data/dashlogistics.db`, raw inputs and logs.
+- **Honest storage story.** SQLite is the verified local runtime; PostgreSQL and dbt are present/partial and should not be presented as production-validated without schema and migration tests.
 
 ## Solution
 
-### Architecture
-
-<Architecture title="Multi-Source Pipeline">
-<pre>
-AAA Fuel API ──┐
-OpenWeatherMap ┤→ Ingestion → Quality Gate → Feature Matrix → XGBoost → Streamlit
-Population     ┤                                         ↓
-Operational  ──┘                                   PostgreSQL (Historical Store)
-</pre>
-</Architecture>
-
-### Pipeline
-
-1. **Multi-source ingestion**: Independent data collectors pull from AAA fuel prices (daily), OpenWeatherMap (hourly), US Census population data (static, quarterly updates), and internal operational databases (continuous).
-2. **Data quality layer**: Each source passes through validation checks—missing values, outliers, schema conformance. Failed records are quarantined for review.
-3. **Feature engineering**: The validated data is joined into a unified feature matrix indexed by route-state-week. Features include fuel cost per mile, weather severity index, population density, distance, and historical cost per mile.
-4. **ML prediction**: An XGBoost regression model predicts cost per mile for each route-state-week combination. Hyperparameters tuned via Optuna.
-5. **Dashboard**: Streamlit frontend with 15+ KPIs, chloropleth maps, regional efficiency comparisons, and what-if scenario analysis.
-
-### Tech Stack
-
-- **Python** with Pandas for ETL and feature engineering
-- **XGBoost** for cost prediction (selected for performance on tabular data with mixed feature types)
-- **Streamlit** with Plotly for interactive visualization
-- **PostgreSQL** for historical data storage
-- **Docker** with CI/CD pipeline
+- **Market Overview:** freight volume/value, trends, commodities, mode mix and trade balance by state.
+- **Lane & Cost Intelligence:** lanes, derived operational cost estimates, congestion and efficiency views.
+- **Data Trust:** provenance, quality, readiness, freshness, dataset/source coverage and executable reports.
+- **Semantic cost layer:** `operational_cost_estimate` is a deterministic derived cost from distance, time and explicit assumptions — **not an observed tariff**.
+- **Curated BI exports:** read-only exports filtered by `--only-provenance-present`, with versioned output for downstream consumption.
+- **Legacy ML baseline:** `derived_formula_baseline` fits a regression on the derived cost; its R²/MAE/RMSE measure fit to the formula, not predictive power over market outcomes.
 
 ## Implementation
 
-The key architectural decision was the separation of ingestion from prediction. Ingestion runs on its own schedule (fuel prices daily, weather hourly, etc.) and writes to staging tables. A separate pipeline triggers feature computation and model inference when all required source data is available.
-
-This decoupling prevents a single source failure from blocking the entire pipeline. If the weather API is down, the system still processes fuel and operational data, and the model runs with partial features (with reduced confidence).
-
-The data quality layer was essential. Initial attempts to build a unified feature matrix failed repeatedly because NULLs from one source would silently propagate through joins. The validation layer now explicitly checks for completeness before allowing a feature matrix to proceed to the model.
+- **Stack:** Python, Pandas, SQLAlchemy, Streamlit, Plotly, scikit-learn, pytest and ruff.
+- **Storage:** SQLite locally (`data/dashlogistics.db`); PostgreSQL/dbt present or partial. `DATABASE_URL` is required in production with no silent fallback.
+- **Quality gates:** pytest suite (112 passed, 1 deselected) and clean ruff lint on the professionalization branch.
+- **Operations commands:** `pytest -q`, `ruff check .`, `streamlit run dashboard/dashboard.py`, `python scripts/export_bi_curated.py --out bi_exports --versioned --only-provenance-present`, `python scripts/data_trust_report.py --out reports/data_trust`.
+- **Documentation:** product scope, provenance inventory, metric catalog, BI consumption guide and migration runbook live under `docs/`; historical architecture notes are explicitly marked non-canonical.
 
 ### Trade-offs
 
-XGBoost was chosen over a simpler linear model despite higher implementation complexity. Initial tests with linear regression achieved R² around 0.82 but failed to capture non-linear interactions between features (e.g., the compounding effect of high fuel prices during winter storms). The accuracy gain from XGBoost justified the additional complexity, but it also introduced a maintenance burden: the model requires periodic retraining to adapt to shifting cost patterns.
-
-The system processes data in batch (daily granularity) rather than streaming. Real-time cost prediction could enable same-day route adjustments, but the operational decisions this system supports (contract pricing, fleet allocation) operate on weekly cycles. Batch processing is appropriate for the current use case.
+- **Honesty over a flashy model.** The legacy baseline is kept only as a baseline with explicit limits; no market forecast is promoted without an independent observed target, temporal split and backtesting.
+- **SQLite first.** A local single-file database keeps the prototype reproducible with low ops overhead; it limits multi-user concurrency and would need PostgreSQL validation before production use.
+- **Curated read-only exports.** Downstream BI consumes only provenance-present data, trading completeness for trust.
 
 ### Reliability
 
-The data quality gate is the most important reliability mechanism. Every source must pass schema validation and completeness checks before its data enters the feature matrix. If a source fails validation twice consecutively, an alert is sent and the system uses the last known values with a confidence penalty.
-
-Model predictions include a confidence score based on feature completeness. When fewer sources than expected are available, the confidence score decreases proportionally, and the dashboard displays predictions with a visual warning.
+- Data Trust reports and tests verify provenance/readiness rules rather than silently treating legacy rows as validated.
+- Guardrails prohibit touching the real DB, raw data or logs without a controlled plan; pipeline/API scraping is dry-run by default.
+- Production configuration fails loudly when `DATABASE_URL` is missing instead of falling back to a local database.
 
 ## Results
 
-- **Test-set R² = 0.987** on cost-per-mile prediction against held-out data (80/20 split). The model fits distance and time features that largely define cost — strong fit, but close to a definitional relationship; treat as a modeling baseline, not a broad generalization claim.
-- **15+ operational KPIs** tracked across 50 states with automated weekly reporting
-- **End-to-end ETL pipeline** ingests from 5+ data sources (AAA fuel, OpenWeatherMap, US Census, operational databases) into a production Streamlit dashboard
-- **Multi-regional architecture**: designed for US states but generalizes to any geographic region with available data sources
+- **112 tests passed, 1 deselected**, ruff clean in the documented hardening branch.
+- **Three analytical modules** (Market Overview, Lane & Cost Intelligence, Data Trust) with semantic labels on metrics and a curated read-only BI export path.
+- **Data Trust layer** produces executable provenance/quality/freshness reports and distinguishes datasets with data but missing provenance.
+- **Explicit ML boundary:** `derived_formula_baseline` is documented as fitting the cost formula, not as a market prediction; prior claims of XGBoost/Optuna R²=0.987 were removed as they were not supported by the audited repository state.
+- **Honest storage state:** verified local SQLite runtime; PostgreSQL/dbt remains partial and unverified for production.
 
 ## Lessons Learned
 
-1. **Data quality gates prevent debugging nightmares.** Every source has a test that must pass before its data enters the feature matrix. This caught schema changes from external APIs multiple times.
-2. **Model accuracy is easier than data availability.** The XGBoost model converged quickly. Getting complete, aligned data from 5 sources was the real engineering challenge.
-3. **Visualization drives adoption.** The operations team started trusting the system when they could see state-level cost maps that matched their ground experience.
+1. **Label every metric by evidence type.** Separating observed, derived, estimated and legacy values prevents derived formulas from being read as market prices.
+2. **Provenance cannot be backfilled by wishful thinking.** Flagging legacy datasets as `needs_provenance` and gating curated exports on provenance-present rows was more valuable than filling gaps.
+3. **A baseline can lie if you rename it.** Calling a fit to a derived formula "predictive accuracy" is a trap; naming it `derived_formula_baseline` and stating its limits avoided overclaiming.
+4. **Guardrails before refactors.** Protecting the local DB, raw inputs and logs made the professionalization work safe.
 
 ## Future Work
 
-- Real-time cost prediction using streaming data for same-day route adjustments
-- Automated contract pricing tool that uses predicted costs to suggest profitable rates
-- Integration with routing software for dynamic re-routing based on predicted costs
+- Validate PostgreSQL and dbt models against a cloned schema with migration tests before any production claim.
+- Establish an independent observed cost/rate target with temporal splits and backtesting before promoting any forecast.
+- Expand Data Trust checks with automated freshness SLAs and dataset ownership metadata.
+- Add CI workflow coverage for tests, ruff and Data Trust report generation.

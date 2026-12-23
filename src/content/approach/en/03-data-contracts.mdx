@@ -21,8 +21,8 @@ Contracts apply at every boundary — external APIs, internal service-to-service
 
 ## Evidence
 
-- **SkyCast**: Pydantic validators on AEMET ingestion, crowdsourced reports, and API responses. 180 tests include schema validation cases.
-- **GeoRisk_Finder**: Geospatial data validated against expected coordinate ranges and attribute types before entering the analysis pipeline.
+- **SkyCast**: Pydantic models validate route-weather and observation payloads, and the two HTTP contracts are versioned (`skycast-route-weather/0.1`, `skycast-validate-observation/0.1`) with an OpenAPI snapshot in `docs/openapi.json`. The suite has 23 test modules with 190+ test functions, including contract and error tests.
+- **GeoRisk_Finder**: Preprocessing validates coordinate ranges and attribute types before grid features and clustering. A documented E4 data-verification pass (2026-11-08) reconciled processed artifact row counts with earlier unverified figures (USGS 308,977; cyclones 646,984; Spain 203,211; volcanoes 278; 41,162 H3 cells).
 
 ## When to Apply
 

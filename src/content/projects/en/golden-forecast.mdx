@@ -1,25 +1,122 @@
 ---
-title: "Golden-Forecast"
-description: "ML pipeline + dashboard interactivo para predicci?n del precio del oro. Clasificaci?n LR/RF/XGB. Dashboard Plotly Dash, Docker/Render."
+title: "Golden Forecast"
+description: "Team ML dashboard for gold prices: 35 features, 12 classification models, temporal split, backtest and simulation — live on Render."
 featured: false
-order: 107
-category: "Analytics"
+order: 13
+category: "AI/ML"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/golden-forecast-banner.jpg"
 metrics:
-  - value: "2"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "12 models"
+    label: "Logistic Regression, Random Forest and XGBoost for binary and multiclass targets"
+  - value: "35 features"
+    label: "technical indicators + macro context (DXY, VIX, TNX) from Yahoo Finance"
+  - value: "F1 0.70 · 56.9% acc"
+    label: "best binary model (lr_strong_reg_binary) — modest edge, near coin-flip base rate"
+  - value: "Live dashboard"
+    label: "Dash + Plotly app deployed on Render"
 tech:
-  - name: "Jupyter Notebook"
+  - name: "Python"
+  - name: "Pandas"
+  - name: "scikit-learn"
+  - name: "XGBoost"
+  - name: "Dash"
+  - name: "Plotly"
+  - name: "Docker"
+  - name: "Render"
+  - name: "GitHub Actions"
 links:
   github: "https://github.com/juandelaf1/Golden-Forecast"
   demo: "https://golden-forecast.onrender.com"
+demo:
+  command: "python src/dashboard/app.py"
+  note: "Live on Render (free instance may cold-start). The Dash dashboard shows price history with model signals, RSI/MACD, macro correlations, an ML vs Buy & Hold backtest, a capital simulator, model metrics and risk views. It is an educational/analytical project, not investment advice."
+  images:
+    - src: "/images/projects/golden-forecast-panel.jpg"
+      alt: "Golden Forecast Dash control panel with gold price and model overview"
+      caption: "Control panel: gold price context, model signals and key indicators."
+    - src: "/images/projects/golden-forecast-metricas.jpg"
+      alt: "Golden Forecast metrics tab comparing the 12 trained classification models"
+      caption: "Metrics tab: feature importance and comparison of the 12 trained models."
 ---
 
-## Golden-Forecast
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-ML pipeline + dashboard interactivo para predicci?n del precio del oro. Clasificaci?n LR/RF/XGB. Dashboard Plotly Dash, Docker/Render.
+## Context
 
-Source repository: https://github.com/juandelaf1/Golden-Forecast
+Gold prices react to interest rates, the dollar, volatility and technical momentum, and many retail dashboards mix impressive-looking charts with opaque predictions. Golden Forecast is a team project (DataScope Solutions) that builds a **transparent predictive dashboard** for gold: it collects market data, engineers technical and macro features, trains a family of classification models with a chronological split, and exposes results — including their limitations — in an interactive Dash app.
+
+Team roles: Product Owner Maria, Scrum Master Juan, Development Team Jose, Gema and Joel.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Yahoo Finance", sub: "GC=F · DXY · VIX · TNX" },
+    { label: "Preprocessing", sub: "clean + align series" },
+    { label: "35 features + targets", sub: "technical + macro" },
+    { label: "12 models", sub: "LR · RF · XGBoost · 80/20 temporal" },
+    { label: "Dash + Plotly", sub: "backtest · simulation · metrics" },
+  ],
+]} />
+
+## Challenges
+
+- **Time-series leakage.** Random splits would mix future and past prices; a chronological 80/20 split was required to evaluate honestly.
+- **Mixed data sources.** Price, dollar index, volatility index and treasury yield series must be aligned on trading dates without fabricating missing values.
+- **Model comparison.** Binary direction and multiclass scenarios need consistent metrics, serialized artifacts and a comparable table.
+- **Communicating uncertainty.** A 56.9% accuracy on direction is a modest edge; the dashboard must show it plainly instead of selling certainty.
+- **Reproducible deployment.** A multi-tab Dash app had to run locally and on Render through a Docker image.
+
+## Solution
+
+- **Pipeline:** `extract.py → preprocessing.py → feature_engineering.py → train.py → evaluate.py`.
+- **Data:** Yahoo Finance series for gold futures (`GC=F`), US Dollar Index (`DXY`), VIX (`VIX`) and 10-year Treasury yield (`TNX`).
+- **Features:** 35 technical and macro features, including moving averages, RSI (14), MACD and normalised macro indicators.
+- **Models:** 12 trained candidates combining Logistic Regression (two regularisation strengths), Random Forest and XGBoost with binary and multiclass targets.
+- **Dashboard:** Dash + Plotly with tabs for Price, Indicators, Macro, Backtest, Simulation, Metrics, Value & Risk, and Methodology.
+- **Artifacts:** serialised models, scaler, `evaluation_results.json` and training metadata kept under `models/`; notebooks under `notebooks/`.
+
+## Implementation
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements.txt
+python src/dashboard/app.py
+```
+
+- **Stack:** Python 3.12, Pandas, scikit-learn, XGBoost, Dash, Plotly, Docker, Docker Compose and Render; CI via GitHub Actions.
+- **Evaluation:** each model is scored on the held-out temporal test set (F1, accuracy, ROC-AUC); results are compared in the Metrics and Backtest tabs.
+- **Backtest and simulation:** the ML strategy is compared against Buy & Hold with a confusion matrix and ROC curve; a capital simulator allows a custom initial amount and time range (default one month).
+
+### Trade-offs
+
+- **Temporal split over random split.** It lowers headline scores compared with a leaky random split but reflects the only honest evaluation for time series.
+- **Logistic Regression wins.** The best binary model is `lr_strong_reg_binary` (C=0.1) with F1 0.70 and 56.9% accuracy; more complex trees did not beat it on this dataset. Simpler models are easier to explain and serve.
+- **Transparency over trading automation.** The dashboard simulates capital but does not connect to brokers or place orders; it is an analytical and educational tool.
+
+### Reliability
+
+- Chronological split, serialised artifacts and stored evaluation JSON make results reproducible from the same data snapshot.
+- Limitations are documented in the Methodology tab and README rather than hidden.
+- CI runs the project checks; Docker/Render provides a reproducible deployment path.
+
+## Results
+
+- **Best binary model:** `lr_strong_reg_binary` — **F1 0.70**, **accuracy 56.9%** on the temporal test set; `lr_binary` 0.69 / 56.2%; `xgb_binary` 0.67 / 56.5%.
+- **Full comparison:** 12 models across Logistic Regression, Random Forest and XGBoost with binary and multiclass targets, evaluated on the same temporal split.
+- **Live demo:** interactive Dash dashboard on Render covering price, indicators, macro context, backtest, simulation, metrics and risk.
+- **Honest read:** accuracy near 57% is a small directional edge over a coin flip, not a guaranteed trading strategy; backtest results depend on assumptions shown in the app.
+
+## Lessons Learned
+
+- **Respect time order.** The temporal split is the difference between a believable evaluation and a misleading one.
+- **Complexity does not guarantee performance.** Regularised Logistic Regression outperformed deeper Random Forest and XGBoost variants on this feature set.
+- **Show the base rate next to the metric.** Communicating 56.9% clearly prevents users from over-trusting the model.
+- **Team roles need shared artifacts.** Serialized models and a single evaluation JSON kept the team aligned across notebooks and the dashboard.
+
+## Future Work
+
+- Add walk-forward validation and transaction-cost assumptions to the backtest.
+- Expand with macro release calendars and sentiment data, testing whether they add edge after costs.
+- Add automated tests for feature generation and evaluation reproducibility in CI.
+- Document a model card with intended use, failure modes and non-advice disclaimer.

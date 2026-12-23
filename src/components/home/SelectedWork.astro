@@ -19,8 +19,10 @@ function slugOf(id: string): string {
 }
 
 const flowMap: Record<string, string[]> = {
+  asesoria: ['Question', 'Rewrite', 'Retrieve', 'LLM', 'Cited answer'],
+  datascope: ['Sources', 'ETL', 'DuckDB', 'dbt marts', 'Dashboard'],
   case: ['Input', 'Prompt', 'LLM', 'Validate', 'Decide'],
-  'sky-cast': ['AEMET', 'Ingest', 'Store', 'API', 'Dashboard'],
+  'sky-cast': ['Route', 'Waypoints', 'Weather+alerts', 'Provenance', 'Penalties'],
   'raspal-scraper': ['URL', 'Scrape', 'Extract', 'Validate', 'JSON'],
   'dash-logistics': ['Sources', 'ETL', 'Model', 'KPIs', 'Dashboard'],
 };
@@ -29,9 +31,6 @@ const flowMap: Record<string, string[]> = {
 <section class="selected-work" aria-labelledby="selected-heading">
   <div class="section-head">
     <h2 id="selected-heading" class="heading">{t.home.selectedWork}</h2>
-    <a href={locale === 'es' ? '/es/projects' : '/projects'} class="view-all">
-      {t.home.viewAll}
-    </a>
   </div>
   <div class="grid">
     {sorted.map((project) => {
@@ -49,8 +48,11 @@ const flowMap: Record<string, string[]> = {
           )}
           <div class="card-content">
             <div class="card-header">
-              <span class="category">{project.data.category}</span>
-              <span class="status">{project.data.status}</span>
+              <span class="category">{project.data.category && t.projects.categories[project.data.category]}</span>
+              <span class="status">{t.projects.status[project.data.status]}</span>
+              {project.data.links.demo && (
+                <span class="live-pill">{t.projects.liveDemo}</span>
+              )}
             </div>
             {flowMap[slug] && (
               <div class="card-flow">
@@ -89,16 +91,6 @@ const flowMap: Record<string, string[]> = {
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--text-primary);
-  }
-  .view-all {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .view-all:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
   }
   .grid {
     display: grid;
@@ -194,6 +186,18 @@ const flowMap: Record<string, string[]> = {
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+  .live-pill {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
   .card-flow {
     margin: 2px 0;

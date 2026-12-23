@@ -2,7 +2,7 @@
 title: "RASPAL Scraper"
 description: "Web scraping with local AI extraction. URL in, structured JSON out. No API keys. No data leaving your machine."
 featured: false
-order: 5
+order: 9
 category: "AI/ML"
 date: 2026-06-19
 status: "development"
@@ -21,6 +21,10 @@ tech:
   - name: "Pydantic"
 links:
   github: "https://github.com/juandelaf1/RASPAL_SCRAPER"
+  docs: "https://juandelaf1.github.io/RASPAL_SCRAPER/"
+demo:
+  command: "docker compose up -d\ndocker compose run --rm raspal raspal demo"
+  note: "Documentation site: juandelaf1.github.io/RASPAL_SCRAPER · PyPI package `raspal` 0.6.1. The demo runs locally through Docker Compose with Ollama (local LLM, no API keys); there is no hosted interactive demo. Scrape only sites you are allowed to access — robots.txt and sensitive-domain pre-flight checks are built in."
 ---
 
 import Architecture from '../../../components/projects/Architecture.astro';

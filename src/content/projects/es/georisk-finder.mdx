@@ -2,127 +2,124 @@
 title: "GeoRisk Finder"
 description: "Plataforma de inteligencia geoespacial para evaluación de riesgo climático compuesto con rejillas H3, datos multihazard y clustering no supervisado."
 featured: false
-order: 5
+order: 7
 category: "Climate"
 date: 2026-04-15
 status: "development"
+image: "/images/projects/georisk-grid.jpg"
 metrics:
-  - value: "1.1M+"
-    label: "eventos históricos ingeridos"
-  - value: "4"
-    label: "perfiles de riesgo macro"
-  - value: "H3"
-    label: "rejilla hexagonal global"
+  - value: "41.162 celdas"
+    label: "features de rejilla H3 resolución 3 con etiquetas K-Means (verificado 2026-11-08)"
+  - value: "~1,16M filas"
+    label: "catálogos limpios USGS, IBTrACS, España y volcanes en data/processed"
+  - value: "4 clusters + DBSCAN"
+    label: "PCA 85% varianza; perfiles descriptivos, no predicción supervisada"
+  - value: "3 escenarios"
+    label: "BCR Conservador/Base/Optimista de un modelo Excel, no pérdidas observadas"
 tech:
   - name: "Python"
+  - name: "Pandas"
   - name: "Scikit-Learn"
-  - name: "Streamlit"
   - name: "Uber H3"
+  - name: "Streamlit"
+  - name: "Plotly"
+  - name: "MLflow"
 links:
   github: "https://github.com/juandelaf1/GeoRisk_Finder"
+demo:
+  command: "python -m venv venv && pip install -r requirements.txt\nstreamlit run streamlit_app/main.py"
+  note: "Sin despliegue alojado: es un proyecto colaborativo académico/de demostración. La app Streamlit se ejecuta en local sobre artefactos procesados (`data/processed`). Las cifras financieras de BCR salen de un modelo Excel de escenarios, no de pérdidas observadas; las afirmaciones previas de 130M de eventos o 180 tests eran erróneas y no se usan."
+  images:
+    - src: "/images/projects/georisk-grid.jpg"
+      alt: "Mapa global de la rejilla H3 resolución 3 usado por GeoRisk Finder"
+      caption: "Celdas globales H3 resolución 3: 41.162 filas de rejilla en el dataset procesado."
+    - src: "/images/projects/georisk-clusters.jpg"
+      alt: "Clusters K-Means proyectados en PCA 2D para los perfiles de riesgo de GeoRisk Finder"
+      caption: "Perfiles de riesgo K-Means proyectados sobre los dos primeros componentes PCA (85% de varianza retenida)."
 ---
 
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Contexto
 
-Los desastres naturales globales generan pérdidas que superan los 300 mil millones de dólares anuales. Los modelos tradicionales evalúan los riesgos (terremotos, huracanes, erupciones) de forma aislada, ignorando las **zonas de riesgo compuesto** donde múltiples amenazas coinciden en tiempo y espacio. Esto crea una exposición significativa de subvaluación para aseguradoras, gobiernos e inversores.
+Los desastres naturales globales generan pérdidas superiores a 300.000 millones de dólares anuales. Los modelos tradicionales evalúan las amenazas (terremotos, huracanes, erupciones) de forma aislada, ignorando las **zonas de riesgo compuesto** donde múltiples amenazas coinciden en tiempo y espacio. GeoRisk Finder aborda esa brecha combinando aprendizaje no supervisado con una rejilla hexagonal global (Uber H3) para procesar catálogos históricos, categorizar celdas en perfiles de riesgo y explorar el ROI de Sistemas de Alerta Temprana mediante un modelo de escenarios.
 
-GeoRisk Finder aborda esta brecha combinando aprendizaje no supervisado con una rejilla hexagonal espacial global (Uber H3) para procesar catálogos históricos de peligros y categorizar cualquier celda del planeta en perfiles de riesgo con análisis de ROI para Sistemas de Alerta Temprana.
+El proyecto es una demostración colaborativa académica/de investigación de un equipo de seis personas de Data Science & BI: María Isabel (Product Owner e Impacto de Negocio), Joel (Scrum Master e Ingeniería Espacial/H3), David (Seismic Hazard Lead y ML), Vanessa (Atmospheric Hazards Lead y Globo 3D), Juan (Data Pipeline Architect y Preprocessing Lead) y Anas (Clustering y Estabilidad de Modelos). No es un producto en producción.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "USGS", sub: "sísmica M≥4.5" },
+    { label: "IBTrACS", sub: "ciclones" },
+    { label: "IGN", sub: "catálogo España" },
+    { label: "Volcanes", sub: "NOAA/NCEI" },
+    { label: "H3 + PCA", sub: "41.162 celdas · 85% var" },
+    { label: "K-Means + DBSCAN", sub: "4 perfiles + outliers" },
+    { label: "Streamlit", sub: "dashboard de escenarios" },
+  ],
+]} />
 
 ## Desafíos
 
-- **Integración multihazard**: Combinar datos sísmicos del USGS, registros de ciclones de NOAA/IBTrACS y catálogos históricos del IGN en una rejilla unificada
-- **Discretización espacial**: Discretización global homogénea mediante H3 Res 3 (~12.500 celdas, ~12.300 km² cada una)
-- **Reducción de dimensionalidad**: Preservar el 85% de la varianza con PCA antes del clustering
-- **Clasificación de riesgo**: K-Means (4 perfiles de riesgo macro) + DBSCAN (detección de valores atípicos extremos)
-- **Traducción financiera**: Traducir puntuaciones de riesgo físico a ROI en escala de dólares para decisiones de inversión
+- **Integración multiamenaza.** Combinar datos sísmicos USGS, ciclones NOAA/IBTrACS, catálogos IGN de España y volcanes NOAA/NCEI en formatos unificados con unidades, periodos e indicadores de calidad distintos.
+- **Discretización espacial.** Discretización global homogénea mediante rejilla hexagonal Uber H3 resolución 3; la tabla de features procesada contiene 41.162 celdas.
+- **Reducción de dimensionalidad.** Retener el 85% de varianza con PCA antes del clustering.
+- **Clasificación de riesgo.** K-Means (4 perfiles macro) más DBSCAN para celdas atípicas extremas; no existe una verdad fundamental multiamenaza globalmente consistente, así que los perfiles son descriptivos.
+- **Traducción financiera.** Convertir puntuaciones de riesgo físico en ROI de escenarios para inversión en alerta temprana sin presentar salidas de modelo como pérdidas observadas.
 
 ## Solución
 
-### Arquitectura
-
-El sistema procesa datos a través de un pipeline multietapa: fuentes externas → ingestión y limpieza → características de la rejilla → clustering con ML → producto (dashboard Streamlit multipágina).
-
-### Componentes clave
-
-- **Grid Engine**: Rejilla hexagonal Uber H3 Res 3 que cubre todo el planeta
-- **Ingestión multihazard**: USGS (eventos sísmicos M≥4.5, 1900–2026), IBTrACS/NOAA (ciclones), IGN (catálogo histórico nacional)
-- **Ingeniería de características**: PCA (85% de varianza retenida) + extracción de características de la rejilla
-- **Clustering**: K-Means (4 perfiles de riesgo) + DBSCAN (detección de celdas extremas)
-- **Módulo financiero**: Cálculo de ROI para el despliegue de un Sistema de Alerta Temprana frente al costo de reconstrucción
-- **Dashboard Streamlit**: Simulación interactiva de escenarios (Conservador, Base, Optimista) con Ratio Beneficio-Costo
-
-### Fuentes de datos
-
-| Fuente | Tipo | Cobertura |
-|--------|------|-----------|
-| USGS API | Eventos sísmicos M≥4.5 | 1900–2026, global |
-| IBTrACS/NOAA | Registros de ciclones | Datos globales de huracanes/trayectorias |
-| IGN Histórico | Catálogo nacional | Datos históricos específicos del país |
-
-### Etapas del pipeline
-
-1. **Ingestión de datos**: Ingestión de CSV en bruto desde APIs externas, normalización a un formato unificado
-2. **Asignación a la rejilla**: Asignar cada evento a una celda H3 en resolución 3
-3. **Ingeniería de características**: Características espaciales (centroide de la celda, vecinos, área), características temporales (fecha, temporada) y severidad del evento
-4. **Reducción de dimensionalidad**: PCA para retener el 85% de varianza, reduciendo el espacio de características mientras se preservan los patrones estructurales
-5. **Clustering**: K-Means (4 perfiles de riesgo) + DBSCAN (detectar valores atípicos extremos)
-6. **Impacto financiero**: Módulo de cálculo de ROI que combina puntuaciones de riesgo físico con costos de reconstrucción y valores de interrupción del negocio
+- **Grid Engine:** rejilla hexagonal global Uber H3 resolución 3 con features espaciales y temporales (centroide, vecinos, área, fecha, temporada, severidad).
+- **Ingestión multiamenaza:** USGS (eventos sísmicos M≥4.5, 1900–2026), IBTrACS/NOAA (ciclones), IGN (catálogo regional de España) y volcanes NOAA/NCEI, limpiados a catálogos CSV/Parquet unificados.
+- **Ingeniería y reducción de features:** features espaciales/temporales y PCA reteniendo el 85% de varianza.
+- **Clustering:** K-Means con 4 perfiles de riesgo y detección de celdas extremas con DBSCAN, trackeado con MLflow.
+- **Módulo financiero:** simulación de escenarios (Conservador, Base, Optimista) con Ratio Beneficio-Coste del modelo `Modelo_Catastrofes_Alerta_Temprana.xlsx`.
+- **Dashboard:** app Streamlit multipágina (`st.navigation`) con mapa global, modelo financiero, panel de aseguradora y ayuda humanitaria.
 
 ## Implementación
 
-La decisión arquitectónica más significativa fue usar una rejilla hexagonal (H3) en lugar de rejillas cuadradas tradicionales. Esto asegura una cobertura homogénea y elimina efectos de borde en los límites de las zonas. La discretización de 12.500 celdas proporciona una granularidad suficiente para análisis a nivel de ciudad manteniendo la eficiencia computacional.
+```bash
+python -m venv venv
+pip install -r requirements.txt
+streamlit run streamlit_app/main.py
+pytest tests/ -v
+```
 
-La reducción PCA del conjunto original de características al subespacio del 85% de varianza fue crítica para hacer que el clustering con K-Means fuera viable a escala sin perder las características que señalan el riesgo.
-
-La capa de traducción financiera fue la más compleja de validar. Realizamos un benchmark contra datos de costos de reconstrucción de fuentes de la industria de seguros y ajustamos el cálculo del ROI para tener en cuenta las variaciones regionales en los costos de mano de obra y materiales.
+- **Stack:** Python 3.10+, Pandas, scikit-learn, Uber H3, Streamlit, Plotly y MLflow (`mlflow ui`); suite pytest en `tests/` (datos, preprocesado, clustering, visualización, API, tracking MLflow).
+- **Artefactos:** features de rejilla y etiquetas de cluster procesadas (41.162 filas), catálogos limpios, pipelines entrenados (`pipeline_riesgo.joblib`), figuras y modelos registrados.
+- **Volúmenes verificados (E4, 2026-11-08):** USGS 308.977 filas; ciclones 646.984; España 203.211; volcanes 278; 4 casos de estudio — alrededor de 1,16M de filas en catálogos limpios. Cifras mayores citadas antes (130M/79M/46M eventos, 4,5M celdas) no se verifican en los artefactos procesados.
+- **Colaboración:** notebooks, módulos fuente, tests y dashboard fueron desarrollados por el equipo de seis personas; licencia académica/demo.
 
 ### Compromisos
 
-El pipeline usa ingestión de CSV por lotes en lugar de APIs de streaming para cada fuente. Esto mantiene el flujo de investigación reproducible y compatible con uso sin conexión, a costa de la frescura en feeds de eventos en vivo.
+- **Ingesta CSV por lotes frente a APIs en streaming.** Mantiene el flujo de investigación reproducible y offline a costa de frescura en feeds en vivo.
+- **Clustering no supervisado frente a etiquetas supervisadas.** No existe verdad etiquetada multiamenaza globalmente consistente; los perfiles describen estructura en lugar de predecir probabilidad.
+- **Modelo Excel de escenarios frente a pérdidas observadas.** Las cifras de BCR son salidas de escenario con supuestos explícitos, no mediciones empíricas de pérdidas.
 
-Se prefirió el clustering a las etiquetas de riesgo supervisadas porque no existe una verdad fundamental multihazard globalmente consistente. El compromiso es que los perfiles son descriptivos en lugar de predictivos.
+### Fiabilidad
 
-## Confiabilidad
-
-Existen pruebas de cobertura para las etapas de ingestión, asignación a la rejilla, ingeniería de características y clustering. El CI ejecuta la suite en cada push. Las verificaciones extremo a extremo validan el pipeline completo desde los archivos fuente hasta la salida del dashboard con fuentes de datos simuladas.
+- Los tests cubren carga de datos, preprocesado, clustering, visualización, API y tracking MLflow, y CI ejecuta la suite.
+- Los artefactos procesados son reproducibles desde notebooks/scripts, y las notas de verificación de datos señalan qué cifras están verificadas frente a afirmaciones previas no verificadas.
+- El dashboard expone parámetros de forma progresiva y etiqueta las salidas financieras como resultados de escenario.
 
 ## Resultados
 
-- **~1.1 millón** de eventos históricos de peligros ingeridos y categorizados a través de los catálogos USGS, IBTrACS e IGN
-- **4 perfiles de riesgo macro** (con detección DBSCAN de valores atípicos extremos)
-- **3 simulaciones de escenarios** (Conservador, Base, Optimista) con cálculo de Ratio Beneficio-Costo
-- **Cobertura global** mediante la rejilla Uber H3 — cualquier punto del planeta puede ser categorizado
-- **Soporte de Docker** para ejecuciones locales reproducibles
-
-> Nota: borradores anteriores del portafolio listaban "más de 130 millones de eventos" y "180 pruebas". Esas cifras eran incorrectas (los tamaños de archivo en MB se leyeron erróneamente como número de filas; el número de pruebas estaba sobreestimado). Los números anteriores reflejan los catálogos y la suite reales.
+- **41.162 celdas H3 resolución 3** con features de rejilla y etiquetas de cluster; **~1,16M filas limpias** (USGS 308.977; ciclones 646.984; España 203.211; volcanes 278).
+- **4 perfiles de riesgo macro** con detección de outliers DBSCAN y PCA reteniendo el 85% de varianza.
+- **3 simulaciones de escenario** (Conservador, Base, Optimista) con BCR del modelo de escenarios — no pérdidas observadas.
+- **Cobertura global** vía Uber H3 y dashboard Streamlit multipágina interactivo.
+- **Corrección honesta:** borradores previos del portfolio citaban «más de 130 millones de eventos» y «180 tests»; eran erróneos (tamaños de archivo en MB leídos como filas, recuento de tests sobrestimado) y aquí se sustituyen por cifras verificadas.
 
 ## Lecciones aprendidas
 
-1. **La rejilla hexagonal elimina artefactos de borde** que las rejillas cuadradas introducen en los extremos de las zonas. La resolución 3 de H3 equilibró granularidad y costo computacional.
-2. **El PCA antes del clustering es esencial** con este número de características. Sin reducción de dimensionalidad, el entrenamiento de K-Means excedía los límites de tiempo aceptables.
-3. **La validación del modelo financiero requiere datos de la industria** que no están fácilmente disponibles. Se usaron supuestos conservadores para las dimensiones faltantes.
-4. **La usabilidad del dashboard Streamlit depende de la divulgación progresiva.** Ocultar parámetros avanzados detrás de secciones expandibles mantiene la interfaz accesible.
-5. **La integración multihazard requiere una normalización cuidadosa.** Cada fuente tiene unidades, rangos de tiempo e indicadores de calidad diferentes.
+1. **Las rejillas hexagonales eliminan artefactos de borde** que las cuadradas introducen; H3 resolución 3 equilibró granularidad y coste.
+2. **PCA antes del clustering es esencial** con este número de features; sin reducción, el entrenamiento K-Means excedía límites de tiempo aceptables.
+3. **Los resultados financieros necesitan procedencia clara.** El BCR sale de un modelo Excel de escenarios; llamarlo impacto observado sobrestimaría lo que los datos soportan.
+4. **Verifica las afirmaciones contra artefactos.** El error de 130M eventos vino de leer tamaños de archivo en MB como filas; los checks a nivel de artefacto lo detectaron.
+5. **La revelación progresiva hace usables los dashboards.** Ocultar parámetros avanzados tras secciones expandibles mantuvo accesible la UI Streamlit.
 
 ## Trabajo futuro
 
-- Modelos de machine learning para predicción de probabilidad de riesgo usando patrones históricos
-- Integración con fuentes de datos globales adicionales (World Bank, GDACS)
-- Proyectos/portafolios multitenant para despliegue empresarial
-- Push de alertas via WebSocket para celdas monitoreadas
-
-## Diagrama de arquitectura
-
-<ArchitectureFlow stages={[
-  [{ label: "USGS", sub: "Seismic M≥4.5" },
-   { label: "IBTrACS", sub: "Cyclones" },
-   { label: "IGN", sub: "Historical catalog" }],
-  [{ label: "Ingest", sub: "CSV normalize" },
-   { label: "Grid H3", sub: "Resolution 3" },
-   { label: "Features", sub: "PCA 85% var" }],
-  [{ label: "Clustering", sub: "K-Means + DBSCAN" },
-   { label: "Financial", sub: "ROI calculator" }],
-  [{ label: "Dashboard", sub: "Streamlit SPA" }],
-]} />
+- Modelos supervisados de probabilidad de riesgo cuando exista un target etiquetado consistente.
+- Integración de fuentes globales adicionales (World Bank, GDACS) con metadatos de frescura.
+- Workspaces multitenant para despliegue institucional.
+- Alertas WebSocket para celdas monitoreadas.

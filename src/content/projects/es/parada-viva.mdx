@@ -1,24 +1,114 @@
 ---
-title: "Parada-Viva"
-description: "Rural Commerce Network for Conscious Travelers"
+title: "Parada Viva"
+description: "Concepto de red de comercio rural para viajeros vanlife — backend revivido con contratos de salud y alcance honesto."
 featured: false
-order: 106
-category: "Analytics"
+order: 18
+category: "Decision"
 date: 2026-11-10
 status: "development"
+image: "/images/projects/parada-viva-banner.jpg"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-10"
-    label: "last pushed (GitHub)"
+  - value: "Backend revivido"
+    label: "base Node.js + Express + TypeScript + Prisma; no es un MVP operativo"
+  - value: "Contratos de salud"
+    label: "`/api/health`, `/api/ready`, `contract_version` y stub OpenAPI"
+  - value: "Base de seguridad"
+    label: "CORS configurable, cabeceras de seguridad, HSTS opcional, validación Zod, rate limiting"
+  - value: "Sin datos reales"
+    label: "sin partners, frontend, auth ni pagos implementados todavía"
 tech:
+  - name: "Node.js"
+  - name: "Express"
   - name: "TypeScript"
+  - name: "Prisma"
+  - name: "Zod"
+  - name: "SQLite"
 links:
   github: "https://github.com/juandelaf1/Parada-Viva"
+demo:
+  command: "cd backend && npm install && cp .env.example .env && npm run dev\n# GET /api/health · GET /api/ready"
+  note: "Sin demo alojada: es un repositorio en fase de concepto con un backend revivido, sin partners ni datos reales. El README prohíbe explícitamente afirmar despliegue, cobertura operativa o disponibilidad de producción. La captura es el banner del proyecto en el repositorio."
+  images:
+    - src: "/images/projects/parada-viva-banner.jpg"
+      alt: "Banner de Parada Viva — red de comercio rural para viajeros conscientes"
+      caption: "Parada Viva: intercambio simple entre comercios rurales y viajeros en autocaravana/vanlife."
 ---
 
-## Parada-Viva
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Rural Commerce Network for Conscious Travelers
+## Contexto
 
-Source repository: https://github.com/juandelaf1/Parada-Viva
+Parada Viva es un concepto de red colaborativa que conecta comercios y servicios rurales con viajeros (autocaravana/vanlife) mediante intercambios simples y acuerdos comerciales claros: descubrimiento en mapa, check-in (p. ej., QR), valoraciones y una vía ligera de reputación/suscripción. El despliegue propuesto empieza en el interior de Asturias y se amplía después.
+
+El proyecto está en fase de **concepto y base técnica**. El repositorio contiene un backend Node.js + Express + TypeScript + Prisma revivido con contratos operativos mínimos y documentación; la visión de producto es backlog, no funcionalidades implementadas. No se afirma disponer de partners, datos reales, cobertura geográfica operativa, frontend, autenticación ni pagos.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Viajero + comercio", sub: "flujo futuro de descubrimiento" },
+    { label: "API Express + TS", sub: "validación Zod · CORS" },
+    { label: "Capa Prisma", sub: "SQLite dev · PostgreSQL objetivo" },
+    { label: "Base operativa", sub: "health · ready · contract_version" },
+    { label: "Docs", sub: "notas de contrato · stub OpenAPI" },
+  ],
+]} />
+
+## Desafíos
+
+- **Encuadre honesto del concepto.** Es fácil presentar una visión como producto; el repositorio debe declarar qué existe (base backend) frente a qué está planificado (mapas, check-in, valoraciones, pagos).
+- **Decisiones de producto antes que datos.** Autenticación y PII, privacidad/ofuscación de zonas, modelo de datos real, pruebas y despliegue son decisiones abiertas que necesitan respuesta explícita antes de recoger datos de viajeros o comercios.
+- **Base operativa sin sobreafirmar.** Cabeceras de seguridad básicas y probes no sustituyen gestión de secretos, TLS, auditoría central ni controles completos de producción.
+- **Dependencia de partners.** Comercios y municipios rurales deben aceptar participar; sin ellos no hay oferta ni cobertura geográfica que afirmar.
+
+## Solución
+
+- **Base backend:** Node.js + Express + TypeScript con Prisma en `backend/`, SQLite local según configuración y PostgreSQL/Supabase como objetivo a verificar antes de afirmar que funciona.
+- **Contratos operativos:** `/api/health`, `/api/ready`, campo `contract_version` en respuestas, CORS configurable, cabeceras de seguridad con HSTS opcional, validación Zod y rate limiting.
+- **Documentación:** `docs/CONTRACT_NOTES.md` y `docs/openapi-stub.yaml` describen la API prevista y las fronteras del contrato.
+- **Hoja de ruta separada de la implementación:** el README lista la visión (mapa + check-in QR + valoraciones, piloto en Asturias → reputación/suscripción → expansión) en un backlog marcado como pendiente.
+
+## Implementación
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # configurar DATABASE_URL / CORS_ORIGINS / HSTS
+npm run dev
+# Health: GET /api/health · Ready: GET /api/ready
+```
+
+- **Stack presente:** Node.js, Express, TypeScript, Prisma, Zod; SQLite en desarrollo local.
+- **Capas planificadas:** frontend/PWA, mapas, autenticación y pagos son objetivos/planeados en parte y no se asumen implementados.
+- **Nota de estado del repositorio:** el README incluye un bloque explícito de estado verificado que indica que el backend está revivido, no es un MVP operativo.
+
+### Compromisos
+
+- **Base primero frente a construir en amplio.** Revivir el backend con contratos y probes de salud creó un punto de partida estable sin fingir que el producto está terminado.
+- **SQLite dev frente a aprovisionar base de producción ahora.** Mantiene simple el arranque mientras el modelo de datos está por decidir; PostgreSQL/Supabase sigue siendo objetivo a verificar.
+- **Documentar supuestos frente a defaults silenciosos.** Exigir configuración `.env` para CORS, base de datos y HSTS evita defaults inseguros accidentales al desplegar.
+
+### Fiabilidad
+
+- Endpoints de liveness y readiness más `contract_version` hacen el servicio inspeccionable desde el día uno.
+- La validación Zod y el rate limiting protegen la superficie mínima de API; las cabeceras de seguridad son configurables por entorno.
+- Las limitaciones están documentadas: sin gestión de secretos, terminación TLS, auditoría central ni controles completos de producción.
+
+## Resultados
+
+- **Base backend revivida** funcionando en local con Node.js, Express, TypeScript y Prisma.
+- **Contratos operativos mínimos** (`/api/health`, `/api/ready`, `contract_version`) y stub OpenAPI documentado.
+- **Frontera de producto clara:** backlog, limitaciones y decisiones pendientes (D8: auth/PII, privacidad, modelo de datos real, pruebas, despliegue) por escrito.
+- **Estado honesto:** sin partners, datos reales, despliegue ni métricas de producto afirmadas; es una base para un futuro piloto, no una red lanzada.
+
+## Lecciones aprendidas
+
+- **Escribir lo que no es cierto evita el drift.** Un bloque de estado verificado al inicio del README impide que lectores (y agentes) asuman funcionalidades inexistentes.
+- **Los contratos de salud son baratos y útiles.** Añadir `/api/health`, `/api/ready` y `contract_version` pronto da a cualquier futuro frontend un handshake estable.
+- **Las decisiones de producto son bloqueantes, no detalles.** Privacidad/ofuscación de zonas y manejo de PII deben decidirse antes de que datos reales de viajeros o comercios entren al sistema.
+- **Separar concepto de código.** Mantener la visión de despliegue en Asturias como backlog permite revisar la base actual por sus propios méritos.
+
+## Trabajo futuro
+
+- Decidir las preguntas D8 de producto: autenticación/PII, privacidad y ofuscación de ubicación, modelo de datos real, estrategia de pruebas y despliegue.
+- Validar el piloto con partners reales en el interior de Asturias antes de cualquier afirmación de expansión.
+- Construir el flujo mínimo del viajero (mapa, check-in QR, valoración) tras fronteras de features.
+- Añadir tests automatizados, CI y validación OpenAPI al backend antes de sumar features de frontend.

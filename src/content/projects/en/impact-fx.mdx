@@ -1,24 +1,118 @@
 ---
-title: "impact-fx"
-description: "impact-fx ? public project by Juan de la Fuente."
+title: "Impact FX"
+description: "NGO currency-impact simulator: estimates what a local partner really receives after FX and fees, with stress scenarios and LLM explanations."
 featured: false
-order: 100
-category: "Analytics"
+order: 16
+category: "AI/ML"
 date: 2026-11-13
 status: "development"
+image: "/images/projects/impact-fx-banner.png"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-13"
-    label: "last pushed (GitHub)"
+  - value: "46 tests · 64% cov"
+    label: "pytest suite with coverage and CI workflow"
+  - value: "10,000 EUR → KES"
+    label: "golden case: 1,444,200 KES base at 145 KES/EUR with a 40 EUR fee"
+  - value: "-3% → 1,400,874 KES"
+    label: "stress scenario: the local partner receives 43,326 KES less"
+  - value: "LLM + fallback"
+    label: "tool-calling agent (Groq/OpenAI-compatible) with deterministic fallback"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "Streamlit"
+  - name: "LLM Tool Calling"
+  - name: "Groq"
+  - name: "Docker"
+  - name: "Pytest"
 links:
   github: "https://github.com/juandelaf1/impact-fx"
+demo:
+  command: "docker compose up --build -d\n# API: http://localhost:3001 · UI: Streamlit frontend"
+  note: "No hosted deployment: run the reproducible Docker Compose demo (FastAPI backend + Streamlit frontend). The agent explains scenarios with explicit assumptions and traceability; if no LLM key is available it falls back to deterministic calculation and explanation. Figures are estimates, not financial advice."
+  images:
+    - src: "/images/projects/impact-fx-banner.png"
+      alt: "Impact FX banner — transparent simulation of currency impact on social-project transfers"
+      caption: "Impact FX: how much a local partner really receives after FX and fees."
 ---
 
-## impact-fx
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-impact-fx ? public project by Juan de la Fuente.
+## Context
 
-Source repository: https://github.com/juandelaf1/impact-fx
+When an NGO sends a grant in EUR to a local partner in Kenya, the advertised amount is not what arrives. Transfer fees, FX margins and rate movements reduce the funds actually received, and financial reports often show only the nominal transfer. Small exchange-rate shifts can quietly remove thousands of shillings from a project budget.
+
+Impact FX is an MVP AI agent that estimates how much a local partner really receives, compares exchange-rate scenarios and communicates the impact with traceability, explicit assumptions and clear limits. The golden case is intentionally simple so it can be verified by hand: 10,000 EUR to KES with a 40 EUR fee at 145 KES/EUR.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Inputs", sub: "amount · fee · FX rate" },
+    { label: "Deterministic engine", sub: "base + stress scenarios" },
+    { label: "Tool-calling agent", sub: "Groq / OpenAI-compatible" },
+    { label: "Traceability", sub: "assumptions · sources · limits" },
+    { label: "FastAPI + Streamlit", sub: "port 3001 · report UI" },
+  ],
+]} />
+
+## Challenges
+
+- **What "received" means.** Fees can be taken before or after conversion; the simulator must state assumptions explicitly instead of hiding them in a single number.
+- **LLM reliability.** An agent that explains financial impact must not invent rates or perform unchecked arithmetic; tools must compute and the LLM must narrate.
+- **Graceful degradation.** Without an LLM API key the product still has to work deterministically.
+- **Traceability for NGOs.** Every answer needs the inputs, assumptions and calculation steps behind it so it can be reviewed and shared with donors.
+- **Honest scope.** The tool is an estimation simulator, not a live FX trading or treasury system.
+
+## Solution
+
+- **Deterministic calculation core:** computes base amount after fees and conversion, plus stress scenarios (e.g., −3% exchange rate) with explicit deltas.
+- **LLM tool-calling agent:** orchestrated with Groq / OpenAI-compatible models; the model calls calculation tools and explains results in natural language, with a deterministic fallback when no key is configured.
+- **Backend:** FastAPI service (`uvicorn backend.src.main:app --reload --port 3001`) exposing the simulation and agent endpoints.
+- **Frontend:** Streamlit app (`streamlit run frontend/app.py`) that collects amount, currencies, fees and scenarios and renders the traceable breakdown.
+- **Golden cases:** checked-in cases act as the MVP source of truth; tests assert coherence between engine outputs and expected results.
+- **Reproducible demo:** Docker Compose starts backend and frontend together.
+
+## Implementation
+
+```bash
+docker compose up --build -d
+# or locally:
+uvicorn backend.src.main:app --reload --port 3001
+streamlit run frontend/app.py
+```
+
+- **Stack:** Python 3.11+, FastAPI, Streamlit, Groq/OpenAI-compatible tool calling, Docker, pytest with coverage, GitHub Actions CI.
+- **Golden case B1:** 10,000 EUR, fee 40 EUR, rate 145 KES/EUR → base 9,960 EUR × 145 = **1,444,200 KES**.
+- **Stress scenario:** a −3% rate (140.65 KES/EUR) yields **1,400,874 KES**, a **43,326 KES** reduction for the local partner.
+- **Quality gate:** 46 tests with 64% coverage.
+
+### Trade-offs
+
+- **Deterministic fallback over LLM-only.** The product stays usable and auditable without an API key; the LLM adds explanation, not arithmetic authority.
+- **Single-agent tool calling over multi-agent orchestration.** The scope is a focused estimation workflow; extra agents would add cost and complexity without improving the calculation.
+- **Explicit assumptions over convenience.** Users must provide fees and rates; the simulator does not hide uncertainty behind a default "market rate".
+
+### Reliability
+
+- Tools own all arithmetic; the LLM only calls tools and narrates, reducing hallucinated numbers.
+- Golden cases and 46 tests (64% coverage) verify calculations, scenarios and API behaviour in CI.
+- Assumption and provenance details are returned with results so an analyst can reproduce each figure.
+
+## Results
+
+- **Working MVP:** FastAPI + Streamlit + tool-calling agent with deterministic fallback, packaged with Docker Compose.
+- **Verified golden case:** 10,000 EUR → 1,444,200 KES at 145 KES/EUR after a 40 EUR fee; −3% stress → 1,400,874 KES (43,326 KES less for the partner).
+- **Quality:** 46 tests and 64% coverage in the CI workflow.
+- **Honest scope:** no hosted live demo or production users; figures are transparent estimates based on user-provided inputs.
+
+## Lessons Learned
+
+- **Separate calculation from narration.** Keeping arithmetic in tools and explanations in the LLM made answers both reliable and readable.
+- **A golden case is a great contract.** A hand-checkable example kept backend, frontend, agent and tests aligned.
+- **Fallbacks are part of the product.** Designing the no-LLM path from the start avoided a dependency on external quotas.
+- **Show the delta, not only the total.** Framing the stress case as "43,326 KES less for the local partner" makes the impact tangible for decision-makers.
+
+## Future Work
+
+- Add configurable fee structures (fixed, percentage, correspondent bank fees) and historical rate series.
+- Publish sample reports and a hosted demo with synthetic data.
+- Add download/export of traceable impact reports for donor reporting.
+- Expand currency coverage with validated rate sources and timestamped provenance.

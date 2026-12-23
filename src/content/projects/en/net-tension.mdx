@@ -1,119 +1,118 @@
 ---
 title: "NetTension"
 description: "EU telecom stress analysis with pre-registered hypotheses: traffic vs. revenue using CNMC/Eurostat (5/6 confirmed), processed in DuckDB."
-featured: true
-order: 4
+featured: false
+order: 6
 category: "Analytics"
 date: 2026-05-15
 status: "development"
-image: "/images/projects/net-tension-banner.png"
+image: "/images/projects/net-tension-banner.jpg"
 metrics:
-  - value: "DuckDB + Python"
-    label: "in-process analytics on public data"
-  - value: "41K+1.8M"
-    label: "CNMC/Eurostat records, 5/6 pre-registered hypotheses"
+  - value: "5/6"
+    label: "pre-registered hypotheses confirmed (with documented assumptions)"
+  - value: "41,937 + 1.8M"
+    label: "CNMC rows and Eurostat macro records processed"
+  - value: "+127% vs -0.4%"
+    label: "traffic CAGR vs revenue CAGR in the analyzed series"
+  - value: "DuckDB + Streamlit"
+    label: "in-process OLAP, versioned SQL checks, quality reports, interactive dashboard"
 tech:
   - name: "Python"
   - name: "Pandas"
   - name: "DuckDB"
-  - name: "Power BI"
+  - name: "SQL"
+  - name: "Streamlit"
+  - name: "Plotly"
   - name: "Docker"
+  - name: "GitHub Actions"
   - name: "CNMC Data"
 links:
   github: "https://github.com/juandelaf1/NetTension"
+demo:
+  command: "python -m src.pipeline.etl_pipeline && python -m src.pipeline.export_duckdb && streamlit run streamlit_app/app.py"
+  note: "No hosted deployment: the dashboard runs locally on the reproducible pipeline outputs. Screenshots below come from the Streamlit app built on processed CNMC/Eurostat data. Scenario-style interpretations are illustrative, not predictive."
+  images:
+    - src: "/images/projects/net-tension-01-overview.jpg"
+      alt: "NetTension Streamlit dashboard market overview with traffic and revenue trends"
+      caption: "Market overview: traffic and revenue evolution on the processed series."
+    - src: "/images/projects/net-tension-02-stress.jpg"
+      alt: "NetTension network stress view with divergence indicators"
+      caption: "Network stress view: traffic–revenue divergence indicators."
+    - src: "/images/projects/net-tension-03-europe.jpg"
+      alt: "NetTension European context view comparing countries"
+      caption: "European context: comparison of markets and macro indicators."
 ---
 
-import Architecture from '../../../components/projects/Architecture.astro';
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
+European telecommunications markets combine massive infrastructure investment with declining revenue per bit. Operators face a structural tension: traffic grows exponentially while revenue grows linearly or declines. This "scissors effect" threatens the sustainability of EU telecom networks.
+
+The business problem: regulators and operators need quantitative, traceable evidence of market stress to inform infrastructure policy and investment decisions. Without it, policy debates rest on anecdote rather than reproducible analysis.
+
 <ArchitectureFlow stages={[
   [
-    { label: "CNMC", sub: "41,937 rows" },
-    { label: "DuckDB", sub: "In-Process OLAP" },
-    { label: "Analysis", sub: "6 Hypotheses" },
-    { label: "Power BI", sub: "Interactive Viz" },
-    { label: "Findings", sub: "5/6 Confirmed" },
+    { label: "CNMC + Eurostat", sub: "public sources" },
+    { label: "ETL", sub: "Pandas · provenance" },
+    { label: "DuckDB", sub: "in-process OLAP" },
+    { label: "SQL + KPIs", sub: "versioned checks" },
+    { label: "Streamlit + reports", sub: "dashboard · quality" },
   ],
 ]} />
 
-European telecommunications markets are characterized by massive infrastructure investment paired with declining revenue per bit. Operators face a structural challenge: traffic grows exponentially while revenue grows linearly or declines. This phenomenon—the "scissors effect"—threatens the sustainability of EU telecom networks.
-
-The business problem: EU regulators and telecom operators need quantitative evidence of market stress to inform infrastructure policy, investment decisions, and regulatory frameworks. Without this analysis, policy decisions are based on anecdote rather than data.
-
 ## Challenges
 
-- **Multi-source data alignment**: Combining 41,937 rows of CNMC regulatory data with 1.8M+ Eurostat macroeconomic indicators across different granularities and time periods
-- **Hypothesis formulation**: Translating qualitative market knowledge into testable quantitative hypotheses
-- **Temporal analysis**: Traffic and revenue trends must be analyzed at matching time scales to identify divergence
-- **Regulatory context**: The analysis must be rigorous enough to inform policy discussions at the EU level
+- **Multi-source alignment.** Combining 41,937 rows of CNMC regulatory data with 1.8M+ Eurostat macroeconomic indicators across different granularities and periods.
+- **Pre-registered hypotheses.** Translating qualitative market knowledge into six testable hypotheses *before* looking at the results, to avoid confirmation bias and p-hacking.
+- **Temporal analysis.** Traffic and revenue series are reported on different cadences; divergence analysis requires careful alignment.
+- **Traceability.** Every KPI and chart should be reproducible from public data through versioned SQL, quality reports and exported artifacts.
+- **Honest interpretation.** Scenario-style outputs are illustrative, not market predictions.
 
 ## Solution
 
-### Architecture
-
-<Architecture title="Analytics Pipeline">
-<pre>
-CNMC (41,937 rows) ──┐
-                      ├──→ DuckDB Processing → Metrics → Hypothesis Testing → Power BI
-Eurostat (1.8M+)   ──┘                                     ↓
-                                                      6 Hypotheses
-                                                      (5 confirmed)
-</pre>
-</Architecture>
-
-### Pipeline
-
-1. **Data acquisition**: CNMC regulatory data (41,937 rows covering bandwidth, pricing, market share) and Eurostat macrodata (1.8M+ indicators across EU economies) are ingested into DuckDB.
-2. **Data transformation**: DuckDB processes the multi-source data in- process, aligning temporal granularities and joining on region-time keys.
-3. **Feature computation**: Key metrics are calculated: traffic CAGR, revenue CAGR, price per Mbps, Herfindahl-Hirschman Index for market concentration.
-4. **Statistical validation**: Six hypotheses on market dynamics are tested using regression analysis and time-series decomposition.
-5. **Visualization**: Power BI dashboard presents findings with interactive drill-down by country, operator, and time period.
-
-### Tech Stack
-
-- **Python** with Pandas for data transformation and analysis
-- **DuckDB** for in-process analytical processing of large datasets
-- **Power BI** for interactive visualization and stakeholder communication
-- **Docker** for reproducible analysis environment
+- **Data acquisition:** CNMC regulatory data and selected Eurostat macro indicators loaded with source metadata in `data/SOURCES.yaml`.
+- **ETL and storage:** Python/Pandas ETL into processed datasets and a DuckDB database (`data/processed/net_tension.duckdb`) for fast in-process analytics.
+- **KPI and hypothesis testing:** `sql/` holds versioned KPI and validation queries; results are exported to `reports/results/` and accompanied by JSON/Markdown quality reports.
+- **Visualization:** a Streamlit dashboard (`streamlit_app/`) with Plotly views for market overview, network stress, European context and strategy evolution.
+- **Quality and CI:** `src/quality/data_quality.py` produces explicit quality reports; GitHub Actions runs lint, YAML validation and tests (Python 3.11).
 
 ## Implementation
 
-The most impactful decision was using DuckDB instead of a traditional database. The 1.8M+ Eurostat indicators would have required significant infrastructure to load into PostgreSQL. DuckDB processed everything in-process with sub-second query times, eliminating the need for database provisioning.
+DuckDB was chosen over a traditional warehouse because 1.8M+ Eurostat indicators do not need a provisioned database for this analysis; DuckDB processes them in-process and keeps the project reproducible on a laptop. The trade-off is collaboration: the database lives on one machine instead of a shared cloud warehouse, which is acceptable for a one-person analytical project but would need revisiting for a team.
 
-The hypothesis-driven approach differentiated this project from exploratory analysis. Each of the six hypotheses was formulated before data collection began, preventing confirmation bias and ensuring statistical rigor. The one unconfirmed hypothesis (that market concentration correlates with higher prices) was as informative as the five confirmed ones—it showed that competition policy was working.
-
-The scissors effect analysis required careful alignment of traffic and revenue time series. Traffic data is reported quarterly by operators; revenue data is annual from regulatory filings. DuckDB's temporal join capabilities made this alignment straightforward.
+The hypothesis-driven approach differentiates NetTension from open-ended exploration. The single unconfirmed hypothesis (market concentration vs. higher prices) was as informative as the confirmed ones: it suggests competition dynamics are not producing the suspected price effect in the analyzed data.
 
 ### Trade-offs
 
-DuckDB was chosen over a cloud data warehouse (Snowflake, BigQuery) despite the latter being more conventional for multi-source analytical workloads. The project had no dedicated database budget or operations team — DuckDB's zero-infrastructure approach made the analysis feasible. However, this decision limits collaboration: the dataset lives on a single machine rather than being accessible to a team. For a one-person analytical project, this is acceptable. For a team environment, a cloud warehouse would be necessary.
-
-The analysis uses publicly available CNMC and Eurostat data rather than proprietary operator data. This means the findings reflect regulatory reporting rather than real-time operational metrics. The trade-off is between data accessibility and data freshness.
+- **Public regulatory data over proprietary telemetry.** Findings reflect reported regulatory series rather than real-time operational metrics: accessibility and reproducibility win over freshness.
+- **DuckDB over cloud warehouse.** Zero infrastructure and fast iteration over shared access and scale.
+- **Artifact-first evidence over hosted service.** The repository ships processed outputs, SQL, quality reports and a local dashboard rather than an always-on public endpoint.
 
 ### Reliability
 
-All statistical tests were pre-registered before data collection, including acceptance criteria. This prevents p-hacking and ensures that the results are reproducible. The complete analysis pipeline — from raw data ingestion to hypothesis testing — is containerized with Docker and can be re-run by anyone with access to the same public data sources.
-
-Source data integrity is verified at ingestion: row counts and schema checks confirm that the CNMC and Eurostat datasets match their published documentation before any analysis proceeds.
+- Row counts and schema checks run during ingestion and quality reporting so mismatches with source expectations surface before analysis.
+- Versioned SQL queries make KPI definitions auditable, and exported results can be diffed across runs.
+- The ETL image and Streamlit app are packaged for reproducible execution; CI validates tests and data configuration on every push.
 
 ## Results
 
-- **5 of 6 hypotheses confirmed** on EU telecom market dynamics. The sixth (market concentration vs pricing) was rejected — finding that competition policy is working.
-- **Scissors effect quantified**: traffic CAGR +127% vs revenue CAGR -0.4%. Calculated from CNMC regulatory filings and Eurostat data, covering 2018-2024.
-- **41,937 rows** of CNMC regulatory data and **1.8M+** Eurostat macroindicators processed through DuckDB in under 30 seconds total query time.
-- **Market concentration analysis** using Herfindahl-Hirschman Index across 27 EU member states.
-- **Global Gini coefficient: 0.974** demonstrating extreme attention concentration (from companion analysis on digital attention data).
+- **5 of 6 hypotheses confirmed** in the project analysis, with documented methodology and assumptions. The sixth (concentration vs. pricing) was not supported.
+- **Scissors effect quantified:** traffic CAGR **+127%** versus revenue CAGR **-0.4%** in the analyzed series, illustrating the pressure/compression dynamics.
+- **41,937 CNMC rows** and **1.8M+ Eurostat macro records** processed through DuckDB.
+- **Reproducible evidence:** processed datasets, versioned SQL, exported KPI tables, explicit quality reports and an interactive Streamlit dashboard with dashboard captures.
+- **Scope note:** scenario/simulation-style interpretations are illustrative, not predictive of market outcomes.
 
 ## Lessons Learned
 
-1. **Hypothesis-first analysis prevents wandering.** Each hypothesis had a pre-registered test and acceptance criteria. This kept the analysis focused and defensible.
-2. **DuckDB is underrated for analytical workloads.** Processing 1.8M+ rows on a laptop without infrastructure was transformative for iteration speed.
-3. **The unconfirmed hypothesis was the most valuable finding.** Knowing that market concentration does not predict pricing is actionable for regulators.
+1. **Hypothesis-first analysis prevents wandering.** Writing tests and acceptance criteria before analysis kept the work focused and defensible.
+2. **DuckDB is a strong fit for single-analyst OLAP.** Processing 1.8M+ rows locally removed infrastructure friction and made iteration fast.
+3. **The unconfirmed hypothesis was the most valuable finding.** Knowing that concentration did not predict higher prices is actionable for regulators.
+4. **Evidence artifacts make claims verifiable.** Exporting SQL results and quality reports turned "trust me" charts into inspectable outputs.
 
 ## Future Work
 
-- Real-time monitoring dashboard for EU telecom market indicators
-- Predictive model for operator financial stress based on traffic-revenue divergence
-- Expansion to include non-EU markets for comparative analysis
+- Add automated visual regression/capture checks for the Streamlit dashboard in CI.
+- Evaluate additional markets and macro sources with the same provenance rules.
+- Explore an operator financial-stress indicator once an independent observed target is available.
+- Package a shared read-only DuckDB/Parquet artifact for team review without requiring a full warehouse.

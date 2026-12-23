@@ -107,7 +107,7 @@ What comes next? What improvements are planned? What would be done with more res
 ### 8. Links
 
 - GitHub repository
-- Live demo (if applicable)
+- Live demo (if a demo is defined)
 - Documentation (if applicable)
 
 ---

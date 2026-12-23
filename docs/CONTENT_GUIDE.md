@@ -20,7 +20,7 @@ The portfolio is documentation. Not marketing copy. Not a personal blog. Enginee
 
 ### Good (engineering documentation tone)
 
-> "Built an ETL pipeline processing 50K records per minute from 5 API sources. Implemented data quality checks at each transformation stage. Deployed as a Docker container with CI/CD pipeline running 180 tests."
+> "Built an ETL pipeline processing 50K records per minute from 5 API sources. Implemented data quality checks at each transformation stage. Deployed as a Docker container with CI/CD pipeline running {N} tests."
 
 ### Bad (marketing/freelancer tone)
 

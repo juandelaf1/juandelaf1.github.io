@@ -14,16 +14,16 @@ Esto no es un paso de analista de negocio — es una restricción de ingeniería
 
 ## Cómo Funciona
 
-1. **Identificar la decisión.** No "necesitamos un dashboard" — sino "el coordinador logístico necesita elegir el transportista más barato el lunes por la mañana, y actualmente compara tres hojas de cálculo."
-2. **Identificar al actor.** Quién ve la salida? Qué ya sabe? Qué herramientas usa a diario?
-3. **Identificar el modo de fallo.** Qué pasa si los datos son incorrectos, obsoletos o están ausentes? El coste de una mala decisión es reversible?
-4. **Definir el contrato de salida.** Qué formato, frecuencia y precisión requiere la decisión?
+1. **Identificar la decisión.** No «necesitamos un dashboard» — sino «el coordinador logístico necesita elegir el transportista más barato el lunes por la mañana, y actualmente compara tres hojas de cálculo».
+2. **Identificar al actor.** ¿Quién ve la salida? ¿Qué ya sabe? ¿Qué herramientas usa a diario?
+3. **Identificar el modo de fallo.** ¿Qué pasa si los datos son incorrectos, obsoletos o están ausentes? ¿El coste de una mala decisión es reversible?
+4. **Definir el contrato de salida.** ¿Qué formato, frecuencia y precisión requiere la decisión?
 
 ## Evidencia
 
-- **SkyCast**: La decisión fue "los gestores de emergencias necesitan datos meteorológicos en tiempo real para emitir alertas" — no "queremos un dashboard del tiempo". Esto determinó el ciclo de ingesta de 15 minutos y los umbrales de alerta.
-- **RASPAL**: La decisión fue "los compradores necesitan precios actuales del mercado antes de fijar un precio" — no "queremos datos raspados". Esto determinó el formato de salida JSON y las garantías de frescura.
-- **DASH Logistics**: La decisión fue "los gerentes de operaciones necesitan comparar costes de transportistas antes del despacho del lunes" — no "queremos un dashboard logístico". Esto determinó la actualización semanal y la métrica de coste por envío.
+- **SkyCast**: EnRuta necesitaba penalizaciones de riesgo y coste por ruta para comparar rutas, no datos meteorológicos en bruto. Esa decisión definió dos contratos versionados (`skycast-route-weather/0.1` y `skycast-validate-observation/0.1`) que devuelven `hazard_level`, `duration_penalty_pct` y `co2_penalty_pct` con procedencia.
+- **RASPAL**: La decisión era «extraer datos estructurados de una página sin enviar contenido a APIs de terceros ni pagar por petición». Eso definió el pipeline con LLM local, los contratos de salida Pydantic v2 y la elección entre descarga estática, Playwright o stealth.
+- **DashLogistics**: La decisión era «los analistas de operaciones necesitan señales comparables de carriles, costes y confianza del dato antes de actuar». Eso definió etiquetas explícitas `observed / derived / estimated / legacy` e informes de readiness de Data Trust en lugar de números crudos en el dashboard.
 
 ## Cuándo Aplicar
 

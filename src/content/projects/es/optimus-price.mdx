@@ -1,119 +1,127 @@
 ---
 title: "OptimusPrice"
-description: "Gestión de ingresos hotelera impulsada por ML con recomendaciones de precios interpretables y disparadores de reentrenamiento automatizado."
+description: "Prototipo V1 congelado que predice precios hoteleros en 117.429 reservas: ElasticNet, R² 0,36 y autopsia honesta del feature engineering."
 featured: false
-order: 6
+order: 8
 category: "AI/ML"
 date: 2025-11-15
 status: "development"
-image: "/images/projects/optimus-price.png"
+image: "/images/projects/optimus-price-banner.jpg"
 metrics:
-  - value: "40+"
-    label: "características de demanda diseñadas"
-  - value: "Optuna"
-    label: "búsqueda de hiperparámetros"
+  - value: "R² 0,359 · MAPE 23,9%"
+    label: "campeón ElasticNet (alpha=0,024, l1_ratio=0,725) en test holdout; gap R² 0,004"
+  - value: "117.429 reservas"
+    label: "dataset histórico de Kaggle (Portugal); V1 congelada"
+  - value: "27 features raw"
+    label: "NoScaler; 19 features de ingeniería y 9 del INE empeoraron el error de test"
+  - value: "V2 en curso"
+    label: "ocupación/precios INE Baleares ingeridos, 10/10 tests V2; faltan precios hoteleros reales"
 tech:
   - name: "Python"
-  - name: "scikit-learn"
-  - name: "Optuna"
-  - name: "Streamlit"
   - name: "Pandas"
-  - name: "Docker"
+  - name: "scikit-learn"
+  - name: "ElasticNet"
+  - name: "Streamlit"
+  - name: "pytest"
 links:
   github: "https://github.com/juandelaf1/OptimusPrice"
+demo:
+  command: "python -m src.optimus_price.training\nstreamlit run app_streamlit/app_cliente.py"
+  note: "Sin despliegue alojado. La V1 está congelada y entrena/sirve solo sobre el dataset histórico de Kaggle; el dashboard Streamlit se ejecuta en local. La V2 (inteligencia de mercado con INE/Google Trends) tiene el dashboard rechazado y aún necesita precios hoteleros reales de Baleares, así que no se afirma demo de V2."
+  images:
+    - src: "/images/projects/optimus-benchmark-holdout.png"
+      alt: "Benchmark holdout de OptimusPrice V1 comparando modelos y scalers"
+      caption: "Benchmark holdout V1: ElasticNet con NoScaler supera a GradientBoosting y a las variantes con feature engineering."
+    - src: "/images/projects/optimus-correlation-matrix.png"
+      alt: "Matriz de correlación de las features de reserva de OptimusPrice V1"
+      caption: "Matriz de correlación de las features raw de reserva usadas por la línea base congelada V1."
 ---
 
-import Architecture from '../../../components/projects/Architecture.astro';
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Contexto
 
+Los prototipos de precios hoteleros suelen prometer gestión dinámica de ingresos pero esconden evaluaciones débiles tras gráficos vistosos. OptimusPrice partió de una pregunta de investigación concreta: cuánta señal contiene realmente un dataset público histórico de reservas hoteleras para predecir el precio y qué familia de modelos es defendible sobre él.
+
+El proyecto es un prototipo individual de investigación ML. **La V1 está congelada** (junio de 2026) sobre el dataset de Kaggle de 117.429 reservas de Portugal; la **V2 — inteligencia de mercado** está en curso con una estrategia multifuente INE/Google Trends. No hay cliente hotelero en producción ni se afirman resultados de revenue management o desintermediación de OTAs.
+
 <ArchitectureFlow stages={[
   [
-    { label: "Booking History", sub: "18 months data" },
-    { label: "Feature Engineering", sub: "Pandas, 40+ feats" },
-    { label: "Random Forest", sub: "scikit-learn + Optuna" },
-    { label: "Price API", sub: "FastAPI" },
-    { label: "Dashboard", sub: "Streamlit" },
+    { label: "Reservas Kaggle", sub: "117.429 filas · 27 features raw" },
+    { label: "Entrenamiento", sub: "ElasticNet + NoScaler" },
+    { label: "Evaluación holdout", sub: "R² · RMSE · MAE · MAPE · gap" },
+    { label: "Servicio de predicción", sub: "V1 + contexto V2 opcional" },
+    { label: "Streamlit", sub: "dashboard cliente local" },
   ],
 ]} />
 
-Los hoteles típicamente dependen de estrategias de precios manuales o de OTAs (Agencias de Viaje en Línea) de terceros que cobran comisiones del 15-30%. El precio manual es lento, reactivo y no puede procesar las señales de demanda complejas que determinan las tarifas óptimas de habitación. El precio dependiente de OTA cede el control — y el margen — a intermediarios.
-
-El problema de negocio: una cadena hotelera mediana con más de 50 propiedades necesita un motor de precios dinámicos que maximice el ingreso por habitación disponible (RevPAR) sin requerir un equipo dedicado de ciencia de datos para operarlo.
-
 ## Desafíos
 
-- **Escasez de datos**: Los datos históricos de reservas cubren solo 18 meses con vacíos estacionales significativos
-- **Ingeniería de características**: Las señales de demanda deben extraerse de patrones de reservas, precios de competidores, estacionalidad y eventos locales
-- **Interpretabilidad del modelo**: Los gerentes hoteleros necesitan entender y confiar en las recomendaciones de precios
-- **Inferencia en tiempo real**: Las recomendaciones de precio deben estar disponibles en menos de 2 segundos para uso en recepción
-- **Dependencia de comisiones**: Reducir la dependencia de OTA sin perder reservas requiere precisión en los precios
+- **Señal limitada del dataset.** Las reservas históricas de Kaggle solo contienen antelación, temporada y atributos de reserva; faltan muchos inductores de precio (tarifas de competidores, eventos, ocupación en vivo).
+- **Trampa de sobreajuste.** Los modelos complejos pueden memorizar precios de entrenamiento: GradientBoosting alcanzó R² de train 0,832 pero R² de test 0,135.
+- **Escepticismo ante feature engineering.** Añadir features suele «mejorar» un prototipo; aquí cada conjunto generado debía probarse con honestidad frente a la línea base raw.
+- **Desajuste geográfico.** Los datos de mercado INE Baleares cubren España, mientras el dataset congelado de Kaggle cubre Portugal; unirlos sin precios hoteleros reales españoles es inválido.
+- **Hueco de datos de la V2.** Los índices de ocupación y precio del INE (1998–2026) están descargados y parseados, pero los precios hoteleros reales de Baleares siguen pendientes; el primer dashboard V2 fue rechazado.
 
 ## Solución
 
-### Arquitectura
-
-<Architecture title="Pipeline de ML">
-<pre>
-Booking History → Feature Engineering → Random Forest → Price API → Streamlit
-Competitor     → (Pandas, 40+ feats)  → (scikit-learn)             → Manager UI
-Event Calendar                          ↑ Optuna HPO
-</pre>
-</Architecture>
-
-### Pipeline
-
-1. **Extracción de características**: Los datos históricos de reservas se procesan a través de un pipeline de Pandas que genera más de 40 características, incluyendo día de la semana, multiplicadores estacionales, proximidad a eventos locales, diferenciales de precios de competidores y patrones históricos de ocupación.
-2. **Entrenamiento del modelo**: Un regresor Random Forest predice el precio óptimo de habitación. Los hiperparámetros se ajustan usando Optuna con 200 ensayos, optimizando el error porcentual absoluto medio (MAPE).
-3. **Inferencia**: El modelo entrenado se ejecuta como un endpoint de FastAPI. Las características de entrada se calculan en tiempo real y el modelo devuelve un precio recomendado más el intervalo de confianza.
-4. **Dashboard**: Los gerentes hoteleros interactúan con un dashboard de Streamlit que muestra las recomendaciones de precios actuales, tendencias históricas y la confianza del modelo.
-
-### Stack tecnológico
-
-- **Python** con Pandas para ingeniería de características y transformación de datos
-- **scikit-learn** regresor Random Forest para predicción de precios
-- **Optuna** para optimización automatizada de hiperparámetros
-- **Streamlit** para el dashboard de gestión
-- **Docker** para despliegue en producción con CI/CD
+- **Línea base V1 congelada:** regresión ElasticNet (alpha=0,024, l1_ratio=0,725) con **NoScaler** sobre 27 features raw, elegida por comparación holdout frente a StandardScaler, RobustScaler y MinMaxScaler.
+- **Matriz de experimentos honesta:** comparó features raw vs. +19 features generadas vs. +9 del INE Baleares, y ElasticNet vs. GradientBoosting, midiendo el gap train/test de R².
+- **Código de entrenamiento y servicio:** `src/optimus_price/training.py` entrena la V1, `feature_builder.py` contiene la ruta de ingeniería no usada, `prediction_service.py` sirve V1 con contexto V2 opcional y `time_series_enricher.py` cubre descomposición estacional.
+- **Pipeline V2 (en curso):** `src/v2_pipeline/` implementa un modelo de mercado de 4 tablas (`market_index`, `price_bands`, `demand_signals`, `seasonality_index`), ingester INE, ingester Google Trends y proveedor de contexto de mercado con 10/10 tests V2 pasando.
+- **Dashboard local:** app cliente Streamlit (`app_streamlit/app_cliente.py`).
 
 ## Implementación
 
-La decisión de diseño crítica fue optar por Random Forest en lugar de deep learning. Aunque una red neuronal podría teóricamente capturar patrones más complejos, el Random Forest proporciona puntajes de importancia de características que los gerentes hoteleros pueden interpretar. Cuando el modelo dice "el precio debería aumentar un 15% los viernes de agosto", el gerente puede ver que la decisión está impulsada por la ocupación histórica (+40% de importancia) y el factor estacional (+25% de importancia).
+```bash
+git clone https://github.com/juandelaf1/OptimusPrice.git
+cd Optimus_Price_Final
+pip install -r requirements.txt
 
-La optimización bayesiana de Optuna fue esencial. El ajuste manual de hiperparámetros producía modelos con un MAPE en torno a 22%. Optuna redujo esto a 14.5% al encontrar la profundidad óptima de los árboles, el mínimo de muestras por hoja y las estrategias de muestreo de características.
+# Entrenar el modelo V1 congelado
+python -m src.optimus_price.training
 
-El dashboard de Streamlit incluye un indicador de confianza. Cuando el modelo es incierto (intervalo de predicción amplio), el dashboard muestra un rango en lugar de un número único. Esto previene la sobredependencia del modelo y mantiene al humano en el circuito.
+# Ejecutar el dashboard V1 local
+streamlit run app_streamlit/app_cliente.py
+```
+
+- **Stack:** Python 3.8+, Pandas, scikit-learn, Streamlit, pytest; licencia MIT.
+- **Estado de fuentes V2:** ocupación/precios INE Baleares descargados e ingesters completos; parser proxy de Google Trends completo; scraping de OTAs abandonado (JS SPA + anti-bot); dashboard V2 rechazado y pendiente de rehacer.
 
 ### Compromisos
 
-Se eligió Random Forest en lugar de gradient boosting (XGBoost, LightGBM) a pesar de que estos últimos suelen lograr mayor precisión en datos tabulares. El factor decisivo fue la interpretabilidad: los puntajes de importancia de características de Random Forest son más estables y fáciles de explicar a interesados no técnicos. En un contexto de negocio donde los gerentes hoteleros deben confiar en las recomendaciones del modelo y actuar en consecuencia, la interpretabilidad pesó más que una ganancia marginal en precisión.
+- **V1 congelada frente a tuning infinito.** Congelar la línea base con resultados negativos documentados evita sobreajustar el proceso de investigación a un dataset débil.
+- **ElasticNet lineal frente a GradientBoosting.** El booster se sobreajustó con fuerza (gap R² 0,697); ElasticNet tuvo un gap de 0,004 y es más fácil de explicar.
+- **NoScaler frente a escalar.** Los scalers probados no mejoraron el RMSE; mantener la ruta más simple redujo complejidad del pipeline.
+- **Features raw frente a generadas.** Las features generadas añadieron ruido (RMSE 31,95 vs. 31,48) y las del INE desajustaban geografía (RMSE 34,22), así que ambas quedaron fuera de la V1.
+- **V2 espera precios reales.** En lugar de forzar ocupación INE en un dataset portugués, la V2 espera observaciones reales de precios hoteleros de Baleares.
 
-El modelo usa datos históricos de reservas sin señales de demanda en tiempo real (p. ej., ritmo de reservas actual, tarifas en vivo de competidores). Incorporar datos de streaming mejoraría la precisión durante eventos de alta demanda, pero requiere integración con APIs de OTA y sistemas de gestión de propiedades — una inversión de ingeniería significativa que tiene sentido una vez que el modelo por lotes haya demostrado su valor.
+### Fiabilidad
 
-### Confiabilidad
-
-El modelo incluye disparadores de reentrenamiento automatizado. Cuando el error porcentual absoluto medio supera el 20% en las predicciones recientes, el pipeline desencadena un nuevo ciclo de entrenamiento con datos actualizados. Esto compensa cambios del mercado sin intervención manual.
-
-La validación de entrada rechaza características fuera de rango antes de que alcancen el modelo. Si la tasa de ocupación supera el 100% o el precio cae por debajo de un mínimo configurado, el sistema registra la anomalía y devuelve la última recomendación conocida en lugar de una predicción potencialmente incorrecta.
+- Las métricas holdout incluyen el gap train/test para que el sobreajuste sea visible por modelo; todas las comparaciones usan el mismo split.
+- Los artefactos V1 están congelados y son reproducibles con el comando de entrenamiento documentado.
+- Las limitaciones conocidas están en la documentación del repo (`docs/V2_REALITY_ASSESSMENT.md`, `docs/V2_DATA_MODEL_REDESIGN.md`, `docs/V2_SOURCE_STRATEGY.md`).
 
 ## Resultados
 
-- **Random Forest interpretable** con puntajes de importancia de características estables para la confianza de los interesados (elegido a propósito frente a boosters de mayor precisión).
-- **Búsqueda de hiperparámetros con Optuna** que redujo el ajuste manual; el pipeline reentrena cuando el MAPE en predicciones recientes supera el 20%.
-- **Simulación de backtesting** que proyectó una mejora neta de ingresos frente a una línea base de comisiones OTA. Esta es una **estimación modelada, no un resultado A/B medido** — el rendimiento real depende de las condiciones del mercado y la adopción.
-- **Evaluación hold-out** reportada en el README del repositorio con divisiones explícitas de entrenamiento/prueba; los puntajes históricos de los notebooks deben leerse en ese contexto (los experimentos de leakage y datos sintéticos están documentados en el historial del proyecto).
-
-> Nota: borradores anteriores del portafolio listaban "R² = 0.92" y "+30% de ingresos netos" como métricas principales. La línea base ElasticNet actual del repositorio reporta un R² mucho menor, y la cifra de +30% proviene de un multiplicador de backtesting hard-coded etiquetado como "potencial". Esas cifras fueron eliminadas de las tarjetas principales.
+- **Modelo campeón:** ElasticNet, **R² 0,3594**, **RMSE 31,48**, **MAE 24,22**, **MAPE 23,87%**, gap train/test R² 0,004 — sin sobreajuste.
+- **Scalers comparados:** NoScaler (RMSE 31,48) vs. StandardScaler (31,63), RobustScaler (31,68), MinMaxScaler (32,21).
+- **Autopsia de feature engineering:** 27 features raw (31,48) vs. +19 generadas (31,95, gap 0,213) vs. +9 INE Baleares (34,22, gap 0,306) — más features empeoraron el resultado.
+- **Ejemplo de sobreajuste:** GradientBoosting R² train 0,832 vs. R² test 0,135 (gap 0,697).
+- **Avance V2:** modelo de 4 tablas, ingesters INE y Google Trends y proveedor de contexto de mercado completos; **10/10 tests V2 pasando**; ingesta de datos reales pendiente; dashboard V2 rechazado.
+- **Alcance honesto:** la V1 es un prototipo de investigación con datos históricos de Kaggle y poder explicativo modesto; nada aquí es un producto validado de revenue management.
 
 ## Lecciones aprendidas
 
-1. **La interpretabilidad es una característica, no una limitación.** Los puntajes de importancia de características de Random Forest fueron citados por los gerentes hoteleros como la razón por la que confiaron en el sistema.
-2. **La optimización de hiperparámetros debería automatizarse.** El ajuste manual costó semanas de iteración. Optuna encontró un mejor modelo en 4 horas.
-3. **Los intervalos de confianza importan más que las predicciones puntuales.** A los gerentes hoteleros les resultó más útil saber cuándo el modelo era incierto que recibir un único número que podría ser erróneo.
+- **Los resultados negativos son resultados.** Documentar que el feature engineering y las features INE empeoraron el rendimiento generalizado es más útil que publicar un modelo inflado.
+- **Muestra siempre el gap train/test.** El R² de test de GradientBoosting aislado parecía aceptable; el gap expuso un sobreajuste severo.
+- **Comprueba la geografía antes de unir datos.** Las features INE Baleares no pueden mejorar un dataset de Portugal; el desajuste se vio en un error de test peor.
+- **Congela cuando el retorno se estanca.** Parar la V1 y pasar a una estrategia V2 con datos reales fue lo correcto en lugar de tunear un dataset de poca señal.
+- **Un dashboard rechazado es más barato que uno engañoso.** Rechazar el dashboard V2 hasta tener precios reales evitó presentar recomendaciones de mercado sin soporte.
 
 ## Trabajo futuro
 
-- Incorporar eventos en tiempo real (festivales locales, conferencias) vía integración con APIs
-- Modelo multi-propiedad que comparta aprendizajes a través de la cadena
-- Framework de pruebas A/B para medir el impacto real en ingresos frente al precio manual
+- Obtener precios hoteleros reales de Baleares para conectarlos con ocupación y estacionalidad del INE.
+- Rehacer el dashboard V2 cuando exista ingesta real.
+- Comparar V1 vs. V2 bajo el mismo protocolo holdout.
+- Añadir tests automatizados de entrenamiento/evaluación en CI y documentar limitaciones en una model card.

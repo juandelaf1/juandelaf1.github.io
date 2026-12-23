@@ -5,7 +5,7 @@
 
 ## English
 
-Personal portfolio website built with [Astro](https://astro.build). Showcases 12+ data engineering projects with case studies, architecture diagrams, and verified results.
+Personal portfolio website built with [Astro](https://astro.build). Showcases 20 project case studies in English and Spanish with architecture diagrams, local demo instructions, and verified results.
 
 ### Tech Stack
 
@@ -17,11 +17,12 @@ Personal portfolio website built with [Astro](https://astro.build). Showcases 12
 
 | Project | Status | Category |
 |---------|--------|----------|
-| [DashLogistics](https://juandelaf1.github.io/projects/dash-logistics) | Production | Logistics |
-| [SkyCast](https://juandelaf1.github.io/projects/sky-cast) | Development | Weather |
-| [RASPAL](https://juandelaf1.github.io/projects/raspal-scraper) | Production | Data scraping |
-| [Attention Observatory](https://juandelaf1.github.io/es/attention-observatory) | Development | Research |
-| [Optimus Price](https://juandelaf1.github.io/projects/optimus-price) | Production | Pricing |
+| [AsesorIA](https://juandelaf1.github.io/projects/asesoria) | Local demo (Docker) · Development | RAG / Tax |
+| [DataScope](https://juandelaf1.github.io/projects/datascope) | Live static demo · Development | BI / Market analysis |
+| [CASE](https://juandelaf1.github.io/projects/case) | Development · local demo | AI orchestration |
+| [SkyCast](https://juandelaf1.github.io/projects/sky-cast) | Development · local demo | Weather API |
+
+The homepage features these four projects; the full list (20 case studies) is grouped by category on `/projects`.
 
 ### Badges
 
@@ -67,7 +68,7 @@ Content is defined in `src/content.config.ts` with Zod schemas. Each project is 
 
 ## Español
 
-Portfolio personal construido con [Astro](https://astro.build). Muestra 12+ proyectos de ingeniería de datos con casos de estudio, diagramas de arquitectura y resultados verificados.
+Portfolio personal construido con [Astro](https://astro.build). Muestra 20 casos de estudio de proyectos en español e inglés con diagramas de arquitectura, instrucciones de demo local y resultados verificados.
 
 ### Stack Tecnológico
 
@@ -79,11 +80,12 @@ Portfolio personal construido con [Astro](https://astro.build). Muestra 12+ proy
 
 | Proyecto | Estado | Categoría |
 |----------|--------|-----------|
-| [DashLogistics](https://juandelaf1.github.io/es/projects/dash-logistics) | Producción | Logística |
-| [SkyCast](https://juandelaf1.github.io/projects/sky-cast) | Desarrollo | Meteorología |
-| [RASPAL](https://juandelaf1.github.io/projects/raspal-scraper) | Producción | Raspado de datos |
-| [Attention Observatory](https://juandelaf1.github.io/es/attention-observatory) | Desarrollo | Investigación |
-| [Optimus Price](https://juandelaf1.github.io/projects/optimus-price) | Producción | Precios |
+| [AsesorIA](https://juandelaf1.github.io/es/projects/asesoria) | Demo local (Docker) · Desarrollo | RAG / Fiscal |
+| [DataScope](https://juandelaf1.github.io/es/projects/datascope) | Demo estática en vivo · Desarrollo | BI / Análisis de mercado |
+| [CASE](https://juandelaf1.github.io/es/projects/case) | Desarrollo · demo local | Orquestación IA |
+| [SkyCast](https://juandelaf1.github.io/es/projects/sky-cast) | Desarrollo · demo local | API meteorológica |
+
+La portada muestra estos cuatro proyectos; la lista completa (20 casos de estudio) aparece agrupada por categoría en `/es/projects`.
 
 ### Badges
 

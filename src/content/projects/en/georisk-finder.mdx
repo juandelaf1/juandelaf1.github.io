@@ -2,127 +2,124 @@
 title: "GeoRisk Finder"
 description: "Geospatial intelligence platform for compound climate-risk assessment using H3 grids, multi-hazard data, and unsupervised clustering."
 featured: false
-order: 5
+order: 7
 category: "Climate"
 date: 2026-04-15
 status: "development"
+image: "/images/projects/georisk-grid.jpg"
 metrics:
-  - value: "1.1M+"
-    label: "historical events ingested"
-  - value: "4"
-    label: "macro risk profiles"
-  - value: "H3"
-    label: "global hexagonal grid"
+  - value: "41,162 cells"
+    label: "H3 resolution-3 grid features with K-Means labels (verified 2026-11-08)"
+  - value: "~1.16M rows"
+    label: "cleaned USGS, IBTrACS, Spain and volcano catalogs in data/processed"
+  - value: "4 clusters + DBSCAN"
+    label: "PCA 85% variance; descriptive risk profiles, not supervised prediction"
+  - value: "3 scenarios"
+    label: "Conservative/Base/Optimistic BCR from an Excel scenario model, not observed losses"
 tech:
   - name: "Python"
+  - name: "Pandas"
   - name: "Scikit-Learn"
-  - name: "Streamlit"
   - name: "Uber H3"
+  - name: "Streamlit"
+  - name: "Plotly"
+  - name: "MLflow"
 links:
   github: "https://github.com/juandelaf1/GeoRisk_Finder"
+demo:
+  command: "python -m venv venv && pip install -r requirements.txt\nstreamlit run streamlit_app/main.py"
+  note: "No hosted deployment: it is a collaborative academic/research demonstration project. The Streamlit app runs locally on processed artifacts (grid features in `data/processed`). Financial BCR figures come from a scenario Excel model, not observed losses; the earlier claims of 130M events or 180 tests were wrong and are not used."
+  images:
+    - src: "/images/projects/georisk-grid.jpg"
+      alt: "Global H3 resolution-3 grid map used by GeoRisk Finder"
+      caption: "Global H3 resolution-3 cells: 41,162 grid rows in the processed dataset."
+    - src: "/images/projects/georisk-clusters.jpg"
+      alt: "K-Means clusters projected on PCA 2D for GeoRisk Finder risk profiles"
+      caption: "K-Means risk profiles projected onto the first two PCA components (85% variance retained)."
 ---
 
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
-Global natural disasters generate losses exceeding $300 billion annually. Traditional models evaluate risks (earthquakes, hurricanes, eruptions) in isolation, ignoring **compound risk zones** where multiple threats coincide in time and space. This creates significant underpricing exposure for insurers, governments, and investors.
+Global natural disasters generate losses exceeding $300 billion annually. Traditional models evaluate hazards (earthquakes, hurricanes, eruptions) in isolation, ignoring **compound risk zones** where multiple threats coincide in time and space. GeoRisk Finder addresses that gap by combining unsupervised learning with a global hexagonal spatial grid (Uber H3) to process historical hazard catalogs, categorize cells into risk profiles and explore the ROI of Early Warning Systems through a scenario model.
 
-GeoRisk Finder addresses this gap by combining unsupervised learning with a global hexagonal spatial grid (Uber H3) to process historical hazard catalogs and categorize any planet cell into risk profiles with ROI analysis for Early Warning Systems.
+The project is a collaborative academic/research demonstration by a six-person Data Science & BI team: María Isabel (Product Owner & Business Impact), Joel (Scrum Master & Spatial Engineering/H3), David (Seismic Hazard Lead & ML), Vanessa (Atmospheric Hazards Lead & 3D Globe), Juan (Data Pipeline Architect & Preprocessing Lead) and Anas (Clustering & Model Stability). It is not a production product.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "USGS", sub: "seismic M≥4.5" },
+    { label: "IBTrACS", sub: "cyclones" },
+    { label: "IGN", sub: "Spain catalog" },
+    { label: "Volcanoes", sub: "NOAA/NCEI" },
+    { label: "H3 + PCA", sub: "41,162 cells · 85% var" },
+    { label: "K-Means + DBSCAN", sub: "4 profiles + outliers" },
+    { label: "Streamlit", sub: "scenario dashboard" },
+  ],
+]} />
 
 ## Challenges
 
-- **Multi-hazard integration**: Combining USGS seismic data, NOAA/IBTrACS cyclone records, and IGN historical catalogs into a unified grid
-- **Spatial discretization**: Homogeneous global discretization via H3 Res 3 (~12,500 cells, ~12,300 km² each)
-- **Dimensionality reduction**: Preserving 85% variance with PCA before clustering
-- **Risk classification**: K-Means (4 macro risk profiles) + DBSCAN (extreme outlier detection)
-- **Financial translation**: Translating physical risk scores to dollar-scale ROI for investment decisions
+- **Multi-hazard integration.** Combining USGS seismic data, NOAA/IBTrACS cyclone records, IGN Spain catalogs and NOAA/NCEI volcano data into unified formats with different units, periods and quality indicators.
+- **Spatial discretization.** Homogeneous global discretization via an Uber H3 resolution-3 grid; the processed feature table contains 41,162 cells.
+- **Dimensionality reduction.** Preserving 85% variance with PCA before clustering.
+- **Risk classification.** K-Means (4 macro risk profiles) plus DBSCAN for extreme outlier cells; no globally consistent multi-hazard ground truth exists, so profiles are descriptive.
+- **Financial translation.** Translating physical risk scores into scenario ROI for Early Warning System investment without misrepresenting model outputs as observed losses.
 
 ## Solution
 
-### Architecture
-
-The system processes data through a multi-stage pipeline: external sources → ingestion & cleaning → grid features → ML clustering → product (multi-page Streamlit dashboard).
-
-### Key Components
-
-- **Grid Engine**: Uber H3 Res 3 hexagonal grid covering the entire planet
-- **Multi-Hazard Ingestion**: USGS (seismic events M≥4.5, 1900–2026), IBTrACS/NOAA (cyclones), IGN (national historical catalog)
-- **Feature Engineering**: PCA (85% variance retained) + grid feature extraction
-- **Clustering**: K-Means (4 risk profiles) + DBSCAN (extreme cell detection)
-- **Financial Module**: ROI calculation for Early Warning System deployment vs. reconstruction cost
-- **Streamlit Dashboard**: Interactive scenario simulation (Conservative, Base, Optimistic) with Benefit-Cost Ratio
-
-### Data Sources
-
-| Source | Type | Coverage |
-|--------|------|----------|
-| USGS API | Seismic events M≥4.5 | 1900–2026, global |
-| IBTrACS/NOAA | Cyclone records | Global hurricane/track data |
-| IGN Historical | National catalog | Country-specific historical data |
-
-### Pipeline Stages
-
-1. **Data Ingestion**: Raw CSV ingestion from external APIs, normalization to unified format
-2. **Grid Assignment**: Assign each event to an H3 cell at resolution 3
-3. **Feature Engineering**: Spatial features (cell centroid, neighbors, area), temporal features (date, season), event severity
-4. **Dimensionality Reduction**: PCA to retain 85% variance, reducing feature space while preserving structural patterns
-5. **Clustering**: K-Means (4 risk profiles) + DBSCAN (detect extreme outliers)
-6. **Financial Impact**: ROI calculation module combining physical risk scores with reconstruction costs and business interruption values
+- **Grid Engine:** global Uber H3 resolution-3 hexagonal grid with spatial and temporal features (centroid, neighbors, area, date, season, severity).
+- **Multi-hazard ingestion:** USGS (seismic events M≥4.5, 1900–2026), IBTrACS/NOAA (cyclones), IGN (Spain regional catalog) and NOAA/NCEI volcanoes, cleaned into unified CSV/Parquet catalogs.
+- **Feature engineering and reduction:** spatial/temporal features and PCA retaining 85% variance.
+- **Clustering:** K-Means with 4 risk profiles and DBSCAN extreme-cell detection, tracked with MLflow.
+- **Financial module:** scenario simulation (Conservative, Base, Optimistic) with Benefit-Cost Ratio from the `Modelo_Catastrofes_Alerta_Temprana.xlsx` model.
+- **Dashboard:** multi-page Streamlit app (`st.navigation`) with global map, financial model, insurer panel and humanitarian aid views.
 
 ## Implementation
 
-The most significant architectural decision was using a hexagonal grid (H3) instead of traditional square grids. This ensures homogeneous coverage and eliminates edge effects at zone boundaries. The 12,500-cell discretization provides sufficient granularity for city-level analysis while maintaining computational efficiency.
+```bash
+python -m venv venv
+pip install -r requirements.txt
+streamlit run streamlit_app/main.py
+pytest tests/ -v
+```
 
-PCA reduction from the original feature set to the 85% variance subspace was critical for making K-Means clustering tractable at scale without losing the risk-signaling features.
-
-The financial translation layer was the most complex to validate. We benchmarked against reconstruction cost data from insurance industry sources and adjusted the ROI calculation to account for regional variations in labor and material costs.
+- **Stack:** Python 3.10+, Pandas, scikit-learn, Uber H3, Streamlit, Plotly and MLflow (`mlflow ui`); pytest suite under `tests/` (data, preprocessing, clustering, visualization, API, MLflow tracking).
+- **Artifacts:** processed grid features and cluster labels (41,162 rows), cleaned hazard catalogs, trained pipelines (`pipeline_riesgo.joblib`), figures and registered models.
+- **Verified data volumes (E4, 2026-11-08):** USGS 308,977 rows; cyclones 646,984; Spain 203,211; volcanoes 278; 4 case studies — about 1.16M rows across cleaned catalogs. Larger numbers cited previously (130M/79M/46M events, 4.5M cells) are not verified in processed artifacts.
+- **Collaboration:** notebooks, source modules, tests and dashboard were developed by the six-person team; academic/demo license.
 
 ### Trade-offs
 
-The pipeline uses batch CSV ingestion rather than streaming APIs for every source. This keeps the research workflow reproducible and offline-friendly, at the cost of freshness for live event feeds.
+- **Batch CSV ingestion over streaming APIs.** Keeps the research workflow reproducible and offline-friendly at the cost of freshness for live feeds.
+- **Unsupervised clustering over supervised labels.** No globally consistent multi-hazard labeled ground truth exists; profiles describe structure rather than predict probability.
+- **Scenario Excel model over observed loss data.** BCR figures are scenario outputs with explicit assumptions, not empirical loss measurements.
 
-Clustering was preferred over supervised risk labels because no globally consistent multi-hazard ground truth exists. The trade-off is that profiles are descriptive rather than predictive.
+### Reliability
 
-## Reliability
-
-Test coverage exists for ingestion, grid assignment, feature engineering, and clustering stages. CI runs the suite on every push. End-to-end checks verify the complete pipeline from source files to dashboard output with mocked data sources.
+- Tests cover data loading, preprocessing, clustering, visualization, API and MLflow tracking, and CI runs the suite.
+- Processed artifacts are reproducible from notebooks/scripts, and data verification notes flag which figures are verified versus unverified prior claims.
+- The dashboard exposes model parameters progressively and labels financial outputs as scenario results.
 
 ## Results
 
-- **~1.1 million** historical hazard events ingested and categorized across USGS, IBTrACS, and IGN catalogs
-- **4 macro risk profiles** (with DBSCAN detection of extreme outliers)
-- **3 scenario simulations** (Conservative, Base, Optimistic) with Benefit-Cost Ratio calculation
-- **Global coverage** via Uber H3 grid — any point on the planet can be categorized
-- **Docker** support for reproducible local runs
-
-> Note: earlier portfolio drafts listed “130+ million events” and “180 tests.” Those figures were incorrect (file sizes in MB were misread as row counts; test count was overstated). The numbers above reflect the actual catalogs and suite.
+- **41,162 H3 resolution-3 cells** with grid features and cluster labels; **~1.16M cleaned rows** (USGS 308,977; cyclones 646,984; Spain 203,211; volcanoes 278).
+- **4 macro risk profiles** with DBSCAN outlier detection, PCA retaining 85% variance.
+- **3 scenario simulations** (Conservative, Base, Optimistic) with BCR from the scenario model — not observed losses.
+- **Global coverage** via Uber H3 and an interactive multi-page Streamlit dashboard.
+- **Honest correction:** earlier portfolio drafts cited "130+ million events" and "180 tests"; those were wrong (file sizes misread as row counts, test count overstated) and are replaced by verified figures here.
 
 ## Lessons Learned
 
-1. **Hexagonal grid eliminates boundary artifacts** that square grids introduce at zone edges. H3 resolution 3 balanced granularity and computational cost.
-2. **PCA before clustering is essential** at this feature count. Without dimensionality reduction, K-Means training exceeded acceptable time limits.
-3. **Financial model validation requires industry data** that is not readily available. Conservative assumptions were used for missing dimensions.
-4. **Streamlit dashboard usability depends on progressive disclosure**. Hiding advanced parameters behind expandable sections keeps the interface accessible.
-5. **Multi-hazard integration requires careful normalization**. Each source has different units, time ranges, and quality indicators.
+1. **Hexagonal grids eliminate boundary artifacts** that square grids introduce at zone edges; H3 resolution 3 balanced granularity and cost.
+2. **PCA before clustering is essential** at this feature count; without dimensionality reduction K-Means training exceeded acceptable time limits.
+3. **Financial results need clear provenance.** BCR comes from a scenario Excel model; calling it observed impact would overstate what the data supports.
+4. **Verify claims against artifacts.** The 130M-event error came from reading file sizes in MB as row counts; artifact-level checks caught it.
+5. **Progressive disclosure makes dashboards usable.** Hiding advanced parameters behind expandable sections kept the Streamlit UI accessible.
 
 ## Future Work
 
-- Machine learning models for risk probability prediction using historical patterns
-- Integration with additional global data sources (World Bank, GDACS)
-- Multi-tenant projects/portfolios for enterprise deployment
-- WebSocket alert push for monitored cells
-
-## Architecture Diagram
-
-<ArchitectureFlow stages={[
-  [{ label: "USGS", sub: "Seismic M≥4.5" },
-   { label: "IBTrACS", sub: "Cyclones" },
-   { label: "IGN", sub: "Historical catalog" }],
-  [{ label: "Ingest", sub: "CSV normalize" },
-   { label: "Grid H3", sub: "Resolution 3" },
-   { label: "Features", sub: "PCA 85% var" }],
-  [{ label: "Clustering", sub: "K-Means + DBSCAN" },
-   { label: "Financial", sub: "ROI calculator" }],
-  [{ label: "Dashboard", sub: "Streamlit SPA" }],
-]} />
+- Supervised risk probability models once a consistent labeled target exists.
+- Integration of additional global sources (World Bank, GDACS) with freshness metadata.
+- Multi-tenant workspaces for institutional deployment.
+- WebSocket alerts for monitored cells.

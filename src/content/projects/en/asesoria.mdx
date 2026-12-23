@@ -1,24 +1,124 @@
 ---
 title: "AsesorIA"
-description: "AsesorIA ? public project by Juan de la Fuente."
-featured: false
-order: 102
-category: "Analytics"
+description: "RAG tax assistant for Spanish freelancers: answers grounded in official documents with page-level citations and a 40-question benchmark."
+featured: true
+order: 1
+category: "AI/ML"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/asesoria.png"
 metrics:
-  - value: "0"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "584"
+    label: "automated tests passing (+10 skipped, CI on Python 3.11 & 3.13)"
+  - value: "30/30 · 24/28"
+    label: "document vs. referenced-page hit@8 on the 40-question benchmark"
+  - value: "7 docs · 2,847 pp"
+    label: "official corpus indexed (256-token chunks, top-8, threshold 0.82)"
+  - value: "Docker"
+    label: "one-command local demo (release candidate; hosted Railway URL offline on 2026-12-22)"
 tech:
   - name: "Python"
+  - name: "Chainlit"
+  - name: "LangChain"
+  - name: "ChromaDB"
+  - name: "multilingual-e5-base"
+  - name: "Groq"
+  - name: "MLflow"
+  - name: "SQLite"
+  - name: "Docker"
+  - name: "GitHub Actions"
+  - name: "Railway"
 links:
   github: "https://github.com/juandelaf1/AsesorIA"
+demo:
+  command: "docker compose up --build"
+  note: "Run locally: the app starts on http://localhost:8000 with healthcheck at /health. The previous public Railway deployment returned 404 (Application not found) when checked on 2026-12-22, so it is not linked as live; the screenshots below are from the release candidate UI. The repository ships the corpus manifest and benchmark so retrieval results can be reproduced locally."
+  images:
+    - src: "/images/projects/asesoria-01-bienvenida.png"
+      alt: "AsesorIA welcome screen with suggested questions and privacy notice"
+      caption: "First visit: clear scope, suggested questions and privacy notice before any prompt."
+    - src: "/images/projects/asesoria-02-respuesta.png"
+      alt: "AsesorIA answering a tax question with document and page citations"
+      caption: "Grounded answer with source documents and page references."
+    - src: "/images/projects/asesoria-03-sin-informacion.png"
+      alt: "AsesorIA abstaining when the indexed corpus lacks evidence"
+      caption: "Honest abstention when the corpus does not contain enough evidence."
 ---
 
-## AsesorIA
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-AsesorIA ? public project by Juan de la Fuente.
+## Context
 
-Source repository: https://github.com/juandelaf1/AsesorIA
+Spanish freelancers (*autónomos*) must navigate registration, quarterly VAT and income-tax filings, deductions and deadlines spread across hundreds of pages of official AEAT manuals, RETA rules and BOE resolutions. Generic chatbots answer fluently but without verifiable references, which is unacceptable for fiscal guidance.
+
+AsesorIA is a retrieval-augmented generation (RAG) assistant that answers only from an indexed corpus of official documents, cites document and page, and abstains when evidence is missing. It uses public official sources only — no real taxpayer data.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Question", sub: "natural language" },
+    { label: "Query rewriting", sub: "with chat history" },
+    { label: "ChromaDB", sub: "top-8 · threshold 0.82" },
+    { label: "Groq LLM", sub: "gpt-oss-120b" },
+    { label: "Answer + sources", sub: "or abstention" },
+  ],
+]} />
+
+## Challenges
+
+- **Grounding and traceability.** Every statement must be traceable to an official document and page. Fiscal safety matters more than conversational richness.
+- **Follow-up questions.** Users ask "¿y si además tengo otra actividad?" — the retriever needs a standalone query rewritten from conversation history, without rewriting the answer itself.
+- **Measurable retrieval quality.** "It looks right" is not evidence. The corpus needed a benchmark with expected documents and pages, and a repeatable way to compare chunking configurations.
+- **LLM quotas and cost control.** Groq's daily quota is finite, so evaluation runs must be bounded and record an explicit `BLOCKED` state when quota runs out.
+- **Frontend/backend contract.** The Chainlit UI must stay a thin conversational client that never knows about Chroma, embeddings, prompts or the LLM.
+- **Privacy.** No real personal tax data, a visible privacy notice, session rate limiting and a validated backup script for conversation SQLite.
+
+## Solution
+
+**Corpus and ingestion.** `scripts/index_corpus.py` processes 7 official documents (2,847 pages) into a persistent ChromaDB collection. Each corpus run is stored under `chroma_db/corpus_runs/<id>/` with a manifest and digest per record. Chunks are 256 tokens with 32-token overlap and embedded with `intfloat/multilingual-e5-base`.
+
+**Retrieval and generation.** The retriever fetches the top 8 chunks above a 0.82 similarity threshold. A conversational query-rewriting component turns follow-ups into standalone questions using history. Groq's `openai/gpt-oss-120b` generates the answer under a strict prompt that requires citations and permits abstention when evidence is insufficient.
+
+**Evaluation.** The benchmark contains 40 questions verified against the real corpus: 28 direct, 2 year-dependent, 2 unanswerable, 4 personal cases, 4 out of scope. Retrieval is evaluated independently from generation with `document-hit@k` and `referenced-page-hit@k` (not called Recall@k because the benchmark does not annotate every relevant chunk). Generation, latency, cost and LLM-as-judge faithfulness/relevance scores are tracked in MLflow.
+
+**Serving and operations.** Chainlit UI → `ui/rag_adapter.py` (the single frontend/backend integration point) → `src/rag/engine.py`. Conversations persist in SQLite with a privacy notice and a non-overwriting backup script (`scripts/backup_chainlit_db.py`). Session rate limiting is configurable.
+
+## Implementation
+
+```text
+Official PDFs → loaders → 256/32 chunking → multilingual-e5-base → ChromaDB (+ manifest)
+Question + history → query rewriting → top-8 retrieval (≥0.82) → prompt with evidence → Groq → answer + sources
+```
+
+- CI runs tests on Python 3.11 and 3.13, Playwright + axe end-to-end checks on a self-contained mock instance, a Docker build and `/health` smoke test, docs validation, and publishes the image to GHCR only when all gates pass.
+- The Docker image runs the app and builds the production collection `corpus_256_32`.
+- The repository is a fork-based collaboration; my fork `juandelaf1/AsesorIA` is the canonical source linked here and carries the Docker/Railway deployment config (the public Railway URL is currently offline).
+
+### Trade-offs
+
+- **256/32 chunks over larger windows.** Evaluation showed 256/32 matches 480/64 on document hit@8 with smaller context, reducing tokens sent to the generator.
+- **Embedded Chroma client.** One container, no exposed vector-server attack surface; the cost is no horizontal scaling of the vector store.
+- **Abstention over guessing.** Some in-domain questions still receive "insufficient information" when the retrieved evidence is weak. That is the intended behaviour for tax guidance.
+- **Bounded judge evaluations.** MLflow LLM-as-judge runs are limited to small samples to stay inside daily quotas; they are regression signals, not a broad accuracy claim.
+
+## Results
+
+- **Tests:** 584 passed, 10 skipped on `main`; end-to-end Playwright + axe suite green; Docker build and `/health` smoke green.
+- **Retrieval benchmark:** document hit@8 **30/30** and referenced-page hit@8 **24/28** with the V1 configuration (256/32, top-8, threshold 0.82). The 384/48 and 480/64 alternatives were measured side by side.
+- **Conversational behaviour:** validated scripts cover greeting, direct question, follow-up resolution through query rewriting, unsupported-personal-case abstention, out-of-scope refusal and controlled errors.
+- **Demo status:** local release candidate via Docker Compose; the previous public Railway URL returned 404 when checked on 2026-12-22.
+- **Scope note:** these figures describe a 40-question benchmark over 7 documents; they are not a claim of general fiscal accuracy.
+
+## Lessons Learned
+
+- **Pick retrieval settings with evidence, not intuition.** The chunking choice came from a side-by-side benchmark; the smaller chunks won on cost without losing document recall.
+- **An honest "I don't know" builds trust.** In a fiscal context, abstaining with a clear explanation is better than a confident wrong answer.
+- **Document hit can hide page misses.** 30/30 at document level versus 24/28 at page level showed that reporting both metrics matters.
+- **Contracts keep UI simple.** Routing every UI request through one adapter kept the frontend free of infrastructure details and made end-to-end tests with a mock predictable.
+- **Quotas are part of the design.** Treating rate limits as an explicit state (`BLOCKED`) avoided silent gaps in evaluation records.
+
+## Future Work
+
+- Grow the benchmark and corpus (new manuals, regional regimes) and add a small retrieval regression gate to CI.
+- Expand the MLflow evaluation track with scheduled bounded runs and cost/latency dashboards.
+- Add streaming responses and richer source navigation in the Chainlit UI.
+- Run and document restore drills for the SQLite conversation backup.

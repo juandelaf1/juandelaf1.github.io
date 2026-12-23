@@ -21,8 +21,8 @@ Los contratos se aplican en cada frontera — APIs externas, llamadas internas e
 
 ## Evidencia
 
-- **SkyCast**: Validadores Pydantic en ingesta de AEMET, reportes crowdsourced y respuestas de API. Los 180 tests incluyen casos de validación de esquema.
-- **GeoRisk_Finder**: Los datos geoespaciales se validan contra rangos esperados de coordenadas y tipos de atributos antes de entrar en el pipeline de análisis.
+- **SkyCast**: Los modelos Pydantic validan payloads de route-weather y observaciones, y los dos contratos HTTP están versionados (`skycast-route-weather/0.1`, `skycast-validate-observation/0.1`) con un snapshot OpenAPI en `docs/openapi.json`. La suite tiene 23 módulos de test con 190+ funciones de test, incluyendo tests de contrato y errores.
+- **GeoRisk_Finder**: El preprocesado valida rangos de coordenadas y tipos de atributos antes de las features de rejilla y el clustering. Una pasada documentada de verificación de datos E4 (2026-11-08) reconcilió los recuentos de filas de los artefactos procesados con cifras previas no verificadas (USGS 308.977; ciclones 646.984; España 203.211; volcanes 278; 41.162 celdas H3).
 
 ## Cuándo Aplicar
 

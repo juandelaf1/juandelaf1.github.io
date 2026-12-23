@@ -1,24 +1,114 @@
 ---
-title: "ONCE-UPON-A-90S"
-description: "Data Engineering project leveraging FastAPI and Docker to deploy a generative AI service that creates nostalgic narratives via scalable API endpoints."
+title: "ONCE UPON A '90S"
+description: "AI story generator API: FastAPI + Google Gemini + SQLite + Docker create and persist humorous 90s nostalgia narratives."
 featured: false
-order: 109
+order: 20
 category: "AI/ML"
 date: 2026-06-11
 status: "development"
+image: "/images/projects/once-upon-a-90s-banner.png"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-06-11"
-    label: "last pushed (GitHub)"
+  - value: "4 endpoints"
+    label: "welcome, generate, list and retrieve via FastAPI + Swagger `/docs`"
+  - value: "Google Gemini"
+    label: "LLM story generation with Pydantic validation"
+  - value: "SQLite + SQLAlchemy"
+    label: "persisted stories and optional Streamlit frontend"
+  - value: "Docker"
+    label: "reproducible containerized service on port 8080"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "Google Gemini"
+  - name: "SQLAlchemy"
+  - name: "SQLite"
+  - name: "Pydantic"
+  - name: "Streamlit"
+  - name: "Docker"
 links:
   github: "https://github.com/juandelaf1/ONCE-UPON-A-90S"
+demo:
+  command: "./start.sh\n# API: http://localhost:8080 · Swagger: http://localhost:8080/docs"
+  note: "No hosted deployment: add `GEMINI_API_KEY` to `.env` and run `./start.sh` to start the containerized API. Try `POST /generate_story/` with a prompt or theme, then list the saved stories with `GET /stories/`. Requires a Gemini API key; no generated story is baked into this portfolio."
+  images:
+    - src: "/images/projects/once-upon-a-90s-banner.png"
+      alt: "ONCE UPON A '90S banner with nostalgic 90s imagery"
+      caption: "ONCE UPON A '90S: AI travels to the past to tell 90s stories."
 ---
 
-## ONCE-UPON-A-90S
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Data Engineering project leveraging FastAPI and Docker to deploy a generative AI service that creates nostalgic narratives via scalable API endpoints.
+## Context
 
-Source repository: https://github.com/juandelaf1/ONCE-UPON-A-90S
+New generations grew up hyperconnected, while the 90s — limited technology but creative communication — fades from cultural memory. ONCE UPON A '90S is a portfolio/academic project testing a simple hypothesis: combining Google Gemini with a modern FastAPI backend and Docker deployment can generate engaging, humorous 90s-themed stories, persist them and expose them through a REST API.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Client", sub: "curl · Streamlit · Swagger" },
+    { label: "FastAPI", sub: "Pydantic request schema" },
+    { label: "Google Gemini", sub: "90s nostalgia prompt" },
+    { label: "SQLAlchemy", sub: "SQLite persistence" },
+    { label: "JSON response", sub: "story + metadata" },
+  ],
+]} />
+
+## Challenges
+
+- **Prompting for tone.** The stories must feel humorous and specifically 90s (walkmans, landlines, arcades, dial-up), not generic nostalgia.
+- **API contract and validation.** Request and response models need Pydantic validation so malformed prompts fail clearly.
+- **Persistence and retrieval.** Generated stories must be saved and retrievable by ID instead of only returned once.
+- **External LLM dependency.** Gemini requires an API key and has quotas/latency; the service must surface errors cleanly.
+- **Reproducible local run.** One script plus Docker should start the API and its database for anyone reviewing the project.
+
+## Solution
+
+- **FastAPI backend** with four endpoints: `GET /` welcome page, `POST /generate_story/` to generate and save a story, `GET /stories/` to list stories and `GET /stories/{id}` to retrieve one.
+- **Google Gemini integration** for story generation, with the API key supplied via `.env` (`GEMINI_API_KEY`).
+- **SQLite + SQLAlchemy ORM** for persistence, with Pydantic models validating data.
+- **Optional Streamlit frontend** for interactive story generation and browsing.
+- **Docker + Docker Compose** and a `start.sh` script exposing the API on port 8080 with Swagger UI at `/docs`.
+
+## Implementation
+
+```bash
+git clone https://github.com/juandelaf1/ONCE-UPON-A-90S.git
+cd ONCE-UPON-A-90S
+# Add GEMINI_API_KEY to .env
+./start.sh
+# API: http://localhost:8080 · Swagger: http://localhost:8080/docs
+```
+
+- **Stack:** Python 3.9+, FastAPI, Google Gemini, SQLite, SQLAlchemy, Pydantic, Streamlit (optional), Docker and Docker Compose.
+- **Architecture note:** the API container runs the FastAPI app; the optional Streamlit app calls the REST API instead of duplicating generation logic.
+
+### Trade-offs
+
+- **Single API key over multi-provider abstraction.** Gemini suffices for this scope; the cost is coupling to one provider's SDK and quota.
+- **SQLite over a server database.** Zero operations for a portfolio project; it would not fit concurrent multi-user workloads without migration.
+- **Optional Streamlit over a custom SPA.** Fast to build and good enough to demonstrate the API, at the cost of a simpler UX.
+
+### Reliability
+
+- Pydantic schemas validate requests and responses at the HTTP boundary.
+- Stories are persisted before being returned so retrieval is consistent.
+- Errors from the external LLM are surfaced as API errors instead of fabricated stories.
+
+## Results
+
+- **Working REST API** with generation, persistence and retrieval of 90s-themed stories.
+- **Containerized demo path:** `./start.sh` boots the service on port 8080 with Swagger documentation.
+- **Documented contract:** endpoints, tech stack and quick start are in the README; banner and visuals are part of the repository.
+- **Honest status:** portfolio/academic project with no public deployment and no verified automated test metrics published; it requires a Gemini API key to generate new stories.
+
+## Lessons Learned
+
+- **A narrow theme improves LLM output.** Restricting the model to humorous 90s settings and objects produced more consistent stories than open-ended prompts.
+- **Persistence changes a demo into a service.** Adding SQLite and retrieval endpoints made the project a real API rather than a script.
+- **Document the dependency early.** Making the Gemini key requirement explicit avoids confusion when someone tries the demo without credentials.
+
+## Future Work
+
+- Add automated tests for endpoints, schema validation and LLM error handling in CI.
+- Add story categories, ratings and sharing options, plus a hosted preview with a demo key or pre-generated stories.
+- Evaluate additional models and prompt templates for tone consistency.
+- Add pagination and search over stored stories.

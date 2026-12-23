@@ -1,24 +1,107 @@
 ---
 title: "Devera_DS"
-description: "Platform that automates Life Cycle Assessment (LCA) of products using AI and technologies like FastAPI and LangChain to provide environmental impact m"
+description: "Plataforma en equipo para automatizar el Análisis de Ciclo de Vida con IA: onboarding guiado, huella de CO₂, sellos y FastAPI."
 featured: false
-order: 101
-category: "AI/ML"
+order: 19
+category: "Climate"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/devera-ds.png"
 metrics:
-  - value: "0"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "5 colaboradores"
+    label: "proyecto en equipo multidisciplinar (Devera / Data Science)"
+  - value: "ISO 14040 · 14067"
+    label: "estándares de referencia para el modelo de ACV y huella de carbono"
+  - value: "3 formatos de entrada"
+    label: "documentación de producto PDF, Word y Excel procesada por loaders"
+  - value: "1 contrato API"
+    label: "`POST /analizar` analiza un producto y devuelve su impacto en CO₂"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "LangChain"
+  - name: "Gemini 2.0"
+  - name: "FAISS"
+  - name: "HuggingFace Embeddings"
+  - name: "PostgreSQL"
 links:
   github: "https://github.com/juandelaf1/Devera_DS"
+demo:
+  commandLabel: "Ejemplo del contrato API"
+  command: "curl -X POST \"<api-base>/analizar\" -d '{\"id_products\": 123, \"url_docs\": \"https://documento.pdf\"}'"
+  note: "Proyecto en equipo sin despliegue público enlazado. El snapshot del repositorio contiene la documentación de producto y el diseño técnico; el flujo siguiente es la ruta de demo documentada (onboarding → dashboard → detalle de producto con huella de CO₂, sellos y QR) y el contrato de análisis FastAPI."
+  images:
+    - src: "/images/projects/devera-ds.png"
+      alt: "Banner del proyecto Devera, dashboard de impacto de productos"
+      caption: "Devera: medir, comparar y comunicar el impacto ambiental de los productos."
 ---
 
-## Devera_DS
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Platform that automates Life Cycle Assessment (LCA) of products using AI and technologies like FastAPI and LangChain to provide environmental impact m
+## Contexto
 
-Source repository: https://github.com/juandelaf1/Devera_DS
+Cualquier marca, sin importar su tamaño, necesita medir, comparar y comunicar el impacto ambiental de sus productos, pero los estudios completos de Análisis de Ciclo de Vida (ACV) son caros, lentos y difíciles de traducir en decisiones. Devera se construyó como proyecto en equipo para automatizar el ACV de productos con IA y una plataforma web intuitiva: compartir información del producto, analizarla y convertir los datos ambientales en información accionable.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Entradas de producto", sub: "PDF · Excel · Word · web" },
+    { label: "Loaders + embeddings", sub: "PyPDF · Docx · Excel · HF + FAISS" },
+    { label: "LangChain + Gemini 2.0", sub: "análisis ambiental" },
+    { label: "FastAPI", sub: "POST /analizar → CO₂" },
+    { label: "Dashboard", sub: "huella CO₂ · sellos · QR" },
+  ],
+]} />
+
+## Desafíos
+
+- **Estándares de dominio complejos.** El modelo de huella de carbono debe seguir ISO 14040 e ISO 14067 y usar factores estándar de conversión para energía, materiales y transporte.
+- **Documentación de producto no estructurada.** Los proveedores aportan datos en PDF, Word, Excel y páginas web; la extracción debe manejar esos formatos con fiabilidad.
+- **Onboarding guiado.** Usuarios no técnicos necesitan un asistente que ayude a recopilar información del producto en lugar de un formulario vacío.
+- **Salida trazable y comunicable.** Los resultados deben ser comparables y compartibles: dashboards, gráficos, exportaciones, sellos de sostenibilidad y códigos QR embebibles.
+- **Coordinación de equipo.** Cinco colaboradores necesitaban fronteras claras entre asistente, pipeline documental, API y dashboard web.
+
+## Solución
+
+- **Onboarding guiado:** un asistente recopila datos del producto, permite web scraping para listar productos y acepta subidas en PDF, Excel y Word.
+- **Procesamiento documental:** `PyPDFLoader`, `Docx2txtLoader` y `UnstructuredExcelLoader` preparan los documentos para recuperación semántica.
+- **Análisis con IA:** **Gemini 2.0** orquestado con **LangChain** analiza la información del producto y estima el impacto en CO₂ con el modelo alineado con ISO.
+- **Recuperación semántica:** **FAISS** con **HuggingFaceEmbeddings** para vectorización y búsqueda documental.
+- **Backend:** **FastAPI** expone `POST /analizar`, que recibe un ID de producto y una URL de documento y devuelve el CO₂ asociado; **PostgreSQL** almacena y actualiza los resultados de impacto ambiental.
+- **Experiencia de producto:** dashboard interactivo con búsqueda, comparativas, gráficos y exportación CSV/Excel; detalle de producto con análisis modular, huella de CO₂ y generación automática de sellos de sostenibilidad con QR.
+
+## Implementación
+
+El README del repositorio documenta el flujo de usuario en tres pasos — onboarding inteligente, dashboard interactivo y detalle completo de producto — junto con la implementación técnica del cálculo de huella de carbono y el contrato de API. El snapshot público para esta entrada del portfolio es la documentación del proyecto y el visual de marca; no hay recuento de tests, URL en vivo ni métricas de código fuente verificadas publicadas, así que no se afirman aquí.
+
+### Compromisos y límites
+
+- **ACV asistido por IA, no certificación.** La plataforma estima el impacto con factores estándar y análisis de IA; no sustituye una auditoría de ACV certificada.
+- **Conocimiento basado en documentos.** El resultado depende de la calidad de la documentación del proveedor; datos de producto ausentes o erróneos producen huellas engañosas, por lo que la validación en el detalle de producto es esencial.
+- **Snapshot público solo documental.** Sin código ejecutable ni tests en el snapshot publicado, el caso de estudio se limita a la arquitectura y el diseño de producto que el equipo documentó.
+
+### Fiabilidad
+
+- El flujo documentado separa ingesta, vectorización, análisis con IA, persistencia vía API y presentación, de modo que cada etapa puede validarse y evolucionar por separado.
+- La persistencia en PostgreSQL permite almacenar y actualizar resultados de impacto ambiental tras el análisis.
+- El ejemplo de API es explícito (`id_products`, `url_docs`) como contrato entre cliente y servicio de análisis.
+
+## Resultados
+
+- **Proyecto en equipo:** 5 colaboradores (Eric Castro, Juan de la Fuente, Karla Rojas, Rafa Cercós y Cristian Vásquez).
+- **Alcance de producto documentado:** onboarding con scraping y subida PDF/Excel/Word, dashboard interactivo con comparativas y exportaciones, detalle de producto con huella de CO₂, sellos de sostenibilidad y generación de QR.
+- **Diseño técnico:** cálculo alineado con ISO 14040/14067, Gemini 2.0 + LangChain, FAISS + embeddings de HuggingFace, PostgreSQL y FastAPI `POST /analizar`.
+- **Estado honesto:** el snapshot público del repositorio es solo documentación; no se afirma demo alojada ni tráfico de producción.
+
+## Lecciones aprendidas
+
+- **El encuadre de dominio importa.** Anclar la salida de IA en ISO 14040/14067 y factores estándar mantuvo el producto creíble para equipos de sostenibilidad.
+- **Los documentos multimodales son lo difícil.** Soportar PDF, Word y Excel obligó a una abstracción limpia de loaders antes de la recuperación semántica.
+- **Las salidas deben poder comunicarse.** Sellos, QR y exportaciones convirtieron estimaciones de CO₂ en algo que las marcas podían compartir con clientes.
+- **Los proyectos en equipo necesitan contratos de interfaz.** El contrato API y etapas del pipeline bien separadas permitieron trabajar en paralelo a cinco personas.
+
+## Trabajo futuro
+
+- Publicar el código de la aplicación, tests y un entorno de demo con productos de ejemplo.
+- Añadir rangos de incertidumbre y citas de fuentes de factores a cada estimación de CO₂.
+- Ampliar la analítica comparativa entre categorías y benchmarks de proveedores.
+- Añadir logs de auditoría y registros versionados de metodología para afirmaciones ambientales.

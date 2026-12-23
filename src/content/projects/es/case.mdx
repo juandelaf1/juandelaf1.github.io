@@ -1,8 +1,8 @@
 ---
 title: "CASE"
 description: "Orquestación de decisiones con IA: HITL, pipeline de fiabilidad en 4 etapas y diseño agnóstico al proveedor — sin confiar en la salida cruda del LLM."
-featured: false
-order: 4
+featured: true
+order: 3
 category: "AI/ML"
 date: 2026-09-28
 status: "development"
@@ -10,6 +10,8 @@ image: "/images/projects/case.jpg"
 metrics:
   - value: "7 dominios · 4 providers"
     label: "políticas agnósticas (Groq, Ollama, Cloud, Mock)"
+  - value: "868 pasados · 7 omitidos"
+    label: "suite pytest (ejecución local documentada), ruff y mypy en verde"
   - value: "HITL + auditoría"
     label: "3 rutas de gobernanza conservadoras"
 tech:
@@ -20,6 +22,19 @@ tech:
   - name: "SQLite"
 links:
   github: "https://github.com/juandelaf1/CASE"
+demo:
+  command: "uvicorn case_api.api.v1.app:app --reload --host 0.0.0.0 --port 8000"
+  note: "CASE es un proyecto de investigación/ingeniería de nivel portfolio sin despliegue público. Ejecuta la API FastAPI en local (release v1.0.0) y abre la sala de control Streamlit incluida en `frontend/`; las capturas siguientes son del repositorio."
+  images:
+    - src: "/images/projects/case-overview.png"
+      alt: "Vista general de la sala de control de CASE con métricas de decisión y casos recientes"
+      caption: "Vista general: casos, evaluaciones y estado de gobernanza."
+    - src: "/images/projects/case-decision-workspace.png"
+      alt: "Espacio de decisión de CASE con una propuesta estructurada en validación"
+      caption: "Espacio de decisión: propuesta, resultado del pipeline de fiabilidad y ruta de política."
+    - src: "/images/projects/case-human-review.png"
+      alt: "Pantalla de revisión humana de CASE con acciones de aprobar, rechazar, modificar y escalar"
+      caption: "Revisión humana antes de persistir una decisión de alto riesgo."
 ---
 
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
@@ -120,15 +135,15 @@ El pipeline de fiabilidad usa validación síncrona. Un pipeline async podría p
 
 ### Fiabilidad
 
-- **875 tests aprobados, 0 fallidos** en la ejecución local documentada (`pytest tests/ -q --ignore=tests/unit/test_streamlit_client.py`), con `ruff` y `mypy` en verde. **No hay ejecuciones de GitHub Actions** para este repo — trate los resultados como locales/documentados, no verificados por CI.
-- **Patrón circuit breaker** en todos los proveedores externos — si un proveedor falla 5 veces, se deshabilita temporalmente
-- **Rate limiting** en la capa de API — ventana deslizante por IP con límites configurables
+- **868 tests aprobados, 7 omitidos** en la ejecución local documentada (`pytest tests/ -q`), con `ruff` (0 errores) y `mypy` (0 errores) en verde sobre 118 archivos fuente. **No hay ejecuciones de GitHub Actions** para este repo — trate los resultados como locales/documentados, no verificados por CI.
+- **Patrón circuit breaker** aplicado al wrapper de cada proveedor LLM configurado (`CircuitBreakerProvider`) — un proveedor que acumula 5 fallos (umbral, predeterminado 5) abre el circuito y bloquea sus llamadas hasta que expire el timeout de recuperación (30 s); también modelado en el módulo aislado `production/` (`CircuitBreaker`, `RateLimiter`, `HealthChecker`)
+- **Rate limiting** en la capa de API mediante `RateLimitMiddleware` — ventana deslizante por IP (ventana de 60 s), configurable vía `CASE_RATE_LIMIT`; deshabilitado salvo que se configure (exentas de límite: health, docs, openapi)
 - **Comparación de tokens en tiempo constante** para autenticación — sin ataques de timing vía query strings
 - **Audit trail completo** para cada decisión — quién propuso, qué validó, qué riesgo se evaluó, qué acción se tomó
 
 ## Resultados
 
-- **875 tests aprobados, 0 fallidos** en la ejecución local documentada. No verificado en GitHub Actions.
+- **868 tests aprobados, 7 omitidos** en la ejecución local documentada; release v1.0.0 (MIT). No verificado en GitHub Actions.
 - **7 dominios registrados**: Urban Operations, Logistics, Infrastructure, Seismic Risk, Real Estate, Customer Support, Supply Chain Disruption
 - **4 LLM providers**: Mock (determinista), Groq (cloud), Ollama (local), Cloud (compatible con OpenAI)
 - **API FastAPI modular** con endpoints de triage, evaluación (`case.evaluate`), HITL, auditoría, sísmico, comparación y providers

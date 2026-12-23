@@ -2,6 +2,30 @@
 import CaseStudyLayout from '../../../layouts/CaseStudyLayout.astro';
 import { getCollection, render } from 'astro:content';
 
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s+/g, '-');
+}
+
+function extractHeadings(body: string | undefined): { id: string; text: string }[] {
+  const headings: { id: string; text: string }[] = [];
+  let inCode = false;
+  for (const line of (body ?? '').split(/\r?\n/)) {
+    if (line.trim().startsWith('```')) {
+      inCode = !inCode;
+      continue;
+    }
+    if (!inCode && /^##\s+/.test(line)) {
+      const text = line.replace(/^##\s+/, '').trim();
+      if (text) headings.push({ id: slugify(text), text });
+    }
+  }
+  return headings;
+}
+
 export async function getStaticPaths() {
   const projects = await getCollection('projects', (entry) => entry.id.startsWith('es/'));
   return projects.map((project) => ({
@@ -12,6 +36,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const headings = extractHeadings(project.body);
 ---
 
 <CaseStudyLayout
@@ -22,6 +47,8 @@ const { Content } = await render(project);
   tech={project.data.tech}
   links={project.data.links}
   image={project.data.image}
+  demo={project.data.demo}
+  headings={headings}
 >
   <Content />
 </CaseStudyLayout>

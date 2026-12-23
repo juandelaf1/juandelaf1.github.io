@@ -2,7 +2,7 @@
 title: "Production Reliability"
 description: "Tests at every layer. CI on every push. Monitoring that catches problems before users do. Deployments that are boring."
 date: 2025-01-01
-principle: "Ship with tests at every layer, continuous integration on every push, and monitoring that catches failures before they reach the decision-maker."
+principle: "Ship with tests at every layer, continuous integration on every push, and checks that catch failures before they reach the decision-maker."
 relatedProjects: ["sky-cast", "raspal-scraper", "georisk-finder"]
 ---
 
@@ -10,20 +10,20 @@ relatedProjects: ["sky-cast", "raspal-scraper", "georisk-finder"]
 
 A data system in production is a living system. It will encounter bad input, network failures, schema changes, disk pressure, and the inevitable 3 AM edge case. Reliability is not a feature added at the end — it is a property of how the system is built from the first commit.
 
-This means: unit and integration tests at every layer, continuous integration that runs the full suite on every push, containerized deployments that are reproducible, and monitoring that alerts on freshness and quality — not just uptime.
+This means: unit and integration tests at every layer, continuous integration that runs the suite on every push, containerized deployments that are reproducible, and health checks that report readiness and provenance — not just uptime.
 
 ## How It Works
 
 1. **Test every layer.** Ingestion tests validate external data handling. Transformation tests assert output correctness. API tests verify response contracts. Interface tests check rendering. Each layer catches a different class of bug.
 2. **Run CI on every push.** Lint, type-check, test, and containerize. A green build means the system is deployable. A red build blocks merge.
-3. **Containerize.** Docker provides a consistent environment from development to production. docker-compose orchestrates multi-service systems locally and in CI.
-4. **Monitor freshness and quality.** Track the age of the most recent record per source. Alert on stale data, failed validations, and circuit-breaker trips. Uptime is not the same as correctness.
+3. **Containerize.** Docker provides a consistent environment from development to staging. docker-compose orchestrates multi-service systems locally and in CI.
+4. **Check readiness and provenance.** Track the age of the most recent record per source, expose dependency readiness, and report validation failures instead of hiding them. Uptime is not the same as correctness.
 
 ## Evidence
 
-- **SkyCast**: 180 automated tests covering ingestion, validation, API, and dashboard. GitHub Actions runs the full suite on every push. Docker Compose provides a production-like test environment. Circuit breaker on AEMET API with alert logging.
-- **RASPAL**: 82 tests defined, 81 passing in CI (Python 3.11 and 3.12). Docker workflow produces a container image on every push. Patchright browser automation with retry logic.
-- **GeoRisk_Finder**: GitHub Actions CI with lint and test jobs. Docker container for reproducible deployment.
+- **SkyCast**: 23 test modules with 190+ test functions run in GitHub Actions on Python 3.13, covering contract validation, errors and resilience paths. Readiness checks (`/api/v1/health/ready`), Pydantic boundary validation, correlation IDs and optional JSONL audit events make failure modes visible; Docker Compose supports local/production-like runs.
+- **RASPAL**: 82 tests are defined and 81 passed in GitHub Actions on Python 3.11 and 3.12 (one test not collected); the Ruff job still reports 31 errors that keep global CI red, while the Docker publish job succeeds and `raspal` 0.6.1 was published to PyPI via trusted publishing.
+- **GeoRisk_Finder**: GitHub Actions runs the pytest suite on Python 3.11; a Dockerfile and `docker-compose.yml` provide a reproducible container path. The repository documents verified artifact volumes and known data limitations instead of claiming production SLA monitoring.
 
 ## When to Apply
 

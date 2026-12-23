@@ -19,13 +19,13 @@ Separation of concerns — ingestion, transformation, storage, API, and interfac
 1. **Map access patterns.** How is the data queried? By time range? By entity? By geographic region? Full-text search? The access pattern determines the storage engine.
 2. **Estimate volume.** Records per day, growth rate, retention requirements. This determines whether partitioning, archiving, or a specialized database is needed.
 3. **Separate layers.** Ingestion, transformation, storage, API, and interface communicate through well-defined interfaces. Each can be modified, tested, and deployed independently.
-4. **Design for the team.** A system the team can operate is more valuable than a theoretically optimal system nobody understands. PostgreSQL with manual partitioning beats TimescaleDB if the team only knows PostgreSQL.
+4. **Design for the team.** A system the team can operate is more valuable than a theoretically optimal system nobody understands. Team skills and operational constraints filter the options: a design based on PostgreSQL with simple partitioning is often more operable than a specialized time-series engine the team does not know.
 
 ## Evidence
 
-- **SkyCast**: PostgreSQL with manual time-series partitioning instead of TimescaleDB — the team knows PostgreSQL, volume is ~100K records/day, and the trade-off is acceptable. At 10x volume, migration would be warranted.
-- **GeoRisk_Finder**: Geospatial data stored in PostgreSQL with PostGIS. Access pattern is bounding-box queries by region — PostGIS indexes handle this natively.
-- **Net Tension**: SQLite for local-first data. The decision was "field engineers need offline access" — not "we want a cloud database." SQLite is the right choice when the consumer is a single device.
+- **SkyCast**: PostgreSQL is used in services and CI rather than adding TimescaleDB or InfluxDB; current contract volumes do not require a specialised time-series stack. Rate limiting is in-memory by default and switches to Redis only when `REDIS_URL` is configured, keeping local development simple while making the distributed option explicit.
+- **GeoRisk_Finder**: Batch analytical artifacts (cleaned CSV/Parquet catalogs and 41,162 H3 grid rows) are processed with Pandas, scikit-learn and H3, then served by Streamlit. The batch/artifact layout keeps the analysis reproducible and offline-friendly, at the cost of live-feed freshness.
+- **NetTension**: DuckDB (`data/processed/net_tension.duckdb`) stores and queries 41,937 CNMC rows plus 1.8M+ Eurostat indicators in-process. For a one-analyst analytical project, avoiding warehouse provisioning matters more than shared multi-user access.
 
 ## When to Apply
 

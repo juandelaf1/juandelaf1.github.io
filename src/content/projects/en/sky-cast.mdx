@@ -1,122 +1,103 @@
 ---
 title: "SkyCast"
-description: "Climate data platform: scheduled AEMET ingestion, validated pipelines, FastAPI, and monitoring — built to keep decisions working when sources fail."
+description: "Climate intelligence API: route weather and observation validation for logistics, with contract versioning and operational controls."
 featured: true
-order: 3
+order: 4
 category: "Climate"
 date: 2026-04-15
 status: "development"
 image: "/images/projects/sky-cast.jpg"
 metrics:
-  - value: "FastAPI + PostgreSQL"
-    label: "AEMET ingestion, REST API, and time-series storage"
-  - value: "Resilient fallback"
-    label: "circuit breaker and cache when the source fails"
+  - value: "2 contracts"
+    label: "route-weather and validate-observation, versioned (`*/0.1`)"
+  - value: "M2M + audit"
+    label: "optional scoped keys, rate limiting (Redis optional), JSONL audit, correlation IDs"
+  - value: "23 test modules"
+    label: "190+ pytest test functions; CI on Python 3.13"
+  - value: "AEMET + fallback"
+    label: "provider-based weather data; processing is periodic, not guaranteed streaming"
 tech:
   - name: "FastAPI"
+  - name: "Pydantic"
   - name: "PostgreSQL"
-  - name: "Streamlit"
   - name: "Docker"
   - name: "Python"
   - name: "AEMET API"
 links:
   github: "https://github.com/juandelaf1/SkyCast"
+demo:
+  command: "uvicorn app.main:app --reload"
+  note: "No public deployment. Run the API locally and open `http://127.0.0.1:8000/docs` (OpenAPI snapshot in `docs/openapi.json`) to try both contracts. Example: POST `/api/v1/route-weather` with Madrid → Barcelona waypoints returns `contract_version`, per-waypoint weather/alert/provenance and risk penalties."
 ---
 
 import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
+Logistics and emergency teams need weather context that can be integrated into their own systems, not another standalone dashboard. A route-planning service needs to know whether a Madrid → Barcelona trip crosses frost, wind or rain risk and how much that should penalise duration and CO₂. It also receives field reports ("helada intensa en la calzada") from drivers and needs a defensible way to validate them against nearby stations.
+
+SkyCast exposes these capabilities as versioned HTTP JSON contracts with explicit provenance, operational controls and OpenAPI documentation. It is one of the services behind the route-risk adjustment in EnRuta.
+
 <ArchitectureFlow stages={[
   [
-    { label: "AEMET", sub: "OpenData API" },
-    { label: "Ingestion", sub: "Pydantic" },
-    { label: "PostgreSQL", sub: "TimescaleDB" },
-    { label: "FastAPI", sub: "REST API" },
-    { label: "Streamlit", sub: "Dashboard + Alerts" },
+    { label: "Client", sub: "logistics service" },
+    { label: "FastAPI v1", sub: "Pydantic contracts" },
+    { label: "route-weather", sub: "AEMET / fallback" },
+    { label: "validate-observation", sub: "cross-check stations" },
+    { label: "Response", sub: "risk · provenance · contract_version" },
   ],
 ]} />
 
-Municipalities and regional governments across Spain lack a unified system for monitoring local climate conditions. Official data from AEMET (Agencia Estatal de Meteorología) provides authoritative measurements, but it is not always real-time and does not cover hyper-local microclimates. Meanwhile, unofficial crowdsourced reports from residents contain valuable ground-level observations that never reach decision-makers.
-
-The business problem is clear: emergency management teams need accurate, real-time weather data to issue alerts, allocate resources, and respond to incidents. Without it, responses are reactive rather than preventive.
-
 ## Challenges
 
-- **Data fragmentation**: AEMET OpenData uses different endpoints with inconsistent schemas across stations
-- **Freshness and timeliness**: Weather changes fast; stale data is risky for alerting, so ingestion and caching must balance freshness with source limits
-- **Scalability**: The system must handle concurrent requests from multiple municipalities
-- **Data quality**: Crowdsourced reports require validation before being used in decision-making
-- **Infrastructure**: Must run on minimal cloud resources without dedicated ops support
-
-import Architecture from '../../../components/projects/Architecture.astro';
+- **Integration-first, not dashboard-first.** Consumers need stable contracts (`skycast-route-weather/0.1`, `skycast-validate-observation/0.1`) with clear semantics and version fields.
+- **Provider dependency.** AEMET and fallback providers have availability, credential and rate-limit constraints; responses must state provenance, not pretend certainty.
+- **Observations are not measurements.** A driver's report is an estimate. Validation must cross-check nearby stations and return a confidence level with an explicit caveat.
+- **Operational controls without local friction.** Authentication, rate limiting and audit should be available when deployed, but optional in local development.
+- **Tracing and security.** Correlation IDs, security headers, configurable CORS and secret-free configuration are needed before other teams can integrate.
 
 ## Solution
 
-### Architecture
-
-The system is built as a modular pipeline: data ingestion → processing → storage → API → visualization. Each component runs independently and communicates through well-defined interfaces.
-
-<Architecture title="Data Pipeline">
-<pre>
-AEMET OpenData → Ingestion → PostgreSQL → FastAPI → Streamlit
-Crowdsourced   → Validation                       → Alert Engine → Web/Mobile
-</pre>
-</Architecture>
-
-### Pipeline
-
-1. **Ingestion**: A scheduled job fetches AEMET OpenData on a configurable interval (default 120 minutes in this implementation). Concurrent requests are batched to respect API rate limits.
-2. **Validation**: Crowdsourced reports pass through a Pydantic validation layer. Malformed data is rejected with structured error messages.
-3. **Storage**: PostgreSQL stores historical data with time-series partitioning. Recent data is cached in-memory for fast dashboard queries.
-4. **API**: FastAPI endpoints serve filtered data by municipality, date range, and metric type. JWT authentication for protected endpoints.
-5. **Dashboard**: Streamlit frontend provides monitoring views, historical trends, and alert configuration.
-
-### Tech Stack
-
-- **FastAPI** for the REST API layer with automatic OpenAPI documentation
-- **PostgreSQL** with TimescaleDB extensions for time-series optimization
-- **Streamlit** for the interactive dashboard with real-time updates
-- **Docker** for containerized deployment with docker-compose orchestration
-- **APScheduler** for cron-based data ingestion jobs
-- **JWT** for API authentication
+- **`POST /api/v1/route-weather`:** accepts origin/destination coordinates and a sample count; samples waypoints, retrieves weather/alerts per point with source and provenance, and returns `hazard_level`, `duration_penalty_pct`, `co2_penalty_pct`, summary and `contract_version`.
+- **`POST /api/v1/validate-observation`:** accepts location, report text, optional temperature, timestamp and reporter source; cross-checks nearby stations and returns `valido`, `confianza` (0–100), nearby stations, note and provenance.
+- **Health and docs:** `/api/v1/health`, `/api/v1/health/ready` (DB connectivity), `/api/v1/health/stats` (authenticated), plus `/openapi.json`, `/docs`, `/redoc` and a committed OpenAPI snapshot.
+- **Operational middleware:** `X-Correlation-Id` propagation, configurable CORS, security headers, optional HSTS, optional audit events in JSONL and optional m2m API keys with scopes (`weather:route`, `weather:validate`).
 
 ## Implementation
 
-The most significant architectural decision was separating the ingestion layer from the API layer. This allows the system to continue serving data even when upstream sources are temporarily unavailable. If AEMET goes down, the dashboard still shows the last known data.
-
-Data quality was enforced at the boundary. Every external data source has a dedicated validator that rejects malformed records before they enter the database. This prevents garbage-in-garbage-out scenarios that plague many climate data projects.
-
-Testing was prioritized from day one. The 180 tests cover ingestion, validation, API endpoints, and dashboard rendering. A CI pipeline runs these tests on every push, and Docker Compose provides a production-like test environment.
+- **Stack:** Python 3.13 in CI, FastAPI, Pydantic, PostgreSQL in services/CI, Docker and a `docker-compose.prod.yml` template.
+- **Rate limiting:** in-memory by default; Redis backend when `REDIS_URL` is configured (the in-memory limiter is not distributed).
+- **Configuration:** all sensitive values come from environment variables (`AEMET_API_KEY`, `SKYCAST_M2M_*`, `REDIS_URL`, `SKYCAST_AUDIT_FILE`, etc.); `.env.example` documents them.
 
 ### Trade-offs
 
-The ingestion layer runs on a cron-based scheduler (APScheduler, default interval 120 minutes) rather than a streaming platform. This means data is intentionally periodic — acceptable for climate monitoring but not sub-minute alerting. A streaming approach (Kafka, Kinesis) would reduce staleness but add operational complexity that the project's resource constraints did not justify.
-
-Using PostgreSQL with manual time-series partitioning instead of a dedicated time-series database (TimescaleDB, InfluxDB) was a pragmatic choice. It simplified the stack but required maintaining partitioning logic that a specialized database handles automatically. For the current data volume (~100K records/day), the trade-off is acceptable. At 10x volume, a migration would be warranted.
+- **Periodic processing over streaming.** Processing is periodic or ETL-style depending on configuration; sub-minute alerting is not guaranteed. A streaming platform would reduce staleness but adds operational complexity this scope does not justify.
+- **Optional controls by default.** m2m auth, Redis-backed limits and audit are off unless configured, keeping local integration simple; production deployments must enable and verify them.
+- **PostgreSQL in services/CI rather than a time-series stack.** TimescaleDB or InfluxDB would specialise storage further, but current contracts and volumes do not require it.
 
 ### Reliability
 
-Each external API has a circuit breaker pattern. If AEMET returns errors for 5 consecutive requests, the ingestion layer stops calling it and logs an alert. The dashboard continues serving cached data. When the API recovers, ingestion resumes automatically.
-
-Data quality checks run at every stage: source validation rejects malformed input, schema checks catch API changes, and range checks flag outliers in temperature and precipitation readings before they reach the dashboard.
+- CI workflow runs tests on Python 3.13; 23 test modules contain 190+ test functions covering contract validation, errors and resilience paths.
+- Ingestion/provider paths degrade by contract: responses carry provenance and health endpoints expose readiness rather than hiding a missing source.
+- Pydantic validation at the boundary rejects malformed payloads with 422s; a global error handler covers unexpected failures.
 
 ## Results
 
-- **180 automated tests** running in CI/CD pipeline with GitHub Actions — every push runs the full suite
-- **Official AEMET OpenData** integrated as the primary authoritative source, with validators for auxiliary inputs
-- **Alerts** configured for extreme weather conditions with configurable thresholds per municipality
-- **Docker containerization** enables one-command deployment to any cloud provider
-- **Automated CI/CD** builds, lints, tests, and containerizes on every push
+- **Two versioned contracts live in code and OpenAPI snapshot:** route weather and observation validation, with risk/provenance fields consumed by EnRuta's route adjustment.
+- **Operational baseline:** correlation IDs, scoped m2m keys, configurable rate limiting, audit trail, CORS and security headers implemented behind configuration.
+- **Test coverage:** 23 test modules (190+ test functions) in CI on Python 3.13, plus contract/error tests documented under `tests/test_api/test_contracts.py`.
+- **Honest scope:** there is no regional rollout or production traffic claim; the repository is a portfolio/API project with reproducible contracts and evidence artifacts.
 
 ## Lessons Learned
 
-1. **Schema-first design prevents integration pain.** Defining the data model before building the ingestion layer would have saved two weeks of refactoring when AEMET changed their API.
-2. **Crowdsourced data needs more validation than official sources.** The signal-to-noise ratio is lower, but the coverage is higher. A reputation system for reporters would improve data quality.
-3. **Time-series partitioning is essential for query performance.** Without it, dashboard queries over 6+ months of data became unusably slow.
+- **Contract-first enables reuse.** Because route weather returns structured hazard and penalty fields with a version, EnRuta can consume SkyCast without importing its internals.
+- **Say "estimate" when it is one.** Returning confidence and cross-check stations for field reports prevents an observation from being mistaken for a measurement.
+- **Make optional controls explicit.** Documenting which controls are off by default avoids false security assumptions during deployment.
+- **Health checks need depth.** Liveness alone can say "up" while dependencies are missing; readiness and provenance make the failure mode visible.
 
 ## Future Work
 
-- Machine learning models for short-term weather prediction using historical patterns
-- Mobile push notifications for critical weather alerts
-- Integration with additional European meteorological agencies (Météo-France, DWD, Met Office)
+- Publish generated dashboard/API visualizations and wire a documented preview environment.
+- Verify the distributed Redis rate limiter under load and add deployment smoke tests to CI.
+- Evaluate event-driven ingestion if sub-minute alerting becomes a requirement.
+- Add more provider adapters behind the same contracts without changing consumers.

@@ -1,15 +1,15 @@
-﻿---
+---
 title: "Modelado de la Atención Digital como Recurso Ecológico Finito"
-description: "Estudio empírico de la concentración de la atención en 6 plataformas: power law, Gini 0.983, pipeline ELT reproducible con NLP."
+description: "Estudio empírico de la concentración de atención en 6 plataformas: power law, Gini 0,974–0,983, 4.136 actores y pipeline ELT reproducible."
 featured: false
-order: 9
+order: 11
 category: "Analytics"
 date: 2026-06-05
 status: "development"
 image: "/images/projects/attention-observatory-banner.png"
 metrics:
-  - value: "0.983"
-    label: "Coeficiente de Gini (concentración de atención)"
+  - value: "0,974"
+    label: "Coeficiente de Gini excluyendo 3.000 actores de HuggingFace (0,983 población completa)"
   - value: "alpha = 2.19"
     label: "Exponente power law (ajuste global)"
   - value: "4.136"
@@ -25,7 +25,12 @@ tech:
   - name: "SciPy"
 links:
   github: "https://github.com/juandelaf1/attention-observatory"
+demo:
+  command: "streamlit run app.py"
+  note: "Sin despliegue alojado: ejecuta el dashboard Streamlit en local sobre las salidas reproducibles del pipeline (capas Parquet). El dashboard tiene 6 pestañas con filtros por plataforma, toggle de HuggingFace y rango de seguidores. Todas las cifras provienen de una única instantánea (5 de junio de 2026); aquí no se redistribuyen datos crudos de plataformas."
 ---
+
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Contexto
 
@@ -50,7 +55,17 @@ El proyecto es un estudio empírico, no un producto. Entrega un pipeline ELT rep
 
 El sistema es un pipeline ELT de tres capas con una capa de análisis estadístico y un dashboard encima.
 
-![Curva de Lorenz: concentración acumulada de atención, Gini 0.983](/images/projects/attention-observatory-lorenz.png)
+<ArchitectureFlow stages={[
+  [
+    { label: "Bronze", sub: "6 APIs → Parquet" },
+    { label: "Silver", sub: "Polars · esquema unificado" },
+    { label: "Gold", sub: "ER · PPI · sentiment · AFI" },
+    { label: "Estadística", sub: "Gini · power law · Spearman" },
+    { label: "Dashboard", sub: "Streamlit 6 pestañas" },
+  ],
+]} />
+
+![Curva de Lorenz: concentración acumulada de atención, Gini 0,974 sin HuggingFace / 0,983 total](/images/projects/attention-observatory-lorenz.png)
 
 **Bronze (crudo).** Ingesta desde 6 fuentes a archivos Parquet particionados, sin transformación: HackerNews API, Wikipedia API, HuggingFace Datasets, Bluesky AT Protocol, Mastodon API, GitHub API. Cada conector está aislado y limitado por tasa.
 
@@ -76,6 +91,16 @@ El sistema es un pipeline ELT de tres capas con una capa de análisis estadísti
 ### Flujo del pipeline
 
 Fuentes crudas -> Bronze Parquet -> Silver (Polars) -> Gold (vectores de features) -> análisis estadístico -> dashboard Streamlit (4 vistas: System Overview, Attention Inequality, State Space Exploration, Actor Explorer).
+
+## Implementación
+
+El pipeline está escrito en Python con Polars para transformación, Parquet para almacenamiento y transformers para NLP. El ajuste estadístico usa SciPy y el paquete `powerlaw`. El dashboard es Streamlit con 4 vistas. Cada transformación es trazable a un documento de especificación (los manifiestos), y las hipótesis se mapean a métricas y archivos de código.
+
+Decisiones clave de implementación:
+- **Unificación por esquema diagonal** entre plataformas para combinar fuentes heterogéneas sin forzar una forma común.
+- **HuggingFace marcado, no descartado** (`is_huggingface`), para que los actores con mucho volumen y cero señal se puedan filtrar en el análisis sin perder procedencia.
+- **AFI reconstruido** con un conjunto de keywords ampliado tras la versión inicial que devolvía 99.7% de ceros. Nueva media fuera de HuggingFace: 0.173, 29% de actores con AFI > 0.
+- **NLP dentro del pipeline**, no como paso separado, para que el sentiment forme parte de la capa gold reproducible.
 
 ## Resultados
 
@@ -131,7 +156,7 @@ Todas las plataformas con datos de engagement muestran Gini > 0.85. La concentra
 
 ![Coeficiente de Gini por plataforma](/images/projects/attention-observatory-gini.png)
 
-## Sensibilidad y comparabilidad
+### Sensibilidad y comparabilidad
 
 Resumen de qué sostienen y qué no los números, para no sobreleer una sola instantánea:
 
@@ -149,16 +174,6 @@ Resumen de qué sostienen y qué no los números, para no sobreleer una sola ins
 
 Limitaciones que aplican a todos los números anteriores: instantánea única (5 jun 2026); el engagement no es comparable entre plataformas por construcción; HuggingFace aporta el 72.5% de los actores con cero señal; el sentiment es un clasificador binario con salida polarizada; AFI es un proxy de keywords; la detección de super-hubs depende de un suelo de seguidores.
 
-## Implementación
-
-El pipeline está escrito en Python con Polars para transformación, Parquet para almacenamiento y transformers para NLP. El ajuste estadístico usa SciPy y el paquete `powerlaw`. El dashboard es Streamlit con 4 vistas. Cada transformación es trazable a un documento de especificación (los manifiestos), y las hipótesis se mapean a métricas y archivos de código.
-
-Decisiones clave de implementación:
-- **Unificación por esquema diagonal** entre plataformas para combinar fuentes heterogéneas sin forzar una forma común.
-- **HuggingFace marcado, no descartado** (`is_huggingface`), para que los actores con mucho volumen y cero señal se puedan filtrar en el análisis sin perder procedencia.
-- **AFI reconstruido** con un conjunto de keywords ampliado tras la versión inicial que devolvía 99.7% de ceros. Nueva media fuera de HuggingFace: 0.173, 29% de actores con AFI > 0.
-- **NLP dentro del pipeline**, no como paso separado, para que el sentiment forme parte de la capa gold reproducible.
-
 ## Lecciones Aprendidas
 
 - **El engagement no es portable.** Una métrica que funciona en HackerNews es inútil en Wikipedia. Se necesitan proxies nativos de plataforma (revisiones, commits) y las comparaciones cross-plataforma deben explicitar qué se compara.
@@ -166,7 +181,7 @@ Decisiones clave de implementación:
 - **Los no-resultados son resultados.** Que el hallazgo de saturación desapareciera tras corregir datos es el output más honesto del proyecto. Reportarlo como "no replicado" vale más que presentarlo como descubrimiento.
 - **Los hallazgos preliminares necesitan etiqueta.** Power law y Gini son robustos entre ejecuciones. Los perfiles de super-hubs no lo son, porque dependen de un suelo de seguidores que infla el ER de Bluesky.
 
-## Trabajo Futuro
+## Trabajo futuro
 
 - **Integración con OpenAlex (en curso).** Se está añadiendo un conector para obras científicas, autores y citas (nueva fuente: red de conocimiento). Permitirá probar si la concentración de la atención en ciencia refleja la de las redes sociales. Estado: el código existe, los tests pasan, aún no está integrado en la ejecución principal del pipeline.
 - **Reddit y Telegram.** Reddit está bloqueado por cambios de API; Telegram necesita un token de bot. Ambos añadirían plataformas con mucho texto.
@@ -186,4 +201,3 @@ Decisiones clave de implementación:
 **Pendiente (aún no en el pipeline):** capa científica de OpenAlex, Reddit, Telegram, ejecuciones longitudinales.
 
 Esta página es un case study de investigación, no un producto terminado. El pipeline funciona y el dashboard también, pero el análisis es una investigación en curso. Las cifras provienen de una sola instantánea y deben leerse como evidencia de método y dirección, no como conclusiones finales.
----

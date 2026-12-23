@@ -1,19 +1,42 @@
 ---
 title: "Spanish Wine EDA"
-description: "Exploratory analysis of 10,000+ Spanish wines examining price, region, variety, and rating relationships."
+description: "Exploratory analysis of 10,000+ Spanish wines across 60+ regions and 50+ D.O.s: price, rating and attribute relationships."
 date: 2025-07-15
-tech: ["Python", "Pandas", "Matplotlib", "Seaborn", "Jupyter"]
+tech: ["Python", "Pandas", "NumPy", "Matplotlib", "Seaborn", "Jupyter"]
 status: "completed"
 ---
 
 ## Overview
 
-An exploratory analysis of the Spanish wine market using a dataset of 10,000+ wines across 60+ regions. The analysis examined relationships between price, rating, region, and grape variety to identify quality-value sweet spots.
+An exploratory data analysis of the Spanish wine market using 10,000+ wines across 60+ regions and 50+ D.O.s (*Denominaciones de Origen*). The goal was to understand whether price and region drive perceived quality, and whether the relationship differs between mid-range (≤ €100) and premium (> €100) segments.
+
+Three datasets were combined: wine details (winery, vintage, rating, price, region, type), Spanish wine consumption trends and weekly beverage consumption statistics. Code and source repository: [mas_alla_de_la_etiqueta_EDA](https://github.com/juandelaf1/mas_alla_de_la_etiqueta_EDA).
 
 ## Key Findings
 
-- **Regional price variation**: Wines from Ribera del Duero commanded a 40% premium over comparable wines from other regions
-- **Price-rating correlation**: Weak positive correlation (r = 0.34)—price is a poor predictor of quality
-- **Value regions**: Several DOs (Denominaciones de Origen) produced consistently high-rated wines at below-average prices
+- **Price segmentation matters.** Mid-range wines average **€34.64** with a **4.23 / 5** rating, while premium wines average **€388.42** with **4.53 / 5** — roughly 11× the price for a 0.30-point rating gain.
+- **Price and rating correlate moderately.** The price-rating correlation is **0.34** in the mid-range segment and stronger in premium wines; price alone is not a reliable quality predictor.
+- **Reputation and appellation matter.** Rioja and Ribera del Duero rate higher (premium positioning confirmed), and established wineries score higher regardless of price.
+- **Value exists outside famous regions.** Lesser-known regions show competitive quality at lower price points.
+- **Acidity and body do not predict rating** in mid-range wines (weak / not significant correlation).
 
-This experiment informed feature engineering decisions in later production projects where categorical variables with many levels (60+ regions) required careful encoding strategies.
+## Hypotheses Tested
+
+| Hypothesis | Result | Evidence |
+|---|---|---|
+| Higher price = higher rating | Confirmed | Moderate correlation (0.34 mid-range; stronger in premium) |
+| Rioja / Ribera del Duero rate higher | Confirmed | Regional analysis supports premium positioning |
+| Lesser-known regions offer value | Confirmed | Competitive quality at lower prices |
+| Acidity / body predict rating | Not significant | Weak correlation for mid-range wines |
+| Winery reputation drives ratings | Confirmed | Established wineries score higher regardless of price |
+
+## Business Implications
+
+- **Marketing:** mid-to-high range wines benefit from price-quality positioning.
+- **Regional promotion:** lesser-known regions can compete on value.
+- **Brand value:** winery reputation is a key quality signal.
+- **Pricing:** the premium segment shows stronger price-rating elasticity.
+
+## Limitations
+
+This is an exploratory, correlational analysis on a historical scraped snapshot; it does not establish causation or current market prices. The hypothesis results describe patterns in this dataset, not a production pricing model.

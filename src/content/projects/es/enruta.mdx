@@ -1,24 +1,134 @@
 ---
 title: "EnRuta"
-description: "Collaborative Rural Logistics Platform"
+description: "MVP de matching logístico rural: 446 municipios INE, actores sintéticos, Haversine+OSRM, rutas ajustadas por clima y React+FastAPI."
 featured: false
-order: 104
+order: 14
 category: "Logistics"
 date: 2026-11-30
 status: "development"
+image: "/images/projects/enruta-banner.jpg"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-30"
-    label: "last pushed (GitHub)"
+  - value: "446"
+    label: "municipios curados con coordenadas y población INE 2024"
+  - value: "seed 42"
+    label: "productores, transportistas, ofertas y demandas sintéticos reproducibles"
+  - value: "Haversine + OSRM"
+    label: "prefiltro, refinamiento driving, desvío (%) y score urgencia/aprovechamiento"
+  - value: "Seam climático SkyCast"
+    label: "ajuste de riesgo de ruta vía `POST /api/v1/route-weather`"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "React"
+  - name: "Vite"
+  - name: "TypeScript"
+  - name: "Tailwind"
+  - name: "MapLibre"
+  - name: "Recharts"
+  - name: "SQLite"
+  - name: "OSRM"
 links:
   github: "https://github.com/juandelaf1/EnRuta"
+demo:
+  command: "python run.py pipeline && python run.py match && python run.py api\n# en otra terminal: cd frontend && npm install && npm run dev"
+  note: "MVP de simulación honesto: sin despliegue público ni partners reales. Los actores, ofertas y demandas se generan de forma determinista con semilla 42 sobre 446 municipios reales curados; coste y CO₂ son estimaciones heurísticas. Las capturas son de la revisión visual de la app React (mapa, matches, analítica)."
+  images:
+    - src: "/images/projects/enruta-mapa.jpg"
+      alt: "Vista de mapa de EnRuta en React con envíos rurales, transportistas y rutas en España"
+      caption: "Mapa: ofertas, demandas y rutas cercanas sobre MapLibre."
+    - src: "/images/projects/enruta-matches.png"
+      alt: "Vista de matches de EnRuta con estimaciones de desvío, coste y CO₂"
+      caption: "Matches: prefiltro Haversine, refinamiento OSRM y score de desvío."
+    - src: "/images/projects/enruta-analytics.png"
+      alt: "Analítica por rol de EnRuta con Recharts"
+      caption: "Analítica por rol dentro de la app React (el dashboard Dash legacy es solo interno)."
+    - src: "/images/projects/enruta-login.png"
+      alt: "Pantalla de login de EnRuta con autenticación JWT"
+      caption: "Autenticación JWT con roles para productores, transportistas y operadores."
 ---
 
-## EnRuta
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Collaborative Rural Logistics Platform
+## Contexto
 
-Source repository: https://github.com/juandelaf1/EnRuta
+Los pequeños productores rurales suelen enviar cargas pequeñas sin un transportista asequible cerca, mientras furgonetas y camiones vuelven vacíos por las mismas carreteras. EnRuta explora un modelo «Uber de pequeños productores rurales»: emparejar envíos con transportistas cercanos que tienen capacidad y un desvío aceptable, optimizando ruta, coste y CO₂ y ajustando por riesgo climático.
+
+El producto se diseña en doble modo: producto logístico autónomo y módulo logístico acoplable a **Poolar** vía contrato/API. Poolar cubre la orquestación genérica de cooperación; EnRuta posee la especialización logística y no reimplementa Poolar.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Productores + transportistas", sub: "ofertas · demandas · capacidad" },
+    { label: "Motor de matching", sub: "Haversine + OSRM desvío/score" },
+    { label: "Pricing + CO₂", sub: "estimaciones heurísticas" },
+    { label: "SkyCast /route-weather", sub: "ajuste por riesgo climático" },
+    { label: "FastAPI + React", sub: "roles JWT · mapa · analítica" },
+  ],
+]} />
+
+## Desafíos
+
+- **Geografía rural.** La cobertura debe funcionar en municipios españoles con datos dispersos y desvíos largos; se construyó una base curada de 446 municipios (coordenadas + población INE 2024) con refresco INE best-effort y fallback.
+- **Simulación honesta sin partners reales.** Datos reales de productores/transportistas requieren acuerdos (MAPA/MITMA/partners). Hasta entonces, los actores sintéticos deben etiquetarse con claridad y ser reproducibles.
+- **Calidad del matching.** La distancia sola no basta: el motor debe refinar con distancia real de conducción, desvío km/%, capacidad libre y urgencia.
+- **Integración de riesgo climático.** Una ruta que parece barata puede ser arriesgada; las penalizaciones climáticas deben venir de un servicio con procedencia explícita.
+- **Privacidad y seguridad.** Los endpoints públicos de descubrimiento no pueden exponer IDs internos del propietario ni coordenadas exactas; la autenticación usa JWT/bcrypt con roles.
+- **Superficies legacy.** Un dashboard Dash anterior debía quedar interno mientras la UI de producto pasaba a React.
+
+## Solución
+
+- **Motor de matching (`src/matching/engine.py`):** prefiltro Haversine → refinamiento OSRM (driving) → desvío extra km/% y score que combina urgencia y aprovechamiento de capacidad. Coste y CO₂ son estimaciones heurísticas de `src/pricing.py`.
+- **Seam climático (`src/weather/client.py`):** consume SkyCast `POST /api/v1/route-weather` (AEMET en España + fallback Open-Meteo) y aplica `adjust_route_by_weather`.
+- **API (`src/api`):** FastAPI con auth JWT/bcrypt, roles, rutas de ofertas/demandas/matches/weather, contratos M2M opcionales (API key + scopes), rate limiting en memoria o Redis (`REDIS_URL`), auditoría JSONL opcional (`ENRUTA_AUDIT_FILE`), `/health` y `/ready`.
+- **Frontend de producto (`frontend/`):** React + Vite + Tailwind + Recharts + MapLibre con auth/roles, ofertas/demandas/matches, mapa, vistas de detalle, operaciones y analítica por rol (`/analitica`).
+- **Descubrimiento privacy-by-design:** `GET /ofertas/public` y `GET /demandas/public` devuelven DTOs resumen sin IDs internos del propietario ni coordenadas exactas (redondeadas); los endpoints legacy de detalle se marcan deprecated en OpenAPI.
+- **Base de procedencia:** campos aditivos (`procedencia_tipo`, `source_id`, `observed_at`, `model_version`) y tablas `data_sources`, `entity_provenance` y `audit_log` vía migración Alembic.
+- **Persistencia:** SQLite en desarrollo (`data/enruta.db`); PostgreSQL + Alembic como objetivo de producción con plantilla `docker-compose.prod.yml`.
+
+## Implementación
+
+```bash
+python -m venv .venv && pip install -r requirements.txt
+python run.py pipeline   # base real curada + simulación sintética (seed 42)
+python run.py match      # calcular matches
+python run.py api        # FastAPI en http://127.0.0.1:8000/docs
+cd frontend && npm install && npm run dev   # UI React en :5173
+```
+
+- **Stack:** Python 3.11+, pandas, SQLite, Haversine + OSRM (HTTP), FastAPI/Uvicorn/Pydantic, python-jose, bcrypt; React/Vite/Tailwind/Recharts/MapLibre; SkyCast `/route-weather`.
+- **Legacy:** el dashboard Dash (`src/dashboard.py`) sigue siendo interno/legacy; Streamlit no está implementado y se retiró del plan activo.
+- **Nota del repositorio:** el README upstream en GitHub contiene caracteres con mojibake en algunos textos en español (p. ej. `simulaci?n`); el código y la documentación del workspace local son la fuente de este caso de estudio.
+
+### Compromisos
+
+- **Datos sintéticos con semilla frente a esperar partners.** Permite demostrar matching, API y UI hoy, a cambio de no validar disposición real a pagar.
+- **SQLite dev / PostgreSQL objetivo.** Iteración local rápida ahora; la concurrencia de producción aún requiere validar migraciones en PostgreSQL.
+- **OSRM público sin SLA.** Las distancias de conducción usan OSRM público con fallback Haversine; aceptable para un MVP, no para garantías contractuales de routing.
+- **Coste/CO₂ heurísticos.** Estimaciones transparentes y reproducibles, no calibradas con facturas reales ni telemetría.
+
+### Fiabilidad
+
+- Endpoints de health y readiness, manejo estructurado de errores; scopes M2M opcionales, rate limiting y auditoría para integraciones.
+- Tests: `ruff` y `pytest` en backend; `npm run build` y Vitest en frontend (el README advierte que pytest puede colgarse en worktrees sucios y recomienda ejecutar por ficheros o en CI limpia).
+- Los campos de procedencia y tablas de auditoría preparan el etiquetado observado vs. estimado vs. sintético en futuros contratos de UI.
+
+## Resultados
+
+- **Base geográfica real:** 446 municipios españoles con coordenadas y población INE 2024, con cobertura provincial curada y refresco best-effort.
+- **MVP reproducible:** actores, ofertas y demandas sintéticos deterministas (semilla 42) que alimentan matching, API y la demostración React de extremo a extremo.
+- **Superficie de producto:** roles JWT, mapa, ofertas/demandas/matches, vistas de detalle y analítica por rol; Dash legacy mantenido como interno.
+- **Seam de integración:** ajuste climático de SkyCast conectado vía `WeatherClient`; contrato logístico documentado para acoplamiento con Poolar.
+- **Alcance honesto:** no operativo, sin partners reales ni métricas de negocio afirmadas; coste/CO₂ son estimaciones.
+
+## Lecciones aprendidas
+
+- **Etiqueta los datos simulados con fuerza.** El proyecto separa siempre geografía real curada de actores sintéticos; sin esa disciplina una demo puede parecer un marketplace en vivo.
+- **Un seam limpio compensa.** Consumir el clima mediante una API versionada mantuvo la lógica climática fuera del motor de matching.
+- **La privacidad cambia los contratos públicos.** Ocultar IDs de propietario y redondear coordenadas obligó a DTOs resumen y a deprecar endpoints legacy, un default más sano.
+- **Decidir la UI de producto reduce superficie.** Mover la analítica a React y congelar Dash como legacy sacó un segundo stack de frontend del camino crítico.
+
+## Trabajo futuro
+
+- Go/no-go sobre ingesta real MAPA/MITMA/partners y procedencia calibrada antes de cualquier afirmación operativa.
+- Validar migraciones PostgreSQL + Alembic y concurrencia en un clon de staging.
+- Análisis de cobertura con GeoPandas/Shapely y capa analítica DuckDB/Parquet sobre matches, rutas y CO₂.
+- Cerrar el contrato logístico L1 con Poolar y los criterios de piloto de la documentación go/no-go.

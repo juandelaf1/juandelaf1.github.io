@@ -1,29 +1,129 @@
 ---
 title: "GeoLogistix"
-description: "Comparador auditable de costo entregado para abastecimiento de materiales (ARS/USD). Determinista, sin IA, con procedencia por dato."
+description: "Comparador auditable de coste entregado: material + flete + FX fechado, faltantes declarados, sin dependencias externas ni IA."
 featured: false
-order: 105
+order: 15
 category: "Logistics"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/geologistix-banner.png"
 metrics:
-  - value: "0"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "17 tests"
+    label: "suite unittest; CI en Python 3.10/3.11/3.12 (ejecución local verificada)"
+  - value: "0 dependencias"
+    label: "motor determinista con Decimal, sin IA, sin red por su cuenta"
+  - value: "delivered-cost/0.1"
+    label: "contrato de salida versionado (JSON / CSV / tabla)"
+  - value: "Faltante ≠ 0"
+    label: "flete/precio ausente nunca se asume 0; incompleto → no comparable"
 tech:
   - name: "Python"
-  - name: "argentina"
-  - name: "decision-support"
-  - name: "delivered-cost"
-  - name: "fx"
-  - name: "procurement"
+  - name: "Decimal"
+  - name: "unittest"
+  - name: "CLI"
+  - name: "GitHub Actions"
 links:
   github: "https://github.com/juandelaf1/GeoLogistix"
+demo:
+  command: "python -m geologistix compare examples/case_cemento_caba.json\npython -m geologistix compare examples/case_cemento_caba.json --format json --strict"
+  note: "Sin demo alojada: es una librería + CLI sin dependencias en runtime. Ejecutar el ejemplo incluido compara tres cotizaciones de cemento en CABA (ARS). Esta es la salida buscada: ninguna es comparable porque no se informó el flete, así que la herramienta marca alertas en lugar de rellenar huecos con ceros."
+  images:
+    - src: "/images/projects/geologistix-banner.png"
+      alt: "Banner de GeoLogistix — comparador auditable de coste entregado"
+      caption: "GeoLogistix: material + flete + ajustes explícitos y conversión FX fechada."
 ---
 
-## GeoLogistix
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-Comparador auditable de costo entregado para abastecimiento de materiales (ARS/USD). Determinista, sin IA, con procedencia por dato.
+## Contexto
 
-Source repository: https://github.com/juandelaf1/GeoLogistix
+Comparar «precios» entre proveedores engaña: unos cotizan sin flete y otros puesto en obra; unos en dólares con la tasa del mes pasado; las especificaciones no siempre son equivalentes; los precios vencen. Se acaba eligiendo por el número más visible y se descubre tarde que faltaba el flete. GeoLogistix nace de una regla mínima: **un coste entregado solo es comparable si está completo**.
+
+GeoLogistix es un motor determinista — misma entrada, mismo resultado — **sin IA, sin dependencias externas y sin red por su cuenta**. Dadas cotizaciones y snapshots FX fechados, devuelve la comparación con desglose, conversión, supuestos a la vista y los datos que faltan declarados. No predice precios, no recomienda proveedor, no calcula rutas, no certifica idoneidad técnica/legal/ambiental, no mueve dinero ni scrapea precios por su cuenta.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Caso + cotizaciones", sub: "import JSON / CSV" },
+    { label: "Snapshot FX", sub: "par · fecha · fuente · retrieved_at" },
+    { label: "Motor Decimal", sub: "material + flete + ajustes" },
+    { label: "Reglas", sub: "Faltante ≠ 0 · comparabilidad" },
+    { label: "delivered-cost/0.1", sub: "tabla · JSON · CSV + alertas" },
+  ],
+]} />
+
+## Desafíos
+
+- **Un faltante no es cero.** Si falta flete, precio o cantidad, el motor debe alertar y nunca asumir 0 salvo que el usuario indique 0 explícitamente.
+- **La conversión FX necesita procedencia.** Una tasa sin par, tipo, fecha, fuente y timestamp de consulta no es auditable.
+- **El dinero exige aritmética exacta.** El coma flotante binario es inaceptable en totales financieros.
+- **Las opciones incomparables deben seguir visibles.** Un total parcial informa, pero no puede rankear junto a un coste entregado completo: las no comparables reciben `rank = null` con alerta.
+- **Procedencia por dato.** Cada opción declara `observed | derived | estimated | synthetic | no_disponible | rejected` más fuente, fecha, validez y referencia de evidencia.
+- **Integración sin acoplamiento.** Otras plataformas necesitan el motor de cálculo sin compartir base de datos ni modelo de dominio.
+
+## Solución
+
+Fórmula por opción:
+
+```text
+material_base = unit_price × quantity × fx(moneda → base)
+total_base    = material_base + freight_base + other_base
+```
+
+Reglas no negociables implementadas en código:
+
+| Regla | Comportamiento verificable |
+|---|---|
+| Faltante ≠ 0 | Flete/precio/cantidad ausente → alerta; nunca se asume cero (salvo 0 explícito) |
+| Comparabilidad estricta | Sin flete informado → **no comparable** como coste entregado, aunque se muestre el total parcial |
+| Sin FX no hay conversión | Sin tasa fechada para el par → no comparable (`sin tasa FX USD/ARS`) |
+| Moneda original inmutable | Se conservan precio y moneda originales; la conversión es capa aparte con su snapshot |
+| Procedencia por dato | `observed`, `derived`, `estimated`, `synthetic`, `no_disponible`, `rejected` + `source`, `date`, `valid_until`, `evidence_ref` |
+| Aritmética decimal | `Decimal` (precisión 28), `ROUND_HALF_UP` a 2 decimales — sin float binario para dinero |
+| Ranking honesto | Comparables primero por total; no comparables fuera (`rank = null`) con alerta visible |
+| Determinismo | Sin red, sin IA, sin aleatoriedad: mismos datos → mismo resultado |
+
+**Contrato de salida:** `delivered-cost/0.1` en tabla, JSON o CSV, con alertas por opción.
+
+## Implementación
+
+- **Lenguaje y runtime:** Python 3.10+, solo biblioteca estándar — cero dependencias en runtime.
+- **CLI:** `python -m geologistix compare caso.json [--format json|csv] [--strict]` (`--strict` sale con código 2 si nada es comparable).
+- **Normalización FX:** `python -m geologistix fx --fetch | --file snapshot.json | --pair USD/ARS --rate ... --date ... --source ... --rate-type ... --url ...`; BNA es la fuente observada y BCRA queda documentado.
+- **Ingesta CSV:** `python -m geologistix import examples/quotes_template.csv --out caso.json`, con mapeo de columnas es/en y sin inventar datos.
+- **Librería integrable:** se usa detrás de una API FastAPI/Flask/Django/Streamlit sin base de datos compartida ni modelo de dominio acoplado.
+- **Tests y CI:** suite unittest (17 tests) y CI en Python 3.10, 3.11 y 3.12. En el release la ejecución de GitHub Actions estaba en cola; el mismo comando (`pytest -q`) pasa en local.
+
+### Compromisos
+
+- **Reglas deterministas frente a optimización.** El motor no elige proveedor ni predice precios; hace la comparación auditable para que decida una persona.
+- **Comparabilidad estricta frente a mostrar un ganador.** En el ejemplo incluido las tres cotizaciones de cemento quedan NO COMPARABLES porque falta flete. Es el comportamiento correcto del producto, aunque quien prueba la demo espere un ranking.
+- **Cero dependencias frente a comodidad.** La lógica Decimal y la CLI escritas a mano simplifican el despliegue, pero exigen más código explícito y tests que mantener.
+
+### Fiabilidad
+
+- Tests a nivel de regla cubren datos faltantes, ausencia de FX, preservación de moneda, redondeo y códigos de salida en modo strict.
+- El modo `--strict` convierte «nada comparable» en código de salida no cero para pipelines automatizados.
+- Los snapshots conservan datos originales y supuestos para poder auditar el resultado a posteriori.
+
+## Resultados
+
+- **Motor determinista operativo** con aritmética Decimal y contrato versionado `delivered-cost/0.1` en tabla, JSON y CSV.
+- **Regla FX y snapshots** con `retrieved_at` operativos (BNA observado; BCRA documentado) más ingesta CSV de cotizaciones con mapeo es/en.
+- **17 tests** en la suite unittest, matriz de CI en Python 3.10/3.11/3.12 (ejecución local verificada; la de Actions estaba en cola en el release).
+- **Salida del ejemplo real:** el caso de cemento en CABA muestra dos cotizaciones estimadas y una RFQ pendiente, todas marcadas incompletas por falta de flete — sin rellenar con ceros.
+- **Estado honesto:** los casos reales comparables siguen pendientes (cotizaciones formales + flete); los datos son mixtos (FX observado, precios web estimados, RFQ pendiente) y las licencias de fuentes deben revisarse antes de automatizar la ingesta.
+
+## Lecciones aprendidas
+
+- **«Faltante» es un valor de primera clase.** Tratar el flete ausente como alerta tipada en vez de cero cambió toda la lógica de comparación y evitó rankings falsos.
+- **La lógica de dinero merece Decimal desde el día uno.** Quitar la aritmética float evitó disputas de redondeo en totales y conversiones FX.
+- **La procedencia va en cada dato.** Etiquetar observaciones, estimaciones y no disponibles por opción hizo obvia la pista de auditoría.
+- **Está bien que la demo muestre «no comparable».** El ejemplo incluido expone a propósito cotizaciones incompletas; el fallo honesto es la propuesta de valor del producto.
+- **Los datos reales pendientes deben declararse.** Los precios web son estimaciones; las RFQ formales y el flete siguen siendo un hueco documentado.
+
+## Trabajo futuro
+
+- Recoger cotizaciones formales con flete para un caso real comparable y validar el flujo con usuarios de compras.
+- Revisar términos/licencias por fuente antes de automatizar cualquier ingesta.
+- Añadir un ejemplo de adaptador opcional para consumidores FastAPI/Streamlit manteniendo el núcleo sin dependencias.
+- Ampliar cobertura de monedas/tipos de tasa y validación de snapshots, preservando siempre la procedencia fechada.

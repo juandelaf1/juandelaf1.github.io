@@ -1,24 +1,121 @@
 ---
 title: "SANDAM"
-description: "SANDAM - Smart Beach Management API. API REST as?ncrona para gesti?n de playas con recomendaciones inteligentes."
+description: "Async beach management API for Mallorca: CRUD, Haversine proximity, safety scoring, recommendations and veracity-labelled predictions."
 featured: false
-order: 103
-category: "Logistics"
+order: 17
+category: "Climate"
 date: 2026-11-11
 status: "development"
+image: "/images/projects/sandam-banner.svg"
 metrics:
-  - value: "2"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-11"
-    label: "last pushed (GitHub)"
+  - value: "20 beaches"
+    label: "seeded Mallorca dataset (initial scope: Illes Balears)"
+  - value: "31 endpoints"
+    label: "CRUD, nearby search, safety scoring, recommendations, analytics, predictions"
+  - value: "Veracity labels"
+    label: "observed / estimate / unknown with explicit provenance; no real-time claims"
+  - value: "Async stack"
+    label: "FastAPI · SQLAlchemy 2.0 async · PostgreSQL/asyncpg · Alembic · Pydantic v2"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "SQLAlchemy"
+  - name: "PostgreSQL"
+  - name: "Alembic"
+  - name: "Pydantic"
+  - name: "Docker"
+  - name: "Streamlit"
 links:
   github: "https://github.com/juandelaf1/SANDAM"
+demo:
+  command: "cp .env.example .env && docker compose up --build -d\ndocker compose exec api alembic upgrade head\ndocker compose exec api python seed_data.py\n# API: http://localhost:8000 · Swagger: http://localhost:8000/docs"
+  note: "No hosted deployment: run the async API with Docker Compose and PostgreSQL, then explore Swagger. The seed loads 20 Mallorca beaches so `/api/v1/beaches/nearby` and `/api/v1/donde-ir/ahora?lat=...&lon=...` return data; occupation and risk are estimates or unknown with provenance, not verified real-time conditions."
+  images:
+    - src: "/images/projects/sandam-banner.svg"
+      alt: "SANDAM architecture banner showing FastAPI, PostgreSQL, integrations and Streamlit dashboard"
+      caption: "SANDAM architecture: async API + PostgreSQL with AEMET/SOCIB integrations and controlled degradation."
 ---
 
-## SANDAM
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-SANDAM - Smart Beach Management API. API REST as?ncrona para gesti?n de playas con recomendaciones inteligentes.
+## Context
 
-Source repository: https://github.com/juandelaf1/SANDAM
+Visitors and beach managers need one place to check beach conditions, safety and nearby alternatives without overstating data that is not verified. SANDAM (Smart Beach Management API) is an asynchronous FastAPI service initially scoped to Mallorca (Illes Balears). It combines beaches, geospatial proximity, safety scoring, recommendations, analytical endpoints and optional external integrations (AEMET weather, SOCIB ocean data).
+
+A core design rule is **veracity**: SANDAM does not claim verified real-time occupancy, capacity or conditions without an observable source. Values are labelled `observed`, `estimate` or `unknown` with provenance in responses and capabilities; when external APIs or the database are unavailable, the service degrades in a controlled way instead of failing silently or inventing data.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Clients", sub: "Swagger · dashboard · apps" },
+    { label: "FastAPI async", sub: "Pydantic v2 contracts" },
+    { label: "SQLAlchemy 2.0", sub: "PostgreSQL · Alembic migrations" },
+    { label: "Integrations", sub: "AEMET · SOCIB · degraded mode" },
+    { label: "Services", sub: "Haversine · safety · recommendations" },
+  ],
+]} />
+
+## Challenges
+
+- **Do not fake real-time beach conditions.** Without an official live source, occupancy or jellyfish risk must be presented as estimates with provenance, not as verified truth.
+- **Async data access and migrations.** The API relies on SQLAlchemy 2.0 async with asyncpg for PostgreSQL; the schema is owned by Alembic and the application must not create tables on startup.
+- **Controlled degradation.** If PostgreSQL or external APIs fail, `/health` should stay informative and `/health/ready` must reflect the real connection state.
+- **One shared service layer.** Proximity, safety and recommendation logic must be reused by search, "where to go now", predictions and analytics instead of being duplicated per router.
+- **Representative seed data.** The 20 seeded Mallorca beaches must be explicitly demo data, not a claim of exhaustive coverage.
+
+## Solution
+
+- **Domain API:** full CRUD for beaches, filters and pagination, Haversine-based nearby search, best-nearby ranking, smart search with alternatives and per-beach safety recommendations.
+- **"Dónde ir ahora":** GPS-based endpoint `/api/v1/donde-ir/ahora` combining nearby beaches, travel time and remaining sunlight; plus `/sol-restante`, `/evaluar-playa/{name}` and `/predicciones-medusas`.
+- **Predictions and estimates:** occupation, jellyfish risk, shade availability, multi-day forecast and ideal-score endpoints, explicitly labelled as heuristic/estimated with veracity metadata.
+- **Analytics endpoints:** dashboard summary KPIs, active alerts, occupation by region, water quality distribution and flag distribution.
+- **External integrations:** AEMET weather endpoints, external sources aggregation/comparison and a scraper refresh endpoint, all subject to configuration and availability.
+- **Operations and contracts:** `contract_version` and provenance in relevant responses, OpenAPI snapshot, `/health` and `/health/ready`.
+
+## Implementation
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose exec api alembic upgrade head   # schema via Alembic
+docker compose exec api python seed_data.py    # 20 Mallorca beaches
+# API: http://localhost:8000 · Swagger: http://localhost:8000/docs
+```
+
+- **Stack:** Python 3.12+, FastAPI 0.115+, SQLAlchemy 2.0 async, asyncpg (PostgreSQL 14+) and aiosqlite for tests, Pydantic v2, Alembic, Docker Compose, Streamlit/Dash dashboard and optional AEMET/SOCIB integrations.
+- **Local mode:** `uvicorn src.main:app --reload` after running Alembic and seeding; tests use in-memory SQLite (`pytest`, plus `ruff check src tests seed_data.py`).
+- **Dashboard:** Streamlit/Dash app in the repository for analytics over the API endpoints.
+- **Docs:** specs, ADRs and migration guide (`docs/MIGRATIONS.md`) document schema evolution and product constraints.
+
+### Trade-offs
+
+- **Veracity labels over impressive dashboards.** Accepting `unknown` or `estimate` for occupancy makes the UI less complete but keeps it defensible.
+- **Alembic-owned schema over `create_all`.** More setup steps locally, but schema changes are reproducible and reviewable.
+- **PostgreSQL + asyncpg over SQLite for runtime.** Better concurrency and async I/O for the API, while tests stay fast on SQLite.
+- **Heuristic predictors over ML models.** Forecast, shade and jellyfish endpoints are transparent rules/estimates for now; real predictors need real data sources.
+
+### Reliability
+
+- Liveness and readiness are separate; the API can start in degraded mode when the database is unreachable.
+- External integrations shut down into controlled fallbacks when keys/data are unavailable.
+- Provider and provenance metadata travel with responses so clients can tell observed, estimated and unknown values apart.
+
+## Results
+
+- **Async API with 31 documented endpoints** covering CRUD, proximity search, safety scoring, recommendations, "where to go now", predictions, analytics, weather and external data.
+- **Verified veracity model:** occupancy, capacity and conditions carry provenance and are never presented as verified real time without a source.
+- **Reproducible environment:** Docker Compose + PostgreSQL + Alembic migrations + 20-beach Mallorca seed.
+- **Honest status:** initial scope is Mallorca; predictions/scrapers are heuristic and there are no claims of production traffic, real-time coverage or exhaustive beach data.
+
+## Lessons Learned
+
+- **Labelling uncertainty is a feature.** Separating observed, estimated and unknown outcomes changed API design for the better and prevented misleading availability claims.
+- **Migrations belong to a tool, not to app startup.** Alembic made schema state explicit and avoided hidden side effects at boot.
+- **Degraded mode must be observable.** Keeping `/health` alive while `/health/ready` reports the real DB state helped separate liveness from readiness.
+- **Seed data needs a label.** Calling the 20 Mallorca beaches a seed dataset keeps demos useful without implying full coverage.
+
+## Future Work
+
+- Connect verified official data sources for occupancy, water quality and beach flags before promoting predictions to real-time.
+- Expand beyond Mallorca only with curated, licensed data.
+- Add automated tests and coverage reporting to CI, plus PostgreSQL integration tests.
+- Replace heuristic forecasts with validated models once historical observed data exists.

@@ -1,8 +1,8 @@
 ---
-title: "When to use DuckDB for analytical workloads"
+title: "Cuándo usar DuckDB para cargas analíticas"
 description: "Patrones de producción para OLAP en proceso: cuándo DuckDB reemplaza a PostgreSQL y cuándo no debería hacerlo."
 date: 2026-05-20
-tags: ["DuckDB", "OLAP", "Architecture", "Production"]
+tags: ["DuckDB", "OLAP", "Arquitectura", "Producción"]
 ---
 
 ## Contexto
@@ -56,4 +56,4 @@ Uso PostgreSQL para:
 
 ## Impacto medido
 
-En el proyecto NetTension, DuckDB procesó más de 1.8M de indicadores de Eurostat unidos con 41.937 filas de datos regulatorios. Tiempo total de consulta del pipeline analítico completo: menos de 30 segundos en un portátil. Las operaciones equivalentes en Pandas habrían requerido chunking y gestión manual de memoria. Un PostgreSQL equivalente habría requerido aprovisionar una instancia de base de datos.
+En el proyecto NetTension, DuckDB procesa más de 1.8M de indicadores de Eurostat unidos con 41.937 filas de datos regulatorios de la CNMC y exporta resultados mediante SQL versionado. Eso evita aprovisionar una base de datos para un flujo de un solo analista; operaciones equivalentes en Pandas requerirían chunking y gestión manual de memoria, y un warehouse alojado añadiría infraestructura sin aportar valor analítico a esta escala.

@@ -9,7 +9,10 @@ import { getUI } from '../i18n/ui';
 
 const t = getUI('en');
 const projects = await getCollection('projects');
-const featured = projects.filter((p) => p.data.featured && p.id.startsWith('en/'));
+const featured = projects
+  .filter((p) => p.data.featured && p.id.startsWith('en/'))
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
+  .slice(0, 4);
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -57,52 +60,22 @@ const websiteSchema = {
       <h2 id="evidence-heading" class="evidence-heading">{t.home.evidenceHeading}</h2>
       <div class="evidence-grid">
         <div class="evidence-item">
-          <span class="evidence-value">180</span>
-          <span class="evidence-label">{t.home.evidence.tests}</span>
+          <span class="evidence-value">Live</span>
+          <span class="evidence-label">{t.home.evidence.live}</span>
         </div>
         <div class="evidence-item">
-          <span class="evidence-value">CI</span>
-          <span class="evidence-label">{t.home.evidence.ci}</span>
+          <span class="evidence-value">1,500+</span>
+          <span class="evidence-label">{t.home.evidence.tests}</span>
         </div>
         <div class="evidence-item">
           <span class="evidence-value">PyPI</span>
           <span class="evidence-label">{t.home.evidence.pypi}</span>
         </div>
         <div class="evidence-item">
-          <span class="evidence-value">Docker</span>
-          <span class="evidence-label">{t.home.evidence.docker}</span>
+          <span class="evidence-value">CI</span>
+          <span class="evidence-label">{t.home.evidence.ci}</span>
         </div>
       </div>
-    </section>
-
-    <section class="approach" aria-labelledby="approach-heading">
-      <h2 id="approach-heading" class="approach-heading">{t.home.approachHeading}</h2>
-      <div class="steps">
-        <div class="step">
-          <span class="step-num">01</span>
-          <h3 class="step-title">{t.home.steps.understand.title}</h3>
-          <p class="step-desc">{t.home.steps.understand.desc}</p>
-        </div>
-        <div class="step">
-          <span class="step-num">02</span>
-          <h3 class="step-title">{t.home.steps.model.title}</h3>
-          <p class="step-desc">{t.home.steps.model.desc}</p>
-        </div>
-        <div class="step">
-          <span class="step-num">03</span>
-          <h3 class="step-title">{t.home.steps.build.title}</h3>
-          <p class="step-desc">{t.home.steps.build.desc}</p>
-        </div>
-        <div class="step">
-          <span class="step-num">04</span>
-          <h3 class="step-title">{t.home.steps.measure.title}</h3>
-          <p class="step-desc">{t.home.steps.measure.desc}</p>
-        </div>
-      </div>
-      <p class="background-note">
-        {t.home.backgroundNote}
-        <a href="/about"> {t.home.backgroundLink}</a>
-      </p>
     </section>
 
     <section class="cta">
@@ -148,47 +121,6 @@ const websiteSchema = {
     font-size: 0.8125rem;
     color: var(--text-secondary);
     line-height: 1.5;
-  }
-
-  .approach {
-    padding: 48px 0 64px;
-    border-top: 1px solid var(--border);
-  }
-  .approach-heading {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 28px;
-  }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-    margin-bottom: 32px;
-  }
-  .step-num {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--accent);
-  }
-  .step-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    margin: 6px 0;
-  }
-  .step-desc {
-    font-size: 0.8125rem;
-    color: var(--text-secondary);
-    line-height: 1.55;
-  }
-  .background-note {
-    font-size: 0.9375rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
-    max-width: 640px;
-  }
-  .background-note a {
-    color: var(--accent);
-    font-weight: 500;
   }
 
   .cta {
@@ -249,14 +181,12 @@ const websiteSchema = {
   }
 
   @media (max-width: 900px) {
-    .evidence-grid,
-    .steps {
+    .evidence-grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
   @media (max-width: 480px) {
-    .evidence-grid,
-    .steps {
+    .evidence-grid {
       grid-template-columns: 1fr;
     }
   }

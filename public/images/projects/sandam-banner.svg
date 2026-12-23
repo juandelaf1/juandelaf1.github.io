@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
+  <title id="t">SANDAM — Smart Beach Management API (architecture)</title>
+  <desc id="d">Clients query an async FastAPI service. Routers cover beaches, proximity search, safety recommendations, predictions and analytics. SQLAlchemy 2.0 async persists to PostgreSQL with Alembic migrations. External integrations cover AEMET and SOCIB with explicit provenance labels and degraded mode.</desc>
+  <defs>
+    <style>
+      .title{fill:#e8eef5;font:800 44px Inter, system-ui, -apple-system, Segoe UI, sans-serif}
+      .kicker{fill:#5eead4;font:600 16px 'JetBrains Mono', ui-monospace, monospace;letter-spacing:2px}
+      .box{fill:#162844;stroke:#3d5a80;stroke-width:1.5}
+      .label{fill:#e8eef5;font:600 17px Inter, system-ui, -apple-system, Segoe UI, sans-serif}
+      .sub{fill:#9fb3c8;font:13px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace}
+      .arrow{stroke:#3d5a80;stroke-width:1.5;fill:none;marker-end:url(#a)}
+      .note{fill:#9fb3c8;font:13px Inter, system-ui, sans-serif}
+    </style>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#3d5a80"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="640" fill="#0D1B2A"/>
+  <text class="kicker" x="64" y="76">SMART BEACH MANAGEMENT API · MALLORCA</text>
+  <text class="title" x="64" y="128">SANDAM</text>
+
+  <rect class="box" x="64" y="190" width="230" height="110" rx="10"/>
+  <text class="label" x="179" y="235" text-anchor="middle">Clients</text>
+  <text class="sub" x="179" y="260" text-anchor="middle">visitors · managers</text>
+  <text class="sub" x="179" y="280" text-anchor="middle">Swagger · dashboard</text>
+
+  <rect class="box" x="394" y="170" width="270" height="150" rx="10"/>
+  <text class="label" x="529" y="212" text-anchor="middle">FastAPI (async)</text>
+  <text class="sub" x="529" y="236" text-anchor="middle">beaches CRUD · nearby</text>
+  <text class="sub" x="529" y="256" text-anchor="middle">safety scoring · recommendations</text>
+  <text class="sub" x="529" y="276" text-anchor="middle">predictions · analytics</text>
+  <text class="sub" x="529" y="296" text-anchor="middle">"donde-ir-ahora"</text>
+
+  <rect class="box" x="774" y="190" width="200" height="110" rx="10"/>
+  <text class="label" x="874" y="233" text-anchor="middle">PostgreSQL</text>
+  <text class="sub" x="874" y="257" text-anchor="middle">SQLAlchemy 2.0 async</text>
+  <text class="sub" x="874" y="277" text-anchor="middle">Alembic migrations</text>
+
+  <rect class="box" x="1014" y="190" width="202" height="110" rx="10"/>
+  <text class="label" x="1115" y="230" text-anchor="middle">External sources</text>
+  <text class="sub" x="1115" y="254" text-anchor="middle">AEMET · SOCIB</text>
+  <text class="sub" x="1115" y="274" text-anchor="middle">degraded mode</text>
+
+  <rect class="box" x="394" y="392" width="270" height="112" rx="10"/>
+  <text class="label" x="529" y="430" text-anchor="middle">Truthfulness labels</text>
+  <text class="sub" x="529" y="454" text-anchor="middle">observed · estimate · unknown</text>
+  <text class="sub" x="529" y="474" text-anchor="middle">provenance in responses</text>
+  <text class="sub" x="529" y="492" text-anchor="middle">contract_version + /health/ready</text>
+
+  <rect class="box" x="774" y="392" width="442" height="112" rx="10"/>
+  <text class="label" x="995" y="430" text-anchor="middle">Scope &amp; evidence</text>
+  <text class="sub" x="995" y="454" text-anchor="middle">20 seeded Mallorca beaches · Haversine proximity</text>
+  <text class="sub" x="995" y="474" text-anchor="middle">Pydantic v2 contracts · pytest (SQLite in-memory)</text>
+  <text class="sub" x="995" y="492" text-anchor="middle">Docker Compose · OpenAPI snapshot · ADRs</text>
+
+  <path class="arrow" d="M294,245 L394,245"/>
+  <path class="arrow" d="M664,245 L774,245"/>
+  <path class="arrow" d="M1094,300 L1094,330 L700,330 L700,366 L664,366"/>
+  <text class="note" x="64" y="590">Development / portfolio project. Not a production claim: heuristics and seeded data are labelled, and data absence never means a favourable condition.</text>
+</svg>

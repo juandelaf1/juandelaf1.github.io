@@ -1,4 +1,4 @@
-﻿---
+---
 title: "DataScope: Salary Intelligence (Analytics Engineering + Data Analytics)"
 description: "End-to-end salary intelligence: ETL, feature engineering, DuckDB/dbt marts, data quality gates and a public demo."
 featured: true
@@ -6,16 +6,16 @@ order: 2
 category: "Decision"
 date: 2026-12-13
 status: "development"
-image: "https://raw.githubusercontent.com/juandelaf1/DataScope/main/data_scope_banner.png"
+image: "/images/projects/datascope-banner.jpg"
 metrics:
   - value: "5,479"
-    label: "curated records (global unified dataset)"
+    label: "curated records (global unified dataset; 3,041 Spain)"
   - value: "6"
     label: "analytics/dbt marts (salary, PPP, features)"
   - value: "96"
     label: "automated tests passing (pytest)"
   - value: "v1"
-    label: "read-only API/contract module (B2B-ready)"
+    label: "read-only API/contract module"
 tech:
   - name: "Python"
   - name: "Pandas"
@@ -32,52 +32,75 @@ links:
   github: "https://github.com/juandelaf1/DataScope"
   demo: "https://juandelaf1.github.io/DataScope/"
   docs: "https://www.kaggle.com/datasets/juandelaf/datascope-salary-analytics"
+demo:
+  command: "docker compose up"
+  note: "The public demo is a static GitHub Pages build (no backend) of the aggregated outputs, with a safe Kaggle release and an official starter notebook. The Streamlit app and FastAPI v1 module run locally with Docker Compose or `uv run streamlit run dashboard/app.py`."
 ---
+
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
 ## Context
 
-DataScope is a salary intelligence project built to demonstrate **Data Analytics + Analytics Engineering** end-to-end. It turns fragmented salary sources into curated datasets, analytical marts, and a consumable module that can serve other products (e.g., Skillmatch) in read-only mode.
+DataScope is a salary intelligence project built to demonstrate **Data Analytics + Analytics Engineering** end to end. It turns fragmented salary sources into curated datasets, analytical marts, and a consumable module that can serve other products (e.g., Skillmatch) in read-only mode.
 
 The public demo is intentionally safe: it uses aggregated/derived outputs and excludes raw scraped third-party job postings.
 
+<ArchitectureFlow stages={[
+  [
+    { label: "Sources", sub: "global + Spain salary data" },
+    { label: "ETL", sub: "staging vs quarantine" },
+    { label: "Features", sub: "PPP · seniority · role" },
+    { label: "DuckDB + dbt", sub: "6 marts + tests" },
+    { label: "Serving", sub: "Streamlit · API v1 · static demo" },
+  ],
+]} />
+
 ## Challenges
 
-- **Inconsistent sources.** Salary data comes with different schemas, currencies, periods, and role naming.
-- **Data quality and trust.** Needed reproducible cleaning, validation, and clear provenance/confidence.
-- **Useful analytics, not just charts.** The output had to answer salary benchmarking questions (role, seniority, country, PPP).
-- **Safe delivery.** Raw scraped data must remain quarantined; only approved/aggregated outputs are exposed.
+- **Inconsistent sources.** Salary data arrives with different schemas, currencies, periods, and role naming (1,037 raw titles).
+- **Data quality and trust.** Cleaning had to be reproducible and validated, with clear provenance and confidence labels instead of silent assumptions.
+- **Useful analytics, not just charts.** The output had to answer real salary-benchmarking questions: role, seniority, country and purchasing-power parity.
+- **Safe delivery.** Raw scraped data must remain quarantined; only approved, aggregated outputs are exposed.
+- **Mixed evidence types.** Working datasets combine observed third-party data, published-range-derived values and proxy context, so exploratory charts are not promoted as public benchmark claims.
 
 ## Solution
 
-### Pipeline (E2E)
+- **Ingest/ETL:** Python loaders for global and Spain sources, with staging/quarantine separation and an import guard for quarantined data.
+- **Feature engineering:** role normalization, seniority extraction, currency annualization, PPP adjustment, PPP uplift %, salary index vs role/country median, IQR outlier rate, and confidence by sample size (`n`).
+- **Modeling:** DuckDB SQL marts and dbt models/tests (`staging` + 6 marts covering role, country, seniority, market sizing and features).
+- **Serving:** Streamlit dashboard, FastAPI v1 read-only endpoints with versioned data contracts, and a static GitHub Pages demo built from aggregated outputs.
 
-- **Ingest/ETL:** Python loaders for global and Spain sources, with staging/quarantine separation.
-- **Feature engineering:** role normalization (1,037 raw titles -> normalized roles), seniority extraction, currency/annualization, PPP adjustment, PPP uplift %, salary index vs role/country median, IQR outlier rate, confidence by sample size (`n`).
-- **Modeling:** DuckDB SQL marts and dbt models/tests (`staging` + marts for role/country/seniority/market sizing/features).
-- **Serving:** Streamlit dashboard, FastAPI v1 read-only endpoints, and versioned data contracts.
-- **Quality/governance:** pytest suite (96 passing), schema/validation checks, and import guard for quarantined data.
+### Public demo (no install)
 
-### Public Demo (No Install)
-
-- **Static dashboard (GitHub Pages):** interactive Plotly charts (P25-median-P75 ranges, seniority slope, heatmap, box distribution) + Folium map.
+- **Static dashboard (GitHub Pages):** interactive Plotly charts (P25–median–P75 ranges, seniority slope, heatmap, box distribution) plus a Folium map.
 - **Kaggle dataset:** aggregated safe release with column descriptors.
 - **Official notebook:** starter analysis on the published dataset.
+
+## Implementation
+
+- **Stack:** Python, Pandas, DuckDB, dbt, SQL, Plotly, Folium, Streamlit, FastAPI, Pytest, Docker.
+- **Design choices:** aggregated public outputs, quarantine-by-default for raw external data, and explicit data contracts.
+- **Local run:** `uv run streamlit run dashboard/app.py` or `docker compose up`.
+- **Boundaries:** this is a portfolio/data-product project; it is not legal advice and does not redistribute raw third-party scraped records.
 
 ## Results
 
 - **5,479 curated records** in the global unified dataset; **3,041** Spain records.
 - **6 marts** including a feature-engineered mart for salary benchmarking.
-- **96 automated tests** passing; dbt tests for key mart fields.
+- **96 automated tests** passing; dbt tests on key mart fields.
 - **v1 module contract/API** for read-only consumption with provenance/freshness fields.
+- **Public demo** live on GitHub Pages, with dataset and notebook published on Kaggle.
 
-## Implementation Notes
+## Lessons Learned
 
-- **Stack:** Python, Pandas, DuckDB, dbt, SQL, Plotly, Folium, Streamlit, FastAPI, Pytest, Docker.
-- **Design choices:** aggregated public outputs, quarantine-by-default for raw external data, and explicit data contracts.
-- **Boundaries:** this is a portfolio/data-product project; it is not legal advice and does not redistribute raw third-party scraped records.
+- **Separate staging from quarantine from day one.** It made public/private boundaries explicit and prevented accidental exposure of raw third-party records.
+- **Normalize roles before aggregating.** Mapping 1,037 titles to a controlled set changed salary medians materially; skipping it would have produced misleading comparisons.
+- **Confidence must be visible.** Showing sample size and PPP context next to every median avoided over-reading thin slices.
+- **Contract first for reuse.** The v1 read-only module let downstream products consume data without coupling to internal tables.
 
-## Next Milestones
+## Future Work
 
 - Add confidence intervals and statistical tests (remote vs onsite, YoY trend where available).
-- Publish a fully public hosted Streamlit demo and automate dbt/CI release checks.
-- Add explainable salary-band model with feature importance (transparent, not black-box).
+- Extend CI with dbt release checks and publish the hosted Streamlit demo alongside the static build.
+- Add an explainable salary-band model with feature importance (transparent, not black-box).
+- Keep source-rights/provenance review as a gate before promoting any working dataset to public claims.

@@ -1,24 +1,118 @@
 ---
-title: "impact-fx"
-description: "impact-fx ? public project by Juan de la Fuente."
+title: "Impact FX"
+description: "Simulador de impacto cambiario para ONG: estima cuánto recibe realmente un socio local tras FX y comisiones, con escenarios y explicaciones por LLM."
 featured: false
-order: 100
-category: "Analytics"
+order: 16
+category: "AI/ML"
 date: 2026-11-13
 status: "development"
+image: "/images/projects/impact-fx-banner.png"
 metrics:
-  - value: "1"
-    label: "GitHub stars at index build (2026-12-18)"
-  - value: "2026-11-13"
-    label: "last pushed (GitHub)"
+  - value: "46 tests · 64% cobertura"
+    label: "suite pytest con cobertura y workflow de CI"
+  - value: "10.000 EUR → KES"
+    label: "caso golden: 1.444.200 KES base a 145 KES/EUR con comisión de 40 EUR"
+  - value: "-3% → 1.400.874 KES"
+    label: "escenario de estrés: el socio local recibe 43.326 KES menos"
+  - value: "LLM + fallback"
+    label: "agente con tool calling (Groq/compatible OpenAI) y respaldo determinista"
 tech:
   - name: "Python"
+  - name: "FastAPI"
+  - name: "Streamlit"
+  - name: "LLM Tool Calling"
+  - name: "Groq"
+  - name: "Docker"
+  - name: "Pytest"
 links:
   github: "https://github.com/juandelaf1/impact-fx"
+demo:
+  command: "docker compose up --build -d\n# API: http://localhost:3001 · UI: frontend Streamlit"
+  note: "Sin despliegue alojado: ejecuta la demo reproducible con Docker Compose (backend FastAPI + frontend Streamlit). El agente explica escenarios con supuestos explícitos y trazabilidad; si no hay clave de LLM, cae a cálculo y explicación deterministas. Las cifras son estimaciones, no asesoría financiera."
+  images:
+    - src: "/images/projects/impact-fx-banner.png"
+      alt: "Banner de Impact FX — simulación transparente del impacto cambiario en transferencias para proyectos sociales"
+      caption: "Impact FX: cuánto recibe realmente un socio local tras FX y comisiones."
 ---
 
-## impact-fx
+import ArchitectureFlow from '../../../components/projects/ArchitectureFlow.astro';
 
-impact-fx ? public project by Juan de la Fuente.
+## Contexto
 
-Source repository: https://github.com/juandelaf1/impact-fx
+Cuando una ONG envía una subvención en EUR a un socio local en Kenia, el importe anunciado no es lo que llega. Las comisiones de transferencia, los márgenes de cambio y los movimientos del tipo de cambio reducen los fondos realmente recibidos, y los informes financieros suelen mostrar solo la transferencia nominal. Pequeños cambios en el tipo de cambio pueden restar silenciosamente miles de chelines a un presupuesto de proyecto.
+
+Impact FX es un agente de IA (MVP) que estima cuánto recibe realmente un socio local, compara escenarios de tipo de cambio y comunica el impacto con trazabilidad, supuestos explícitos y límites claros. El caso golden es intencionadamente sencillo para poder verificarlo a mano: 10.000 EUR a KES con una comisión de 40 EUR a 145 KES/EUR.
+
+<ArchitectureFlow stages={[
+  [
+    { label: "Entradas", sub: "importe · comisión · tasa FX" },
+    { label: "Motor determinista", sub: "base + escenarios de estrés" },
+    { label: "Agente tool-calling", sub: "Groq / compatible OpenAI" },
+    { label: "Trazabilidad", sub: "supuestos · fuentes · límites" },
+    { label: "FastAPI + Streamlit", sub: "puerto 3001 · UI de informe" },
+  ],
+]} />
+
+## Desafíos
+
+- **Qué significa «recibido».** Las comisiones pueden aplicarse antes o después de la conversión; el simulador debe declarar supuestos explícitos en lugar de esconderlos en un único número.
+- **Fiabilidad del LLM.** Un agente que explica impacto financiero no debe inventar tasas ni hacer aritmética sin control; las herramientas calculan y el LLM narra.
+- **Degradación elegante.** Sin clave de API de LLM el producto debe seguir funcionando de forma determinista.
+- **Trazabilidad para ONG.** Cada respuesta necesita las entradas, supuestos y pasos de cálculo detrás para poder revisarla y compartirla con donantes.
+- **Alcance honesto.** La herramienta es un simulador de estimaciones, no un sistema de trading FX ni de tesorería en vivo.
+
+## Solución
+
+- **Núcleo de cálculo determinista:** calcula el importe base tras comisiones y conversión, más escenarios de estrés (p. ej., −3% en el tipo de cambio) con deltas explícitos.
+- **Agente con tool calling:** orquestado con modelos Groq / compatibles OpenAI; el modelo llama a herramientas de cálculo y explica los resultados en lenguaje natural, con fallback determinista si no hay clave configurada.
+- **Backend:** servicio FastAPI (`uvicorn backend.src.main:app --reload --port 3001`) que expone los endpoints de simulación y agente.
+- **Frontend:** app Streamlit (`streamlit run frontend/app.py`) que recoge importe, monedas, comisiones y escenarios y muestra el desglose trazable.
+- **Casos golden:** casos versionados en el repo actúan como fuente de verdad del MVP; los tests comprueban la coherencia entre salidas del motor y resultados esperados.
+- **Demo reproducible:** Docker Compose arranca backend y frontend juntos.
+
+## Implementación
+
+```bash
+docker compose up --build -d
+# o en local:
+uvicorn backend.src.main:app --reload --port 3001
+streamlit run frontend/app.py
+```
+
+- **Stack:** Python 3.11+, FastAPI, Streamlit, tool calling con Groq/compatible OpenAI, Docker, pytest con cobertura, CI con GitHub Actions.
+- **Caso golden B1:** 10.000 EUR, comisión 40 EUR, tasa 145 KES/EUR → base 9.960 EUR × 145 = **1.444.200 KES**.
+- **Escenario de estrés:** una tasa −3% (140,65 KES/EUR) da **1.400.874 KES**, una reducción de **43.326 KES** para el socio local.
+- **Puerta de calidad:** 46 tests con 64% de cobertura.
+
+### Compromisos
+
+- **Fallback determinista frente a solo LLM.** El producto sigue siendo usable y auditable sin clave de API; el LLM añade explicación, no autoridad aritmética.
+- **Tool calling de un agente frente a orquestación multiagente.** El alcance es un flujo de estimación acotado; más agentes añadirían coste y complejidad sin mejorar el cálculo.
+- **Supuestos explícitos frente a comodidad.** El usuario aporta comisiones y tasas; el simulador no esconde incertidumbre tras una «tasa de mercado» por defecto.
+
+### Fiabilidad
+
+- Las herramientas poseen toda la aritmética; el LLM solo llama a herramientas y narra, reduciendo números alucinados.
+- Los casos golden y 46 tests (64% de cobertura) verifican cálculos, escenarios y comportamiento de la API en CI.
+- El detalle de supuestos y procedencia se devuelve con los resultados para que un analista reproduzca cada cifra.
+
+## Resultados
+
+- **MVP funcional:** FastAPI + Streamlit + agente con tool calling y fallback determinista, empaquetado con Docker Compose.
+- **Caso golden verificado:** 10.000 EUR → 1.444.200 KES a 145 KES/EUR tras comisión de 40 EUR; estrés −3% → 1.400.874 KES (43.326 KES menos para el socio).
+- **Calidad:** 46 tests y 64% de cobertura en el workflow de CI.
+- **Alcance honesto:** sin demo alojada ni usuarios en producción; las cifras son estimaciones transparentes basadas en entradas del usuario.
+
+## Lecciones aprendidas
+
+- **Separar cálculo de narración.** Mantener la aritmética en herramientas y la explicación en el LLM hizo las respuestas fiables y legibles.
+- **Un caso golden es un gran contrato.** Un ejemplo verificable a mano mantuvo alineados backend, frontend, agente y tests.
+- **Los fallbacks forman parte del producto.** Diseñar la ruta sin LLM desde el inicio evitó depender de cuotas externas.
+- **Muestra el delta, no solo el total.** Enmarcar el estrés como «43.326 KES menos para el socio local» hace tangible el impacto para quien decide.
+
+## Trabajo futuro
+
+- Añadir estructuras de comisiones configurables (fijas, porcentuales, comisiones de banco corresponsal) y series históricas de tasas.
+- Publicar informes de ejemplo y una demo alojada con datos sintéticos.
+- Permitir descargar/exportar informes de impacto trazables para reportes a donantes.
+- Ampliar cobertura de monedas con fuentes de tasas validadas y procedencia con timestamp.
