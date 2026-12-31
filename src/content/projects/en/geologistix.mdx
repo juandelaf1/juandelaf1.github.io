@@ -6,7 +6,7 @@ order: 15
 category: "Logistics"
 date: 2026-11-11
 status: "development"
-image: "/images/projects/geologistix-banner.png"
+image: "/images/projects/geologistix-banner.jpg"
 metrics:
   - value: "17 tests"
     label: "unittest suite; CI on Python 3.10/3.11/3.12 (local run verified)"
@@ -28,7 +28,7 @@ demo:
   command: "python -m geologistix compare examples/case_cemento_caba.json\npython -m geologistix compare examples/case_cemento_caba.json --format json --strict"
   note: "No hosted demo: it is a library + CLI with zero runtime dependencies. Running the bundled example compares three cement quotes in CABA (ARS). This is the intended output: none is comparable because freight was not reported, so the tool flags alerts instead of filling gaps with zeros."
   images:
-    - src: "/images/projects/geologistix-banner.png"
+    - src: "/images/projects/geologistix-banner.jpg"
       alt: "GeoLogistix banner — auditable delivered-cost comparator"
       caption: "GeoLogistix: material + freight + explicit adjustments and dated FX conversion."
 ---
